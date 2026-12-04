@@ -105,6 +105,26 @@ class ReceiptTests(unittest.TestCase):
         p=self.src/'original.zip'; b=p.read_bytes(); p.write_bytes(b.replace(b'original synthetic bytes',b'corrupted synthetic byt',1))
         self.bindfile(); self.bind(); self.assertEqual(self.save()['kind'],'save-failure')
     def test_manifest_mismatch(self):
-        p=self.src/'original.zip'; b=p.read_bytes(); p.write_bytes(b.replace(b'original synthetic bytes',b'changed! synthetic bytes',1))
+        with zipfile.ZipFile(self.src/'original.zip','w') as z:
+            z.writestr('payload.txt',b'wrong content with valid CRC')
+            z.writestr('manifest.json',a.encoded(dict(head=self.meta['head'],tree=self.meta['tree'],files=[dict(path='payload.txt',size=28,sha256='0'*64)])))
         self.bindfile(); self.bind(); self.assertEqual(self.save()['kind'],'save-failure')
+    def test_compression_unsupported(self):
+        p=self.src/'original.zip'; b=p.read_bytes()
+        b=b.replace(b'PK\x03\x04\x14\x00\x00\x00\x00\x00',b'PK\x03\x04\x14\x00\x00\x00\x63\x00')
+        # Central directory compression field is offset 10.
+        b=bytearray(b); start=0
+        while True:
+            i=b.find(b'PK\x01\x02',start)
+            if i<0: break
+            b[i+10:i+12]=b'\x63\x00'; start=i+4
+        p.write_bytes(b); self.bindfile(); self.bind()
+        self.assertEqual(self.save()['kind'],'save-failure')
+    def test_overlapping_area_non_destructive(self):
+        self.save(); before={str(p):p.read_bytes() for p in self.dst.rglob('*') if p.is_file()}
+        area=self.dst/'test/unexpected-area'
+        with self.assertRaises(a.Rejected):
+            r.verify(self.q,self.root/'journal',a.digest((self.root/'journal/save.json').read_bytes()),area)
+        self.assertFalse(area.exists())
+        self.assertEqual(before,{str(p):p.read_bytes() for p in self.dst.rglob('*') if p.is_file()})
 if __name__=='__main__': unittest.main(verbosity=2)

@@ -25,6 +25,8 @@ def inspect_zip(data, head, tree):
             names.add(key)
             if e.is_dir() or stat.S_ISLNK(e.external_attr >> 16) or e.flag_bits & 1:
                 raise a.Rejected('ZIP_ENTRY_TYPE')
+            if e.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+                raise a.Rejected('ZIP_COMPRESSION_UNSUPPORTED')
             total += e.file_size
             if total > a.MAX_BYTES:
                 raise a.Rejected('ZIP_EXPANDED_LIMIT')
@@ -122,6 +124,12 @@ def verify(request, journal, expected_save_sha256, area):
     Direct destination read; no independence/acceptance promotion by this function.
     """
     area = Path(area)
+    if not area.is_absolute() or '..' in area.parts:
+        raise a.Rejected('AREA_PATH')
+    a.no_links(area)
+    for root in (Path(request['source_root']), Path(request['destination']), Path(journal)):
+        if area == root or area in root.parents or root in area.parents:
+            raise a.Rejected('AREA_OVERLAP')
     area.mkdir(mode=0o700)
     old = None
     try:

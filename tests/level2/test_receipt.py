@@ -127,4 +127,9 @@ class ReceiptTests(unittest.TestCase):
             r.verify(self.q,self.root/'journal',a.digest((self.root/'journal/save.json').read_bytes()),area)
         self.assertFalse(area.exists())
         self.assertEqual(before,{str(p):p.read_bytes() for p in self.dst.rglob('*') if p.is_file()})
+    def test_receipt_array(self):
+        j=self.root/'journal'; j.mkdir(); (j/'save.json').write_bytes(b'[1]')
+        v=r.verify(self.q,j,a.digest(b'[1]'),self.root/'verify')
+        self.assertEqual(v['kind'],'verification-failure')
+        self.assertEqual(v['reason'],'RECEIPT_SCHEMA')
 if __name__=='__main__': unittest.main(verbosity=2)

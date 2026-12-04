@@ -137,6 +137,9 @@ def verify(request, journal, expected_save_sha256, area):
         if a.digest(rb) != expected_save_sha256:
             raise a.Rejected('RECEIPT_DIGEST')
         old = json.loads(rb)
+        if not isinstance(old, dict):
+            old = None
+            raise a.Rejected('RECEIPT_SCHEMA')
         if old['kind'] != 'save-receipt' or old['request_sha256'] != a.digest(a.encoded(request)):
             raise a.Rejected('RECEIPT_BINDING')
         saved = Path(request['destination']) / request['attempt_id']

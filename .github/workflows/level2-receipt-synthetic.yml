@@ -1,0 +1,26 @@
+name: Level2 synthetic receipts
+on:
+  pull_request:
+    paths:
+      - 'tools/level2/**'
+      - 'tests/level2/**'
+      - 'docs/level2/**'
+      - '.github/workflows/level2-receipt-synthetic.yml'
+  push:
+    branches: [feat/level2-receipt-synthetic]
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Receipt and ZIP fault cases
+        run: python3 tests/level2/test_receipt.py
+      - name: Existing adapter regressions
+        run: |
+          set -euo pipefail
+          python3 tests/stage1b2/run_suite.py --root "$RUNNER_TEMP/l2-suite-${GITHUB_RUN_ID}"
+          python3 tests/stage1b2/run_boundaries.py --root "$RUNNER_TEMP/l2-boundary-${GITHUB_RUN_ID}"
+          python3 tests/stage1b2/run_risk_schema.py --root "$RUNNER_TEMP/l2-risk-${GITHUB_RUN_ID}"

@@ -1,0 +1,8 @@
+{
+  "stores": [{"id":"ARCHIVE","root":"C:/Change-To-A-Synthetic-Test-Folder","registration":"UNREVIEWED"}],
+  "evidence": [
+    {"id":"test-001","store":"ARCHIVE","path":"sample.zip","repo":"owner/repository","pr":"42",
+     "head":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","tree":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "sha256":"","retain_until":"","approval":"","receipt":"","verification":""}
+  ]
+}

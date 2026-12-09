@@ -1,0 +1,31 @@
+name: v0.5.0 candidate validation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/v0.5.0/**'
+      - 'tools/preservation/**'
+      - 'tests/v0.5.0/**'
+      - '.github/workflows/v050-candidate.yml'
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Record checkout commit and tree
+        run: git log -1 --format='%H %T'
+      - name: Validate readback and existing contracts
+        run: |
+          set -euo pipefail
+          python3 tests/v0.5.0/test_readback.py
+          python3 tests/v0.4.0/test_policy_candidate.py
+          python3 tests/v0.3.0/test_policy_docs.py
+          python3 tests/level2/test_receipt.py
+          python3 tests/stage1b/test_level1_defaults.py
+          python3 tests/stage1b/test_level1_operation_independent.py

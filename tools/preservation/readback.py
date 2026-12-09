@@ -62,6 +62,15 @@ def compare_copy(source, retrieved, expected_size, expected_sha256):
                 remaining -= count
                 original_hash.update(left)
                 retrieved_hash.update(right)
+            source_has_extra = bool(original.read(1))
+            retrieved_has_extra = bool(download.read(1))
+            if source_has_extra or retrieved_has_extra:
+                return {
+                    "status": "FAIL",
+                    "reason": "unexpected_data_after_expected_size",
+                    "source_has_extra": source_has_extra,
+                    "retrieved_has_extra": retrieved_has_extra,
+                }
     except OSError:
         return {"status": "UNKNOWN", "reason": "raw_bytes_unavailable"}
     source_matches = original_hash.hexdigest() == expected_sha256

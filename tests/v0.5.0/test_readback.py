@@ -54,6 +54,13 @@ class ReadbackTest(unittest.TestCase):
             result = compare_copy(source, Path("/dev/zero"), 1, hashlib.sha256(b"x").hexdigest())
             self.assertEqual(result["status"], "UNKNOWN")
 
+    @unittest.skipUnless(Path("/proc/self/status").exists(), "requires Linux procfs")
+    def test_reported_size_does_not_prove_eof(self):
+        expected = hashlib.sha256(b"").hexdigest()
+        result = compare_copy(Path("/proc/self/status"), Path("/proc/self/stat"), 0, expected)
+        self.assertEqual(result["status"], "FAIL")
+        self.assertEqual(result["reason"], "unexpected_data_after_expected_size")
+
     def test_invalid_anchor(self):
         with self.assertRaises(ValueError):
             compare_copy(None, None, -1, hashlib.sha256(b"x").hexdigest())

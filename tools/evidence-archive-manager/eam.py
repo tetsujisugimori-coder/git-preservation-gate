@@ -15,6 +15,8 @@ from contextlib import closing
 from datetime import date, datetime, timezone
 from pathlib import Path, PurePosixPath
 
+import snapshots
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS scans(
  id INTEGER PRIMARY KEY, store TEXT NOT NULL, root TEXT NOT NULL,
@@ -161,7 +163,7 @@ def inventory(root):
 
 
 def validate(conf):
-    if not isinstance(conf, dict) or set(conf) != {"stores", "evidence"}:
+    if not isinstance(conf, dict) or not {"stores", "evidence"} <= conf.keys() <= {"stores", "evidence", "snapshots"}:
         raise ValueError("設定は stores / evidence が必要です")
     if not isinstance(conf["stores"], list) or not isinstance(conf["evidence"], list):
         raise ValueError("stores / evidence は配列にしてください")
@@ -243,6 +245,7 @@ def status(e, observed, today):
 
 def collect(conf, state, source_config=None):
     stores, evidence = validate(conf)
+    imported = snapshots.validate(conf.get("snapshots", []))
     state = absolute(state)
     clear_chain(state, True)
     roots = [absolute(x["root"]) for x in stores.values() if x["root"]]
@@ -301,7 +304,7 @@ def collect(conf, state, source_config=None):
             con.executemany("INSERT INTO files VALUES(?,?,?,?,?,?)", ((scan,rel,*row) for rel,row in files.items()))
             allfiles.extend((sid,rel,*row) for rel,row in sorted(files.items()))
         history.extend(con.execute("SELECT s.store,s.observed,s.result,COUNT(f.rel),s.errors FROM scans s LEFT JOIN files f ON s.id=f.scan GROUP BY s.id ORDER BY s.id DESC LIMIT 100"))
-    doc = render(stores,evidence,result,diffs,allfiles,history)
+    doc = render(stores,evidence,result,diffs,allfiles,history,imported)
     with tempfile.NamedTemporaryFile(dir=state,prefix="eam-report-",suffix=".tmp",delete=False) as fp:
         fp.write(doc.encode("utf-8"))
         name = fp.name
@@ -309,7 +312,7 @@ def collect(conf, state, source_config=None):
     return report
 
 
-def render(stores, evidence, observed, diffs, files, history):
+def render(stores, evidence, observed, diffs, files, history, imported=()):
     esc = lambda x: html.escape(str(x), quote=True)
     def tab(headers, rows):
         return '<div class="scroll" tabindex="0" aria-label="表、横スクロール可"><table><thead><tr>'+''.join(f"<th>{esc(h)}</th>" for h in headers)+"</tr></thead><tbody>"+(''.join("<tr>"+''.join(f"<td>{esc(x)}</td>" for x in row)+"</tr>" for row in rows) or f'<tr><td colspan="{len(headers)}">該当なし</td></tr>')+"</tbody></table></div>"
@@ -343,6 +346,16 @@ def render(stores, evidence, observed, diffs, files, history):
         ("retention","保持期限",tab(("期限（PC現地日付）","証拠ID","リポジトリ","観測"),sorted(deadlines))),
         ("history","棚卸し・検証履歴","<h3>外部検証参照</h3>"+tab(("証拠ID","受領票","検証履歴"),((e["id"],e.get("receipt",""),e.get("verification","")) for e in evidence if e.get("receipt")))+"<h3>棚卸し履歴（最新100回）</h3>"+tab(("保存先","日時 UTC","観測","項目数","読取エラー"),history)),
     ]
+    if imported:
+        parts.append((
+            "snapshots", "Drive・Space一覧",
+            "<p>入力した外部一覧の観測です。原バイトの再取得は別途確認します。候補は移行や削除を許可しません。</p>"
+            + tab(("保存先","一覧状態","観測日時","一覧の既知サイズ B","使用量 B","上限 B"),
+                  snapshots.capacity_rows(imported, files))
+            + tab(("保存先","オブジェクトID","名前","サイズ B","一覧の SHA-256","証拠ID","案件","PR",
+                   "保存日時","保持期限","受領票参照","外部検証記録参照","候補"),
+                  snapshots.external_rows(imported, files)),
+        ))
     nav=''.join(f'<a href="#{key}">{title}</a>' for key,title,_ in parts)
     summary = ''.join(f'<div class="metric"><strong>{n}</strong><span>{esc(label)}</span></div>' for label,n in [("走査ファイル",len(files)),("案件証拠",len(records)),("期限到達",sum(row[0]<=current.isoformat() for row in deadlines)),("差分・比較不可",len(diffs))])
     sections = ''.join(f'<section id="{key}"><h2>{title}</h2>{body}</section>' for key,title,body in parts)

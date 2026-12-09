@@ -28,3 +28,15 @@ python -m unittest -v test_eam.py
 中央台帳正本： [公開用保存先共通台帳](../../docs/v0.4.0/registry.md)。表示用の設定入力は正本の登録権限を持ちません。
 
 2026-12-09時点の公開用途別観測は [Issue #29 の中央台帳](https://github.com/tetsujisugimori-coder/git-preservation-gate/issues/29#issuecomment-7547870063) へ。Archive/Vaultの原証拠運用はHOLD、Libraryは受け渡し限定、Spaceは確認対象の文書読取限定。HTMLはこの時点の観測を表示し、最新の承認は正本を確認します。
+
+## N2 候補　Drive・Spaceの読取専用スナップショット
+
+既存の設定JSONに任意の `snapshots` 配列を追加できる。未指定ならN1と同じ。各要素の `store` は DRIVE または SPACE、`observed_at` はタイムゾーン付きISO日時、`status` は COMPLETE／PARTIAL／OFFLINE／NOT_TESTED。各保存先は一観測のみ。列挙対象とページ継続を確認してから COMPLETE を記録する。容量の `used_bytes` と `limit_bytes` は非負整数または null。アカウント使用量と一覧の既知サイズ合計を別表示する。
+
+`files` は `object_id`、`name`、`size`、`sha256` の一覧。サイズ未取得は null、ハッシュ未取得は空文字。必要なら `evidence_id`、`repo`、`pr`、`saved_at`、`retain_until`、`receipt`、`verification` を追加できる。Driveは所有者の取得した一覧とメタデータをマッピングし、Spaceは所有者が確認した証拠索引を転記する。名前は表示に使い、同名オブジェクトはIDで区別する。OFFLINEとNOT_TESTEDは当回の一覧を空にする。過去の台帳は入力の管理者が保持する。
+
+N2はJSON取込み方式。Drive/Spaceへ通信せず、元ファイル操作は行わない。確認済みの外部検証記録は参照を表示する。候補表示は入力の観測に基づく。Spaceの証拠IDとサイズ・SHA-256が揃ったものを移行検討候補とする。公開リポジトリに実ID・私的容量・設定JSON・生成HTMLを送信しない。合成例は `example.snapshots.json`。
+
+```sh
+python eam.py --config example.snapshots.json --state ./eam-demo-n2 --no-open
+```

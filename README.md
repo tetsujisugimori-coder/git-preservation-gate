@@ -4,7 +4,7 @@
 
 複数AI担当・複数リポジトリで共通利用するGit成果物の保全・検証・監査規約と、その実装を開発するプロジェクト。
 
-**中央規約は [PR #39](https://github.com/tetsujisugimori-coder/git-preservation-gate/pull/39) のmainマージ前は [v0.3.0](docs/v0.3.0/policy.md)、マージ後の中央新規審査・規約解釈には [v0.4.0](docs/v0.4.0/policy.md) を適用します。** 発効時点・適用範囲は [v0.4.0採用記録](docs/v0.4.0/adoption-record.md) を参照。既存案件・他リポジトリの自動移行、過去判定の変更、実運用許可はありません。[v0.3.0採用記録](docs/v0.3.0/adoption-record.md) / [v0.2.0採用記録](docs/v0.2.0/adoption-record.md) は保持します。
+**中央新規審査・規約解釈には [PR #43](https://github.com/tetsujisugimori-coder/git-preservation-gate/pull/43) のmain統合時から [v0.5.0](docs/v0.5.0/policy.md) を適用します。** 統合までは [v0.4.0](docs/v0.4.0/policy.md) を適用します。[採用記録](docs/v0.5.0/adoption.md)に版の切替と案件単位の移行条件を記載しています。[v0.4.0採用記録](docs/v0.4.0/adoption-record.md) / [v0.3.0採用記録](docs/v0.3.0/adoption-record.md) / [v0.2.0採用記録](docs/v0.2.0/adoption-record.md)は既存案件の根拠です。
 
 | 段階 | 対象 | 現在 |
 | --- | --- | --- |

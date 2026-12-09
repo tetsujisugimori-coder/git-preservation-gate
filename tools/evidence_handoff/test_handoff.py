@@ -1,6 +1,8 @@
 import copy
+import ctypes
 import errno
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -191,6 +193,21 @@ print(json.dumps(result))
         self.q['synthetic_only'] = False
         self.assertEqual(self.go()['status'],'BLOCKED')
         self.assertFalse(self.storage.exists())
+
+@unittest.skipUnless(os.name == 'nt' and ctypes.windll.shell32.IsUserAnAdmin(),
+                     'requires an elevated Windows token')
+class ElevatedWindowsTest(unittest.TestCase):
+    def test_elevated_token_cannot_store_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            request, approval = h.demo_inputs(root)
+            outcome = h.run(request, approval, root/'journal', root/'verification', 'elevated')
+            self.assertEqual(outcome['status'], 'BLOCKED')
+            self.assertEqual(outcome['save']['kind'], 'save-failure')
+            self.assertEqual(outcome['save']['operation']['reason'], 'ELEVATED_WINDOWS_TOKEN')
+            self.assertFalse(outcome['production_permit'])
+            self.assertEqual(list((root/'storage').iterdir()), [])
+
 
 if __name__ == '__main__':
     unittest.main()

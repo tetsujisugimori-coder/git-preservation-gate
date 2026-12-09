@@ -132,7 +132,7 @@ def import_n2(data):
         for entry in snapshot["files"]:
             row = entry.copy()
             row.update(copy_id=f'{key}:{row["object_id"]}', store_id=key,
-                       evidence_id=row.get("evidence_id") or f'未登録・{key}:{row["object_id"]}',
+                       legacy_evidence_id=row.get("evidence_id"), evidence_id=f'N2:{key}:{row["object_id"]}',
                        project=row.get("repo") or "未分類", role="UNKNOWN")
             copies.append(row)
     return {"schema": 3, "stores": stores, "copies": copies}
@@ -218,7 +218,7 @@ def render(data, today=None):
                 flags.append("サイズ矛盾")
             elif len(by_content[(size, digest)]) > 1:
                 flags.append("同一内容候補")
-        evidence.append((project, [escape(project), item, escape(c["evidence_id"]), escape(c["object_id"]), escape(c["store_id"]), escape(c["role"]), known_bytes(size), escape(digest), escape(c.get("retain_until")), state, escape(c.get("receipt")), escape(c.get("independent_ref")), escape(c.get("restore_ref")), escape("・".join(flags))]))
+        evidence.append((project, [escape(project), item, escape(c.get("legacy_evidence_id") or c["evidence_id"]), escape(c["object_id"]), escape(c["store_id"]), escape(c["role"]), known_bytes(size), escape(digest), escape(c.get("retain_until")), state, escape(c.get("receipt")), escape(c.get("independent_ref")), escape(c.get("restore_ref")), escape("・".join(flags))]))
     capacities = []
     for key, store in stores.items():
         used, limit = store.get("used_bytes"), store.get("limit_bytes")
@@ -274,7 +274,8 @@ document.querySelector('#project').addEventListener('change', event => {
 def draft_receipt(copy, store):
     return {
         "receipt_status": "DRAFT",
-        "evidence_id": copy["evidence_id"], "project": copy["project"],
+        "evidence_id": copy.get("legacy_evidence_id") if copy["role"] == "UNKNOWN" else copy["evidence_id"],
+        "project": copy["project"],
         "store_id": store["store_id"], "object_id": copy["object_id"],
         "name": copy["name"], "size": copy.get("size"), "sha256": copy.get("sha256"),
         "retain_until": copy.get("retain_until"), "independent_ref": copy.get("independent_ref"),

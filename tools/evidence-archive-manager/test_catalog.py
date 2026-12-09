@@ -68,3 +68,16 @@ class CatalogTests(unittest.TestCase):
         self.assertTrue(mapped["copies"])
         self.assertTrue(all(c["role"] == "UNKNOWN" for c in mapped["copies"]))
         self.assertNotIn("取得・照合記録あり", render(mapped))
+
+    def test_n2_reused_external_reference_remains_display_only(self):
+        digest = "b" * 64
+        source = {"snapshots": []}
+        for store, extra in (("DRIVE", {"repo": "known"}), ("SPACE", {})):
+            row = {"object_id": "fixture", "name": "evidence.zip", "size": 8,
+                   "sha256": digest, "evidence_id": "shared-reference", **extra}
+            source["snapshots"].append({"store": store, "observed_at": "2026-12-10T00:00:00Z",
+                                        "status": "COMPLETE", "used_bytes": None,
+                                        "limit_bytes": None, "files": [row]})
+        mapped = import_n2(source)
+        self.assertEqual(render(mapped).count("shared-reference"), 2)
+        self.assertEqual(len({row["evidence_id"] for row in mapped["copies"]}), 2)

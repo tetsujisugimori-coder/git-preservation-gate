@@ -48,6 +48,8 @@ def validate(snapshots):
                 raise ValueError("save timestamp needs a timezone")
             if row.get("retain_until"):
                 date.fromisoformat(row["retain_until"])
+            if any(key in row and not row[key].strip() for key in ("evidence_id", "receipt", "verification")):
+                raise ValueError("external references cannot be empty")
             if row.get("verification") and not row.get("receipt"):
                 raise ValueError("external verification needs a receipt reference")
     return snapshots
@@ -73,14 +75,16 @@ def external_rows(snapshots, local_files):
         for row in snapshot["files"]:
             size, sha = row["size"], row["sha256"]
             flags = []
-            if size is not None and sha:
+            has_identity = size is not None and bool(sha)
+            conflicting_size = has_identity and hashes[sha] != sizes[(size, sha)]
+            if has_identity:
                 if sizes[(size, sha)] > 1:
                     flags.append("同一内容候補")
-                if hashes[sha] != sizes[(size, sha)]:
+                if conflicting_size:
                     flags.append("サイズ矛盾")
                 if len(names[row["name"].casefold()]) > 1:
                     flags.append("同名異内容候補")
-            if store == "SPACE" and size is not None and sha and row.get("evidence_id"):
+            if store == "SPACE" and has_identity and not conflicting_size and row.get("evidence_id"):
                 flags.append("Drive移行の検討候補")
             yield (
                 store, row["object_id"], row["name"], "UNKNOWN" if size is None else size, sha,

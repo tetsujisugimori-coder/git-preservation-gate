@@ -1,4 +1,5 @@
 import copy
+from contextlib import closing
 import hashlib
 import os
 from pathlib import Path
@@ -31,7 +32,7 @@ class InventoryTests(unittest.TestCase):
     def test_hash_known_original_unchanged_history(self):
         for _ in range(2):
             self.assertIn(self.sha,self.collect())
-        with sqlite3.connect(self.state/"inventory.sqlite") as con:
+        with closing(sqlite3.connect(self.state/"inventory.sqlite")) as con:
             self.assertEqual(con.execute("SELECT COUNT(*) FROM scans").fetchone()[0],2)
             self.assertEqual(con.execute("SELECT DISTINCT size,sha256 FROM files").fetchall(),[(3,self.sha)])
         self.assertEqual(self.data.read_bytes(),b"abc")
@@ -70,6 +71,14 @@ class InventoryTests(unittest.TestCase):
         report=self.collect()
         self.assertIn("内容不一致",report)
         self.assertIn("内容変更",report)
+
+    @unittest.skipUnless(os.name == "nt", "Windows filename spelling check")
+    def test_different_case_is_not_reported_missing(self):
+        self.evidence["path"] = "A.TXT"
+        self.collect()
+        report = self.collect()
+        self.assertIn("相対パスの大文字・小文字を再確認", report)
+        self.assertNotIn("ファイル欠損", report)
 
     def test_two_duplicate_types_and_distinct_case_history(self):
         (self.source/"copy").write_bytes(b"abc")

@@ -11,6 +11,7 @@ import sys
 import tempfile
 import webbrowser
 from collections import Counter
+from contextlib import closing
 from datetime import date, datetime, timezone
 from pathlib import Path, PurePosixPath
 
@@ -79,11 +80,17 @@ def data_hash(path):
     fd = os.open(path, os.O_RDONLY | getattr(os, "O_BINARY", 0) |
                  getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
     def identity(s):
-        return (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+        return (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns)
+
+    # On Windows lstat and fstat can report different ctime values for one
+    # stable file. Compare ctime only between observations using the same API.
+    def unchanged(before, after):
+        return identity(before) == identity(after) and before.st_ctime_ns == after.st_ctime_ns
     h = hashlib.sha256()
     with os.fdopen(fd, "rb") as stream:
         opened = os.fstat(stream.fileno())
-        if not stat.S_ISREG(opened.st_mode) or identity(pre) != identity(opened):
+        if not stat.S_ISREG(opened.st_mode) or (identity(pre) != identity(opened) or
+                (os.name != "nt" and pre.st_ctime_ns != opened.st_ctime_ns)):
             raise ValueError("検査直前に変更")
         bytes_read = 0
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
@@ -91,10 +98,10 @@ def data_hash(path):
             if bytes_read > opened.st_size:
                 raise ValueError("ハッシュ計算中に容量変更")
             h.update(chunk)
-        if bytes_read != opened.st_size or identity(opened) != identity(os.fstat(stream.fileno())):
+        if bytes_read != opened.st_size or not unchanged(opened, os.fstat(stream.fileno())):
             raise ValueError("ハッシュ計算中に変更")
     clear_chain(path)
-    if identity(opened) != identity(path.lstat()):
+    if not unchanged(pre, path.lstat()):
         raise ValueError("検査中に置換")
     return h.hexdigest(), opened.st_size, opened.st_mtime_ns
 
@@ -218,6 +225,8 @@ def status(e, observed, today):
     if result == "OFFLINE":
         return "接続不能", flags
     if not row:
+        if os.name == "nt" and any(rel.casefold() == e["path"].casefold() for rel in files):
+            return "相対パスの大文字・小文字を再確認", flags
         return ("ファイル欠損" if result == "COMPLETE" and consecutive else "再確認が必要"), flags
     if not e["sha256"]:
         base = "未確認"
@@ -258,7 +267,7 @@ def collect(conf, state, source_config=None):
             f.write(b"EAM-N1\n")
     if marker.read_bytes() != b"EAM-N1\n":
         raise ValueError("生成先の識別情報が一致しません")
-    with sqlite3.connect(db) as con:
+    with closing(sqlite3.connect(db)) as con, con:
         con.execute("PRAGMA foreign_keys=ON")
         con.executescript(SCHEMA)
         con.execute("BEGIN IMMEDIATE")
@@ -409,8 +418,9 @@ def main():
                 raise ValueError("--config には --state が必要です")
             report=collect(json.loads(a.config.read_text(encoding="utf-8-sig")),a.state,a.config)
         print(report)
-        if not a.no_open:
-            webbrowser.open(report.as_uri())
+        if not a.no_open and not webbrowser.open(report.as_uri()):
+            print("EAM: ブラウザーを自動で開けませんでした。上に表示したHTMLを開いてください。", file=sys.stderr)
+            return 3
     except (OSError, ValueError, TypeError, KeyError, sqlite3.Error) as e:
         print(f"EAM: {e}",file=sys.stderr); return 2
     return 0

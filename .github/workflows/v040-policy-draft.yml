@@ -1,0 +1,25 @@
+name: v0.4.0 draft policy checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/v0.4.0/**'
+      - 'tests/v0.4.0/**'
+      - '.github/workflows/v040-policy-draft.yml'
+permissions:
+  contents: read
+jobs:
+  scoped-policy-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Record checkout commit and tree
+        run: git log -1 --format='%H %T'
+      - name: Compare draft and legacy obligations without real evidence
+        run: |
+          python3 tests/v0.4.0/test_policy_candidate.py
+          python3 tests/v0.3.0/test_policy_docs.py

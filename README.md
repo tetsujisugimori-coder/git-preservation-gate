@@ -1,19 +1,23 @@
 # git-preservation-gate
 
-**Issue #14 最新判定（2026-11-19 JST）**　総合 **PARTIAL**。Level 1の簡素化と明示保存の分離は合成自己検証済み。固定版の独立レビュー待ちのため限定技術受入・限定マージ推奨は **NO**。`production_permit=false`。固定版、正式CI、回帰結果は [Draft PR #19](https://github.com/tetsujisugimori-coder/git-preservation-gate/pull/19) と [Issue #14 入力仕様](docs/stage1b/issue14-level1-defaults.md) を参照。
+**Issue #14 最新判定（2026-11-19 JST）**　総合 **PARTIAL**。Level 1の簡素化と明示保存の分離は合成自己検証済み。その後、固定版の独立審査と正式CIを経て、PR #19の限定範囲がmainに統合済み。実運用への拡張は未承認。`production_permit=false`。固定版、正式CI、回帰結果は [PR #19](https://github.com/tetsujisugimori-coder/git-preservation-gate/pull/19) と [Issue #14 入力仕様](docs/stage1b/issue14-level1-defaults.md) を参照。
 
 複数AI担当・複数リポジトリで共通利用するGit成果物の保全・検証・監査規約と、その実装を開発するプロジェクト。
 
-**中央規約の現行正本は、[PR #25](https://github.com/tetsujisugimori-coder/git-preservation-gate/pull/25)のmainマージ前は [v0.2.0](docs/v0.2.0/policy.md)、マージ後は [v0.3.0](docs/v0.3.0/policy.md) です。** v0.3.0の所有者正式採用承認日は2026-11-24 JST、発効はPR #25のmainマージ時です。初回適用は発効後の中央リポジトリの新規審査・規約解釈に限定し、既存案件と他リポジトリの移行は別判断です。[v0.3.0採用記録](docs/v0.3.0/adoption-record.md) / [v0.2.0採用記録](docs/v0.2.0/adoption-record.md)を参照。旧版と旧判定は履歴として保持します。
+**中央規約は [PR #39](https://github.com/tetsujisugimori-coder/git-preservation-gate/pull/39) のmainマージ前は [v0.3.0](docs/v0.3.0/policy.md)、マージ後の中央新規審査・規約解釈には [v0.4.0](docs/v0.4.0/policy.md) を適用します。** 発効時点・適用範囲は [v0.4.0採用記録](docs/v0.4.0/adoption-record.md) を参照。既存案件・他リポジトリの自動移行、過去判定の変更、実運用許可はありません。[v0.3.0採用記録](docs/v0.3.0/adoption-record.md) / [v0.2.0採用記録](docs/v0.2.0/adoption-record.md) は保持します。
 
 | 段階 | 対象 | 現在 |
 | --- | --- | --- |
-| Stage 0 | 中央規約、監査方式、故障系の設計・合成 | **v0.3.0所有者採用承認済み（PR #25のmainマージ時に発効）**。文書・合成限定受入であり実保全PASSではない |
+| Stage 0 | 中央規約、監査方式、故障系の設計・合成 | 中央規約の有効版は上記参照。文書・合成限定受入であり実保全PASSではない |
 | Stage 1 | Git bundleの作成・保存・再取得・隔離復元・有限停止 | **開発・試験中**。Stage 1-AのLinux合成プローブは限定受入済み、本番実保存・全OS・強制ゲートは未受入 |
 | Stage 2 | AI/AGENTS.md/Codex CLI/CIへの版付き連携 | 計画・個別評価の対象。自動強制は未導入 |
 | Stage 3 | castle-3d-partsを起点とする横断パイロット | 段階的展開方針を承認済み。各repoの導入・マージは別審査 |
 
-## v0.3.0の判断基準（発効前の案件はv0.2.0を適用）
+## v0.4.0の規約・付属資料
+
+[v0.4.0規約本文](docs/v0.4.0/policy.md) · [保存先台帳](docs/v0.4.0/registry.md) · [既存案件への影響](docs/v0.4.0/impact-review.md) · [比較と採用条件](docs/v0.4.0/review-notes.md)。個別契約・実運用許可は変更しない。
+
+## v0.3.0の判断基準（歴史記録・適用が確定済みの案件向け）
 
 - **Level 1**：通常の公開コード・文書はGit履歴、案件別CI・レビューを基本とし、Archive、別アカウント、ZIP等を一律に必須としない。
 - **Level 2**：重要原物は承認済み永続先への実保存と保存先からの直接再取得、size/SHA-256・必要な全byte/ZIP/manifest検査を維持する。同一所有者の別セッション技術監査は条件付きで可能だが第三者人的独立性PASSとはしない。

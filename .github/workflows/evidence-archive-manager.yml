@@ -23,5 +23,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
-      - run: python -m unittest -v test_eam test_snapshots
+      - run: python -m unittest -v test_eam test_snapshots test_catalog
         working-directory: tools/evidence-archive-manager

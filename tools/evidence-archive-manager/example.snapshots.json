@@ -1,0 +1,32 @@
+{
+  "stores": [],
+  "evidence": [],
+  "snapshots": [
+    {
+      "store": "DRIVE",
+      "observed_at": "2026-12-10T06:00:00+09:00",
+      "status": "COMPLETE",
+      "used_bytes": null,
+      "limit_bytes": null,
+      "files": [
+        {
+          "object_id": "synthetic-drive-1",
+          "name": "原証拠・合成試験.zip",
+          "size": 162,
+          "sha256": "252cf7ab7950629b2b07624228b9a93f123749cc1b3d1ff2617024ed942aeec8",
+          "evidence_id": "E-001",
+          "repo": "synthetic/demo",
+          "pr": "#1"
+        }
+      ]
+    },
+    {
+      "store": "SPACE",
+      "observed_at": "2026-12-10T06:00:00+09:00",
+      "status": "OFFLINE",
+      "used_bytes": null,
+      "limit_bytes": null,
+      "files": []
+    }
+  ]
+}

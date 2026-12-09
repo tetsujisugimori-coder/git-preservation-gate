@@ -1,0 +1,44 @@
+name: Evidence handoff synthetic tests
+on:
+  pull_request:
+    paths:
+      - 'tools/evidence_handoff/**'
+      - 'tools/level2/**'
+      - 'tools/stage1b2/**'
+      - '.github/workflows/evidence-handoff.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Synthetic regressions on Linux
+        if: runner.os == 'Linux'
+        run: |
+          python -m unittest -v tools.evidence_handoff.test_handoff
+          python tests/level2/test_receipt.py
+      - name: Windows native token check and applicable tests
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $elevated = python -c "import ctypes; print(bool(ctypes.windll.shell32.IsUserAnAdmin()))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Output "Elevated Windows token: $elevated"
+          if ($elevated -eq 'True') {
+            python -m unittest -v tools.evidence_handoff.test_handoff.ElevatedWindowsTest
+            exit $LASTEXITCODE
+          }
+          if ($elevated -ne 'False') { throw 'Could not identify Windows token' }
+          python -m unittest -v tools.evidence_handoff.test_handoff
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tests/level2/test_receipt.py
+          exit $LASTEXITCODE

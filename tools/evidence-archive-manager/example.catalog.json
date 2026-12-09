@@ -1,0 +1,158 @@
+{
+  "schema": 3,
+  "devices": [
+    {
+      "device_id": "pc-example",
+      "os": "Windows"
+    }
+  ],
+  "media": [
+    {
+      "media_id": "ssd-01",
+      "device_id": "pc-example",
+      "type": "SSD"
+    }
+  ],
+  "stores": [
+    {
+      "store_id": "drive",
+      "provider": "DRIVE",
+      "state": "CONNECTED",
+      "origin": "MANUAL",
+      "used_bytes": 156000000,
+      "limit_bytes": 500000000,
+      "certification": "HOLD",
+      "observed_at": "2026-12-10T08:00:00+09:00"
+    },
+    {
+      "store_id": "space",
+      "provider": "SPACE",
+      "state": "CONNECTED",
+      "origin": "DIRECT",
+      "observation_ref": "synthetic-listing",
+      "observed_at": "2026-12-10T08:00:00+09:00"
+    },
+    {
+      "store_id": "library",
+      "provider": "LIBRARY",
+      "state": "UNKNOWN",
+      "origin": "MANUAL"
+    },
+    {
+      "store_id": "vault",
+      "provider": "VAULT",
+      "state": "UNKNOWN",
+      "origin": "MANUAL"
+    },
+    {
+      "store_id": "archive",
+      "provider": "ARCHIVE",
+      "state": "UNKNOWN",
+      "origin": "MANUAL"
+    },
+    {
+      "store_id": "onedrive",
+      "provider": "ONEDRIVE",
+      "state": "UNKNOWN",
+      "origin": "MANUAL"
+    },
+    {
+      "store_id": "actions",
+      "provider": "ACTIONS",
+      "state": "UNKNOWN",
+      "origin": "MANUAL"
+    },
+    {
+      "store_id": "nas",
+      "provider": "NAS",
+      "state": "UNKNOWN",
+      "origin": "MANUAL"
+    },
+    {
+      "store_id": "local",
+      "provider": "LOCAL",
+      "state": "OFFLINE",
+      "origin": "MANUAL",
+      "label": "外付けSSD（合成）",
+      "media_id": "ssd-01",
+      "last_connected_at": "2026-12-09T08:00:00+09:00"
+    }
+  ],
+  "copies": [
+    {
+      "copy_id": "a",
+      "evidence_id": "E-001",
+      "store_id": "space",
+      "object_id": "fixture-a",
+      "name": "trial.zip",
+      "project": "試作案件A",
+      "role": "ORIGINAL",
+      "size": 1048718,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "retain_until": "2027-12-10",
+      "retrieval": "RETRIEVED",
+      "readback_ref": "対照・合成",
+      "independent_ref": "独立対照・合成",
+      "migration_candidate": true
+    },
+    {
+      "copy_id": "b",
+      "evidence_id": "E-001",
+      "store_id": "local",
+      "object_id": "fixture-b",
+      "name": "trial.zip",
+      "project": "試作案件A",
+      "role": "BACKUP",
+      "size": 1048718,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "retain_until": "2027-12-10",
+      "backup_of": "a",
+      "retrieval": "MISSING",
+      "readback_ref": "過去の合成観測"
+    },
+    {
+      "copy_id": "c",
+      "evidence_id": "E-002",
+      "store_id": "drive",
+      "object_id": "fixture-c",
+      "name": "trial.zip",
+      "project": "試作案件B",
+      "role": "ORIGINAL",
+      "size": 1048718,
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "retain_until": "2027-01-05"
+    },
+    {
+      "copy_id": "d",
+      "evidence_id": "E-001",
+      "store_id": "drive",
+      "object_id": "fixture-d",
+      "name": "trial.zip",
+      "project": "試作案件A",
+      "role": "BACKUP",
+      "size": 1048718,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "retain_until": "2027-12-10",
+      "backup_of": "a",
+      "retrieval": "RETRIEVED",
+      "readback_ref": "試験複製・合成",
+      "restore_ref": "ZIP展開・合成"
+    }
+  ],
+  "holds": [
+    {
+      "case_id": "EXAMPLE-01",
+      "project": "試作案件A",
+      "reason": "原証拠の保存先認定待ち"
+    }
+  ],
+  "migrations": [
+    {
+      "migration_id": "M-001",
+      "from_copy": "a",
+      "to_copy": "d",
+      "recorded_at": "2026-12-10T08:00:00+09:00",
+      "restore_ref": "ZIP展開・合成"
+    }
+  ]
+}

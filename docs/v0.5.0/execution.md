@@ -10,11 +10,11 @@
 | AD | 作業担当と別検証担当、Work Cloud、Drive連携とLinux | 経路別結果は下記。 |
 | AE | 作業担当 Work Cloud、Drive権限メタデータ・規約案 | 規約案へ書込担当と読取担当の分離を記載。今回は同じ所有者資格情報で別担当が読取だけを実行。権限分離の実効試験は未実施。 |
 | AF | 作業担当 Work Cloud、現行台帳と実証の照合 | 合成用経路は実証済み。重要原物・大容量の運用認定はHOLD。 |
-| AG | 作業担当 Work Cloud、Space/保存ファイル連携 | 正規原物、容量、分類を照合できたものから複製候補とする。Space側の削除は個別の所有者判断。 |
+| AG | Work Cloud、SpaceのUI・保存ファイル連携・Drive連携、保存担当と別検証担当 | Spaceの2フォルダーを直接列挙。既存合成原本ZIP内の非機密の1メンバーをバイト抽出して複製・直接照合。内訳は下記。 |
 | AH | 作業担当 Work Cloud、Git | v0.5.0候補、用途別台帳、移行と互換性、Local開始・再開手順を作成。 |
 | AI | 作業担当 Work Cloud、Python | 読戻し用の全バイト検証を追加。旧Level 1・Level 2と旧判定の更新処理には手を加えず、現行互換性を回帰する。 |
 | AJ | 作業担当 Work Cloud、GitHub PR・Issue・固定HEAD Actions読み戻し | [案件表](holds.md)。既存の個別保全・受入・マージ状態は案件側の記録が正本。 |
-| AK | 作業担当 Work Cloud、#41作業ツリー、Python | N1固定版を再利用し、外部スナップショットの読取り試作を別提出。 |
+| AK | 作業担当 Work Cloud、#41作業ツリー、Python | N1固定版を再利用し、外部スナップショットの読取り試作を [Draft #44](https://github.com/tetsujisugimori-coder/git-preservation-gate/pull/44) に提出。 |
 | AL | 作業担当・別審査担当、GitHub、Actions、Work Cloud | このDraftのConversationに固定HEAD/tree、正式CI、審査と指摘状態を追記する。 |
 | AM | 作業担当 Work Cloud、採用書式・段階展開 | [採用案](adoption.md)。正式採用と個別のDrive認定は別決裁。 |
 | AN | 作業担当 Work Cloud、GitHub | #31とDraft PRから記録をたどれる。再開は専用運用領域の保持・復元・実効権限・容量の確定、別環境の取得、先行移行、個別受入判断の順。 |
@@ -28,6 +28,12 @@
 | 10 MiB超 | 10,485,881 | `eddcf4773f20355f486a48bf38fe2752bcb28e7a016ef7abf4a1dd2b6addd45f` | 原バイト全量を直接取得・全バイト一致・CRC |
 
 存在しない合成ローカル入力はアップロード前に拒否され、一覧は3件のまま。未登録の対照IDはDriveメタデータ経路で404。実案件の同じ応答は権限・ID・所在が不明なためUNKNOWN。欠損の確定は別途扱う。ストリームの中途断は合成ローカル短縮データで検査。Driveでの権限拒否、通信切断、上限到達は NOT_TESTED。Googleは [raw取得方法](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/get) と [ごみ箱の削除条件](https://developers.google.com/workspace/drive/api/guides/delete) を公開。本アカウントの1年保持保証とは別。
+
+## Spaceの棚卸しと先行複製
+
+中央と関連プロジェクトの2フォルダーの直接項目をメタデータで列挙。ファイル69件・305,153,996 B。子フォルダー内やSpace全体の使用量は含まない。保持期限・分類・正本を確認してから、大容量CI ZIP 4件・255,194,497 Bを移行候補として優先評価できる。重複はメタデータだけで確定せず、原バイトと来歴の照合後に示す。受領票・研究文書・進捗は索引として残す。動画、私的ログ、大容量原ZIPは分類・取得経路・保持条件の確認を先行。
+
+既存Q〜Zの合成証拠コンテナーをSpaceから取得し、内部の非機密合成 `fixture.zip` だけを再圧縮せず、バイト列として複製した。Driveの直接再取得で517 B、SHA-256 `0e73968a90386e3d28dde0e1b659430d9d8a5903fc5ef3204185e03f8bc8785d`、全バイト一致、CRCを確認。別担当も同じ所有者の別セッションで、Driveから直接再取得し、元メンバーのバイト列・サイズ・SHA-256・CRCを再照合した。親コンテナーや既存案件の原証拠は移行対象に含めなかった。この試験でSpaceから削減された容量は0 B。元・新の実locatorと照合記録は非公開の受領票に記録する。
 
 ## 実行環境別
 

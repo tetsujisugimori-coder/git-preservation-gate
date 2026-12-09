@@ -2,10 +2,32 @@
 import argparse
 import hashlib
 import json
+import os
 import re
+import stat
+from contextlib import contextmanager
 from pathlib import Path
 
 CHUNK_SIZE = 1024 * 1024
+
+
+@contextmanager
+def open_regular(path):
+    entry = path.lstat()
+    if not stat.S_ISREG(entry.st_mode):
+        raise OSError("expected a regular file")
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
+    flags |= getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0)
+    with os.fdopen(os.open(path, flags), "rb") as stream:
+        opened = os.fstat(stream.fileno())
+        if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(entry, opened):
+            raise OSError("file changed before comparison")
+        yield stream, opened
+        current = os.fstat(stream.fileno())
+        before = opened.st_size, opened.st_mtime_ns, opened.st_ctime_ns
+        after = current.st_size, current.st_mtime_ns, current.st_ctime_ns
+        if before != after or not os.path.samestat(current, path.lstat()):
+            raise OSError("file changed during comparison")
 
 
 def compare_copy(source, retrieved, expected_size, expected_sha256):
@@ -17,29 +39,36 @@ def compare_copy(source, retrieved, expected_size, expected_sha256):
         return {"status": "NOT_TESTED", "reason": "raw_bytes_not_supplied"}
     source, retrieved = Path(source), Path(retrieved)
     original_hash, retrieved_hash = hashlib.sha256(), hashlib.sha256()
-    original_size = retrieved_size = 0
     equal = True
     try:
-        with source.open("rb") as original, retrieved.open("rb") as download:
-            if source.samefile(retrieved):
+        with open_regular(source) as (original, source_stat), open_regular(retrieved) as (download, target_stat):
+            if os.path.samestat(source_stat, target_stat):
                 return {"status": "NOT_TESTED", "reason": "same_local_file"}
-            while True:
-                left = original.read(CHUNK_SIZE)
-                right = download.read(CHUNK_SIZE)
-                if not left and not right:
-                    break
+            if source_stat.st_size != expected_size or target_stat.st_size != expected_size:
+                return {
+                    "status": "FAIL",
+                    "reason": "size_mismatch",
+                    "source_size": source_stat.st_size,
+                    "retrieved_size": target_stat.st_size,
+                }
+            remaining = expected_size
+            while remaining:
+                count = min(remaining, CHUNK_SIZE)
+                left = original.read(count)
+                right = download.read(count)
+                if len(left) != count or len(right) != count:
+                    return {"status": "UNKNOWN", "reason": "raw_bytes_changed_during_read"}
                 equal &= left == right
-                original_size += len(left)
-                retrieved_size += len(right)
+                remaining -= count
                 original_hash.update(left)
                 retrieved_hash.update(right)
     except OSError:
         return {"status": "UNKNOWN", "reason": "raw_bytes_unavailable"}
-    source_matches = (original_size, original_hash.hexdigest()) == (expected_size, expected_sha256)
+    source_matches = original_hash.hexdigest() == expected_sha256
     return {
         "status": "PASS" if source_matches and equal else "FAIL",
         "source_matches_anchor": source_matches,
-        "retrieved_size": retrieved_size,
+        "retrieved_size": target_stat.st_size,
         "retrieved_sha256": retrieved_hash.hexdigest(),
         "full_byte_match": equal,
     }

@@ -1,4 +1,5 @@
 import hashlib
+import os
 import sys
 import tempfile
 import unittest
@@ -34,6 +35,24 @@ class ReadbackTest(unittest.TestCase):
             self.assertEqual(compare_copy(source, None, 1, sha)["status"], "NOT_TESTED")
             self.assertEqual(compare_copy(source, source, 1, sha)["status"], "NOT_TESTED")
             self.assertEqual(compare_copy(source, source.with_name("absent"), 1, sha)["status"], "UNKNOWN")
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "FIFO is a POSIX facility")
+    def test_fifo_is_rejected_without_reading(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source"
+            fifo = Path(directory) / "pipe"
+            source.write_bytes(b"x")
+            os.mkfifo(fifo)
+            result = compare_copy(source, fifo, 1, hashlib.sha256(b"x").hexdigest())
+            self.assertEqual(result["status"], "UNKNOWN")
+
+    @unittest.skipUnless(Path("/dev/zero").exists(), "requires a device file")
+    def test_device_is_rejected_without_reading(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source"
+            source.write_bytes(b"x")
+            result = compare_copy(source, Path("/dev/zero"), 1, hashlib.sha256(b"x").hexdigest())
+            self.assertEqual(result["status"], "UNKNOWN")
 
     def test_invalid_anchor(self):
         with self.assertRaises(ValueError):

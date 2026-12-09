@@ -78,10 +78,15 @@ def run(request, approval, journal_root, verify_root, verification_id,
             saved = r.save(request, approval, journal)
             if saved['kind'] != 'save-receipt':
                 return result(saved['CUSTODY_STATUS'], 'SAVE_DID_NOT_COMPLETE', save=saved)
-            pin = a.regular_bytes(journal / 'save.json')
             pinned_receipt_hash = a.digest(a.encoded(saved))
+            try:
+                pin = a.regular_bytes(journal / 'save.json')
+            except (OSError, a.Rejected):
+                return result('BLOCKED', 'IMMEDIATE_RECEIPT_READBACK_UNAVAILABLE',
+                              save=saved, receipt_sha256=pinned_receipt_hash)
             if a.digest(pin) != pinned_receipt_hash:
-                return result('FAIL', 'IMMEDIATE_RECEIPT_READBACK_MISMATCH')
+                return result('FAIL', 'IMMEDIATE_RECEIPT_READBACK_MISMATCH',
+                              save=saved, receipt_sha256=pinned_receipt_hash)
             mode = 'NEW_SAVE'
         try:
             verification = r.verify(request, journal, pinned_receipt_hash, area)

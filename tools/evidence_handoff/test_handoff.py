@@ -137,6 +137,38 @@ h.run(q,ap,root/'journal',root/'verification','child')
         self.assertNotEqual(self.go('new', pin)['status'],'PASS')
         self.assertTrue(self.receipt.is_file())
 
+    def test_readback_failure_after_receipt_can_resume_in_fresh_process(self):
+        save = h.r.save
+        with patch.object(a, 'regular_bytes', wraps=a.regular_bytes) as read:
+            def save_then_block_readback(*args):
+                saved = save(*args)
+                read.side_effect = OSError(errno.EIO, 'receipt readback temporarily unavailable')
+                return saved
+
+            with patch.object(h.r, 'save', side_effect=save_then_block_readback):
+                failed = self.go()
+        self.assertEqual(failed['reason'], 'IMMEDIATE_RECEIPT_READBACK_UNAVAILABLE')
+        self.assertEqual(failed['save']['kind'], 'save-receipt')
+        receipt = self.receipt.read_bytes()
+        self.assertEqual(failed['receipt_sha256'], a.digest(receipt))
+        self.assertFalse((self.root/'verification'/'one').exists())
+        code = '''import json, sys
+from pathlib import Path
+from tools.evidence_handoff import handoff as h
+root = Path(sys.argv[1])
+request, approval, pin = json.load(sys.stdin)
+result = h.run(request, approval, root/'journal', root/'verification',
+               'fresh', pinned_receipt_hash=pin)
+print(json.dumps(result))
+'''
+        child = subprocess.run([sys.executable, '-c', code, str(self.root)],
+                               input=json.dumps([self.q, self.ap, failed['receipt_sha256']]),
+                               text=True, capture_output=True, check=True, timeout=30)
+        outcome = json.loads(child.stdout)
+        self.assertEqual((outcome['status'], outcome['reason']), ('PASS', 'RESUME_VERIFY_ONLY'))
+        self.assertEqual(self.receipt.read_bytes(), receipt)
+        self.assertEqual(self.stored().read_bytes(), self.original().read_bytes())
+
     def test_same_length_mutation(self):
         pin = self.go()['receipt_sha256']
         b = self.stored().read_bytes()

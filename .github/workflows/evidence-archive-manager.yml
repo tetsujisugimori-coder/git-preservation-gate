@@ -4,6 +4,7 @@ on:
     paths:
       - 'tools/evidence-archive-manager/**'
       - '.github/workflows/evidence-archive-manager.yml'
+      - 'tools/preservation/readback.py'
 permissions:
   contents: read
 jobs:
@@ -23,5 +24,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
-      - run: python -m unittest -v test_eam test_snapshots test_catalog
+      - run: python -m unittest -v test_eam test_snapshots test_catalog test_journal
         working-directory: tools/evidence-archive-manager

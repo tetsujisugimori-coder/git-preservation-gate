@@ -7,7 +7,7 @@ import re
 import tempfile
 import webbrowser
 from collections import Counter, defaultdict
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 

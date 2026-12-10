@@ -7,7 +7,7 @@ import re
 import tempfile
 import webbrowser
 from collections import Counter, defaultdict
-from datetime import date, datetime, timedelta
+from datetime import datetime, time, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -111,6 +111,9 @@ def validate(data):
             raise ValueError("取得状態が不明です")
         validate_dates(copy, date_keys=("retain_until", "next_check_on"),
                        time_keys=("last_verified_at", "retrieve_by", "source_expires_at", "last_restored_at"))
+        for key in ("repository", "contract"):
+            if copy.get(key) is not None and not has_reference(copy, key):
+                raise ValueError(f"{key}: 空欄を指定できません")
         for key in ("head", "tree"):
             value = copy.get(key)
             if value is not None and (not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{40}", value)):
@@ -134,9 +137,14 @@ def validate(data):
         check_bytes(route.get("tested_bytes"))
         if route.get("status") not in {"PASS", "FAIL", "PARTIAL", "BLOCKED", "NOT_TESTED", "UNKNOWN"}:
             raise ValueError("経路の試験状態が不明です")
+    purposes = set()
     for row in objects(data, "recognitions", "recognition_id").values():
         if row.get("store_id") not in stores or not has_reference(row, "purpose"):
             raise ValueError("認定には保存先と用途を指定してください")
+        identity = (row["store_id"], row["purpose"].strip().casefold())
+        if identity in purposes:
+            raise ValueError("同じ保存先と用途に複数の現行判定があります")
+        purposes.add(identity)
         if row.get("status") not in {"UNKNOWN", "HOLD", "CANDIDATE", "RECOGNIZED", "LIMITED"}:
             raise ValueError("用途別の認定状態が不明です")
         if row["status"] in {"RECOGNIZED", "LIMITED"} and not has_reference(row, "reference"):
@@ -203,7 +211,9 @@ def table(head, rows):
 
 def render(data, today=None, journal_path=None):
     stores, copies, holds, migrations = validate(data)
-    today = today or date.today()
+    local_clock = datetime.now().astimezone()
+    as_of = datetime.combine(today, time.min, tzinfo=local_clock.tzinfo) if today else local_clock
+    today = as_of.date()
     def escape(value):
         return html.escape(str(value if value is not None and str(value).strip() else "—"))
     by_project, by_store = Counter(), Counter()
@@ -240,10 +250,11 @@ def render(data, today=None, journal_path=None):
         for key, label in (("retrieve_by", "取得期限"), ("source_expires_at", "原本失効")):
             timestamp = c.get(key)
             if timestamp:
-                local_date = datetime.fromisoformat(timestamp.replace("Z", "+00:00")).date()
-                warning = "期限超過" if local_date < today else "30日以内" if local_date <= today + timedelta(days=30) else "予定"
+                deadline = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+                warning = ("期限超過" if deadline <= as_of else
+                           "30日以内" if deadline <= as_of + timedelta(days=30) else "予定")
                 retrieval_due.append((project, [escape(project), item, label, escape(timestamp), warning]))
-        details = ("issue_pr", "head", "tree", "run", "attempt", "job", "route", "policy_version",
+        details = ("repository", "contract", "issue_pr", "head", "tree", "run", "attempt", "job", "route", "policy_version",
                    "classification", "zip_crc_ref", "last_restored_at", "next_check_on")
         if any(c.get(key) is not None for key in details):
             location_details.append((project, [escape(project), item, *[escape(c.get(key)) for key in details]]))
@@ -297,9 +308,9 @@ def render(data, today=None, journal_path=None):
                 alerts.append((copy["project"], [escape(copy["project"]), escape(copy_id), "照合台帳の整合性を確認できません"]))
                 continue
             receipt = tracked["receipt"]
-            required = ("evidence_id", "store_id", "object_id", "size", "sha256")
-            git_keys = ("head", "tree")
-            if any(copy.get(key) != receipt[key] for key in required + git_keys):
+            required = ("repository", "contract", "evidence_id", "store_id", "object_id",
+                        "size", "sha256", "head", "tree")
+            if any(copy.get(key) != receipt[key] for key in required):
                 alerts.append((copy["project"], [escape(copy["project"]), escape(copy_id), "台帳と受領票が不一致"]))
                 continue
             for event in tracked["events"]:
@@ -324,7 +335,7 @@ def render(data, today=None, journal_path=None):
         ("容量と保存先", ("保存先", "保存先ID", "認定", "接続", "登録状態", "媒体ID", "最終接続", "最終照合", "一覧範囲", "使用", "上限", "残り", "使用率", "一覧既知", "サイズ不明件数", "出所", "観測日時", "計測範囲", "計測方法", "次回照合日", "認定根拠"), capacities),
         ("プロジェクト別容量", ("案件", "コピー記載量", "コピーサイズ不明", "証拠ID別論理量", "証拠ID別サイズ不明"), projects),
         ("バックアップの媒体", ("案件", "コピー", "原本", "観測"), medium_backups),
-        ("原票の識別と経路", ("案件", "ファイル", "Issue・PR", "HEAD", "tree", "Run", "Attempt", "Job",
+        ("原票の識別と経路", ("案件", "ファイル", "リポジトリ", "案件契約", "Issue・PR", "HEAD", "tree", "Run", "Attempt", "Job",
                       "保存経路", "規約版", "分類", "ZIP CRC根拠", "最終復元", "次回照合日"), location_details),
         ("移行候補", ("案件", "証拠", "削減見込", "保持期限", "条件"), candidates),
         ("原証拠と保存履歴", ("案件", "ファイル", "証拠ID", "ファイルID", "保存先ID", "役割", "サイズ", "SHA-256", "保持期限", "取得記録", "受領票", "独立照合", "復元", "識別"), sorted(evidence, key=lambda row: -int(row[1][6].replace(",", "").split()[0]) if row[1][6] != "不明" else 1)),

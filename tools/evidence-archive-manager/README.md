@@ -63,7 +63,7 @@ GitHubの設計原則と用途別台帳を正本として使用する。HTMLは�
 
 既存の `schema: 3` を使用します。従来のカタログとN2スナップショットを読み込めます。
 `routes` と `recognitions` は、経路の観測・中央台帳の判断を転記する欄です。
-受領票の登録や技術照合によって正式認定・実運用許可は発行されません。
+同じ保存先と用途には現行判定を1件だけ置き、旧判定は中央台帳の履歴で保持します。受領票の登録や技術照合によって正式認定・実運用許可は発行されません。
 
 - `store_id` は保存領域、`media_id` は物理媒体、`device_id` は端末です。
   VaultとArchiveが同じ媒体にある場合は同じ `media_id` を使います。
@@ -71,10 +71,10 @@ GitHubの設計原則と用途別台帳を正本として使用する。HTMLは�
 - `limit_bytes`・`used_bytes` が得られなければ省略または `null` とします。
   `capacity_scope`・`capacity_method`・`observed_at` で観測範囲を、`next_check_on` で次回確認日を記録します。
   コピー記載量は台帳にあるサイズの和です。論理量は同じ案件内の証拠IDを1回数えます。保存先全体の物理使用量は保存先の計測値です。
-- 原票には `issue_pr`・`head`・`tree`・`run`・`attempt`・`job`・`route`・`classification`・`policy_version`・`zip_crc_ref` を付けられます。
+- 原票には `repository`・`contract`・`issue_pr`・`head`・`tree`・`run`・`attempt`・`job`・`route`・`classification`・`policy_version`・`zip_crc_ref` を付けられます。
   原ログは `ORIGINAL`、抽出・再生成は別の証拠IDで `DERIVED`、一時配布は `TEMPORARY` とし、案件の分類を保持します。
 - `retrieve_by`・`source_expires_at`・`last_restored_at` はタイムゾーン付き日時、`retain_until`・`next_check_on` は日付です。
-  取得期限・原本失効の注意表示は入力日時の暦日とレポート生成日の比較です。
+  取得期限・原本失効はタイムゾーンを含む日時で比較し、当日でも指定時刻を過ぎると期限超過になります。
 
 ### 追記型照合台帳
 
@@ -94,5 +94,5 @@ python catalog.py --input private.catalog.json --journal private.sqlite --no-ope
 `append` の `PASS` は入力2ファイルの全バイト照合です。直接取得の来歴、CRC試験、担当・資格情報の独立性、案件受入は別の観測として記録します。
 取得不能時はファイルの代わりに `--observation` で記録します。競合した操作は `CONFLICT` として保持されます。
 同じ操作ID・同じ要求の再送は既存結果を返します。再照合は最新世代を読んで新しい操作IDを使います。
-台帳のHEAD・tree・対象ID・サイズ・ハッシュが受領票と一致した記録をダッシュボードに表示します。
+台帳のリポジトリ・案件契約・HEAD・tree・対象ID・サイズ・ハッシュが受領票と一致した照合履歴を表示します。旧カタログに契約やリポジトリがない場合は、原票で確認してから転記してください。
 合成デモのHTMLはブラウザーで直接開けます。本人用HTMLやCSVには識別子が入るため、公開用HTMLの生成には合成または公開可能な入力を使ってください。

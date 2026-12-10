@@ -3,6 +3,7 @@ import sqlite3
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from pathlib import Path
 
 import catalog
@@ -79,7 +80,7 @@ class JournalTests(unittest.TestCase):
         connection.close()
         self.assertEqual(self.append(observation="OFFLINE")["status"], "OFFLINE")
         # When the parent actually disappears, refuse further attempts.
-        with sqlite3.connect(self.db) as connection:
+        with closing(sqlite3.connect(self.db)) as connection, connection:
             connection.execute("UPDATE receipts SET raw = ? WHERE copy_id = 'a'", (b"",))
         with self.assertRaisesRegex(ValueError, "externally held"):
             self.append("new", 1, observation="BLOCKED")
@@ -87,7 +88,7 @@ class JournalTests(unittest.TestCase):
     def test_partial_event_loss_is_detected(self):
         self.append("op", 0, observation="OFFLINE")
         self.append("next", 1, observation="BLOCKED")
-        with sqlite3.connect(self.db) as connection:
+        with closing(sqlite3.connect(self.db)) as connection, connection:
             connection.execute("DELETE FROM events WHERE operation_id = 'next'")
         with self.assertRaisesRegex(ValueError, "head is inconsistent"):
             journal.inspect(self.db, "a")
@@ -100,8 +101,18 @@ class JournalTests(unittest.TestCase):
         self.assertIn("台帳と受領票が不一致", catalog.render(fixture, journal_path=self.db))
         fixture["copies"] = [fixture["copies"][0]]
         fixture["migrations"] = []
-        fixture["copies"][0].update(size=7, sha256=self.receipt["sha256"], head="a" * 40, tree="b" * 40)
+        copy = fixture["copies"][0]
+        copy.update(size=7, sha256=self.receipt["sha256"], head="a" * 40, tree="b" * 40)
+        self.assertNotIn("fixture verifier", catalog.render(fixture, journal_path=self.db))
+        copy.update(repository=self.receipt["repository"], contract=self.receipt["contract"])
         self.assertIn("fixture verifier", catalog.render(fixture, journal_path=self.db))
+        for key in ("repository", "contract"):
+            with self.subTest(key=key):
+                copy[key] = "another case"
+                rendered = catalog.render(fixture, journal_path=self.db)
+                self.assertIn("台帳と受領票が不一致", rendered)
+                self.assertNotIn("fixture verifier", rendered)
+                copy[key] = self.receipt[key]
 
 
 if __name__ == "__main__":

@@ -58,3 +58,41 @@ GitHubの設計原則と用途別台帳を正本として使用する。HTMLは�
 `devices[].device_id` はPC・NAS等、`media[].media_id` は内蔵・外付けSSD等、`stores[].store_id` は論理保存領域を識別する。媒体の機器参照・保存先の媒体参照は任意。ドライブ文字やマウント先は来歴を持つ任意の `locator` とし、同一論理領域の名前変更はIDを維持する。交換・廃止は旧領域を `RETIRED` で残し、別IDのコピーと移行履歴を登録する。バックアップは `backup_of` から同じ証拠の元コピーへ参照する。オフラインは所在未確認として表示する。
 
 次段階では各保存先のアダプターが schema 3 の観測スナップショットを出力する。保存先名、OS、ローカルパスはアダプター入力に留め、カタログの識別キーに含めない。各新規経路の認定は共通台帳で行う。自動削除・上書き・移行を行うコマンドは設けていない。
+
+## 容量・取得期限・照合履歴（BA–BR）
+
+既存の `schema: 3` を使用します。従来のカタログとN2スナップショットを読み込めます。
+`routes` と `recognitions` は、経路の観測・中央台帳の判断を転記する欄です。
+受領票の登録や技術照合によって正式認定・実運用許可は発行されません。
+
+- `store_id` は保存領域、`media_id` は物理媒体、`device_id` は端末です。
+  VaultとArchiveが同じ媒体にある場合は同じ `media_id` を使います。
+  Linux PCや外付けSSDは、認識前なら `lifecycle: CANDIDATE` と `state: NOT_CONNECTED` を指定します。
+- `limit_bytes`・`used_bytes` が得られなければ省略または `null` とします。
+  `capacity_scope`・`capacity_method`・`observed_at` で観測範囲を、`next_check_on` で次回確認日を記録します。
+  コピー記載量は台帳にあるサイズの和です。論理量は同じ案件内の証拠IDを1回数えます。保存先全体の物理使用量は保存先の計測値です。
+- 原票には `issue_pr`・`head`・`tree`・`run`・`attempt`・`job`・`route`・`classification`・`policy_version`・`zip_crc_ref` を付けられます。
+  原ログは `ORIGINAL`、抽出・再生成は別の証拠IDで `DERIVED`、一時配布は `TEMPORARY` とし、案件の分類を保持します。
+- `retrieve_by`・`source_expires_at`・`last_restored_at` はタイムゾーン付き日時、`retain_until`・`next_check_on` は日付です。
+  取得期限・原本失効の注意表示は入力日時の暦日とレポート生成日の比較です。
+
+### 追記型照合台帳
+
+単一端末上の本人管理ディレクトリにSQLiteを置きます。同期フォルダー、ネットワーク共有、複数PCからのDB直接書込みは今回の実証範囲外です。
+受領票の初回登録時に別の信頼できる経路で保持したSHA-256を指定します。旧受領票はそのまま保持してください。
+合成保存に既存の `tools.evidence_handoff.handoff demo` を使えます。Driveやクラウド成果物の取得は、承認済みの取得経路または受け渡し基盤を使います。
+
+```
+python journal.py --db private.sqlite register receipt.json --pin <受領票原bytes SHA256>
+python journal.py --db private.sqlite inspect <copy_id>
+python journal.py --db private.sqlite append --copy-id <copy_id> --operation-id <new-id> --generation 0 --pin <受領票SHA256> --actor <照合担当> --session <セッションID> --store-id <保存先ID> --object-id <対象ID> --route <直接取得経路> --source <元の原物> --retrieved <直接取得物>
+python catalog.py --input private.catalog.json --journal private.sqlite --no-open
+```
+
+`eam-receipt-1` 形式の必要項目は `journal.py` の `TEXT` に列挙した項目、`schema`、`head`、`tree`、`size`、`sha256` です。
+新形式への転記時は、原票への参照、分類、実行ID、元の受領票のSHA-256、期限を案件台帳に保持します。既存の `level2-synthetic-receipt-1` と旧受領票の書換えは不要です。
+`append` の `PASS` は入力2ファイルの全バイト照合です。直接取得の来歴、CRC試験、担当・資格情報の独立性、案件受入は別の観測として記録します。
+取得不能時はファイルの代わりに `--observation` で記録します。競合した操作は `CONFLICT` として保持されます。
+同じ操作ID・同じ要求の再送は既存結果を返します。再照合は最新世代を読んで新しい操作IDを使います。
+台帳のHEAD・tree・対象ID・サイズ・ハッシュが受領票と一致した記録をダッシュボードに表示します。
+合成デモのHTMLはブラウザーで直接開けます。本人用HTMLやCSVには識別子が入るため、公開用HTMLの生成には合成または公開可能な入力を使ってください。

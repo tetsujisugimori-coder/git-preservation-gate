@@ -119,6 +119,15 @@ class JournalTests(unittest.TestCase):
         self.assertNotIn("fixture verifier", catalog.render(fixture, journal_path=self.db))
         copy.update(repository=self.receipt["repository"], contract=self.receipt["contract"])
         self.assertIn("fixture verifier", catalog.render(fixture, journal_path=self.db))
+        copy["retrieval"] = "UNKNOWN"
+        page = catalog.render(fixture, journal_path=self.db)
+        self.assertIn("バイト照合PASS・直接取得未確認", page)
+        self.assertNotIn('data-verified="yes"', page)
+        copy["retrieval"] = "MISSING"
+        page = catalog.render(fixture, journal_path=self.db)
+        self.assertIn("欠損の報告あり", page)
+        self.assertNotIn('data-verified="yes"', page)
+        copy["retrieval"] = "RETRIEVED"
         self.append("later-failure", 1, observation="FAIL")
         failed_page = catalog.render(fixture, journal_path=self.db)
         self.assertIn("最終照合 FAIL", failed_page)

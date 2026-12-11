@@ -306,10 +306,16 @@ def render(data, today=None, journal_path=None):
                 else:
                     latest = next((event for event in reversed(tracked["events"])
                                    if event["status"] != "CONFLICT"), None)
-                    last_verified = latest["recorded_at"] if latest and latest["status"] == "PASS" else None
+                    last_verified = None
                     if store["state"] == "CONNECTED":
-                        state = ("取得・照合記録あり" if last_verified else
-                                 f'最終照合 {latest["status"]}' if latest else "照合履歴なし")
+                        if latest is None:
+                            state = "照合履歴なし"
+                        elif latest["status"] != "PASS":
+                            state = f'最終照合 {latest["status"]}'
+                        elif state == "取得・照合記録あり":
+                            last_verified = latest["recorded_at"]
+                        elif not (c.get("retrieval") in {"MISSING", "MISMATCH"} and has_reference(c, "readback_ref")):
+                            state = "バイト照合PASS・直接取得未確認"
                     for event in tracked["events"]:
                         verification_rows.append((project, [
                             escape(project), escape(copy_id), escape(event["status"]),

@@ -95,6 +95,19 @@ class JournalTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "head is inconsistent"):
             self.append("third", 2, observation="UNKNOWN")
 
+    def test_backup_and_restore_detects_earlier_generation_against_external_checkpoint(self):
+        self.append("first", 0, observation="OFFLINE")
+        snapshot = self.root / "earlier.sqlite"
+        with closing(sqlite3.connect(self.db)) as live, closing(sqlite3.connect(snapshot)) as saved:
+            live.backup(saved)
+        self.append("second", 1, observation="BLOCKED")
+        current = journal.inspect(self.db, "a")
+        earlier = journal.inspect(snapshot, "a")
+        self.assertEqual(earlier["generation"], 1)
+        self.assertEqual(earlier["events"], current["events"][:1])
+        self.assertLess(earlier["generation"], current["generation"])
+        # Without the separately held current value, this valid backup is indistinguishable from a live old database.
+
     def test_dashboard_renders_only_matching_journal(self):
         self.append(source=self.source, retrieved=self.retrieved)
         fixture = json.loads(Path(__file__).with_name("example.catalog.json").read_text(encoding="utf-8"))
@@ -106,6 +119,20 @@ class JournalTests(unittest.TestCase):
         self.assertNotIn("fixture verifier", catalog.render(fixture, journal_path=self.db))
         copy.update(repository=self.receipt["repository"], contract=self.receipt["contract"])
         self.assertIn("fixture verifier", catalog.render(fixture, journal_path=self.db))
+        copy["retrieval"] = "UNKNOWN"
+        page = catalog.render(fixture, journal_path=self.db)
+        self.assertIn("バイト照合PASS・直接取得未確認", page)
+        self.assertNotIn('data-verified="yes"', page)
+        copy["retrieval"] = "MISSING"
+        page = catalog.render(fixture, journal_path=self.db)
+        self.assertIn("欠損の報告あり", page)
+        self.assertNotIn('data-verified="yes"', page)
+        copy["retrieval"] = "RETRIEVED"
+        self.append("later-failure", 1, observation="FAIL")
+        failed_page = catalog.render(fixture, journal_path=self.db)
+        self.assertIn("最終照合 FAIL", failed_page)
+        self.assertIn('data-verified="no"', failed_page)
+        self.assertNotIn('data-verified="yes"', failed_page)
         for key in ("repository", "contract"):
             with self.subTest(key=key):
                 copy[key] = "another case"

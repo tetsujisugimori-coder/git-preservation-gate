@@ -240,6 +240,10 @@ def terms(values):
 
 def render(data, today=None, journal_path=None):
     stores, copies, holds, migrations = validate(data)
+    build = data.get("build", {})
+    if not isinstance(build, dict):
+        raise ValueError("build must be an object")
+    validate_dates(build, date_keys=("updated_on",))
     local_clock = datetime.now().astimezone()
     as_of = datetime.combine(today, time.min, tzinfo=local_clock.tzinfo) if today else local_clock
     today = as_of.date()
@@ -371,6 +375,7 @@ def render(data, today=None, journal_path=None):
         fields = (
             ("保存先", escape(store.get("label") or c["store_id"])),
             ("サイズ", known_bytes(size)), ("保持期限", escape(c.get("retain_until"))),
+            ("受領期限", escape(c.get("retrieve_by"))),
             ("保存日時", escape(c.get("saved_at"))), ("最終照合", escape(last_verified)),
             ("保全状態", escape(c.get("custody_status") or "UNKNOWN")),
             ("取得状態", escape(state)), ("認定", escape(store.get("certification", "UNKNOWN"))),
@@ -453,7 +458,8 @@ def render(data, today=None, journal_path=None):
     store_options = "".join(f'<option value="{html.escape(k, quote=True)}">{escape(v.get("label") or k)}</option>'
                             for k, v in stores.items())
     slots = {"CONTENT": content, "OPTIONS": options, "DATE": today.isoformat(), "NAV": navigation,
-             "CARDS": "".join(cards), "STORES": store_options}
+             "CARDS": "".join(cards), "STORES": store_options,
+             "BUILD": escape(build.get("version") or "N3"), "UPDATED": escape(build.get("updated_on"))}
     return re.sub(r"\{\{([A-Z]+)\}\}", lambda match: slots[match[1]], DOCUMENT)
 
 
@@ -461,7 +467,7 @@ DOCUMENT = """<!doctype html><html lang="ja"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>Evidence Archive Manager N3</title><style>
+<title>Evidence Archive Manager {{BUILD}}</title><style>
 *{box-sizing:border-box} body{margin:0;background:#edf2f4;color:#182f36;font:15px/1.6 system-ui,sans-serif}
 header{background:#143c43;color:white;padding:1.5rem max(1rem,calc((100% - 74rem)/2))}
 header h1{margin:0;font-size:clamp(1.4rem,4vw,2rem)}header p{margin:.3rem 0}
@@ -480,7 +486,7 @@ th{background:#e6f1ee}a{color:#14605d}a:focus,select:focus,.table:focus{outline:
 .evidence-card dd{margin:0}.evidence-card dt{color:#38555d}.evidence-card summary{cursor:pointer}
 [hidden]{display:none!important}
 </style>
-<header><h1>Evidence Archive Manager N3</h1><p>本人管理用の保全台帳 · {{DATE}}</p></header>
+<header><h1>Evidence Archive Manager {{BUILD}}</h1><p>更新日 {{UPDATED}} · 台帳生成日 {{DATE}}</p></header>
 <main><nav aria-label="台帳の項目"><a href="#results">成果物</a>{{NAV}}</nav>
 <section id="results"><h2>成果物</h2><div class="filters">
 <label>プロジェクト<select id="project"><option value="">すべて</option>{{OPTIONS}}</select></label>
@@ -503,7 +509,23 @@ function applyFilters() {
     row.hidden = Boolean(row.dataset.project && project && row.dataset.project !== project);
   });
 }
-fields.forEach(field => field.addEventListener('change', applyFilters));
+const filterKey = 'eam.filters:' + location.pathname + ':' + document.title;
+try {
+  const saved = JSON.parse(sessionStorage.getItem(filterKey) || '{}');
+  fields.forEach(field => {
+    if ([...field.options].some(option => option.value === saved[field.id])) field.value = saved[field.id];
+  });
+} catch (_) {
+  // A local or restricted browser can disable session storage.
+}
+fields.forEach(field => field.addEventListener('change', () => {
+  applyFilters();
+  try {
+    sessionStorage.setItem(filterKey, JSON.stringify(Object.fromEntries(fields.map(f => [f.id, f.value]))));
+  } catch (_) {
+    // Filtering itself is available even when storage is disabled.
+  }
+}));
 applyFilters();
 </script></html>"""
 

@@ -76,9 +76,27 @@ class CatalogTests(unittest.TestCase):
         self.assertIn('data-store="space" data-deadline="expired"', page)
         self.assertIn("&lt;script&gt;private&lt;/script&gt;", page)
         self.assertNotIn("javascript:alert(1)", page)
+        for copy in self.data["copies"]:
+            copy["project"] = "A  B"
+        self.assertIn('value="A  B"', render(self.data))
+
+    def test_future_verification_and_offline_volume_do_not_count(self):
+        copy = self.data["copies"][0]
+        copy["last_verified_at"] = "2099-01-01T00:00:00Z"
+        page = render(self.data, date(2026, 12, 11))
+        self.assertIn("未来の照合日時・要確認", page)
+        self.assertNotIn('data-verified="yes"', page)
+        store = next(row for row in self.data["stores"] if row["store_id"] == copy["store_id"])
+        store["volume_id"] = self.data["volumes"][0]["volume_id"]
+        copy["last_verified_at"] = "2026-12-09T00:00:00Z"
+        self.assertNotIn('data-verified="yes"', render(self.data, date(2026, 12, 11)))
 
     def test_volume_requires_valid_media_and_restore_evidence(self):
         volume = self.data["volumes"][0]
+        volume.update(effective_bytes=100, used_bytes=22, free_bytes=97)
+        with self.assertRaisesRegex(ValueError, "実効容量"):
+            validate(self.data)
+        volume["free_bytes"] = 60
         volume["restore_status"] = "PASS"
         with self.assertRaisesRegex(ValueError, "復元日時"):
             validate(self.data)

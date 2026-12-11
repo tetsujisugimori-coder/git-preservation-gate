@@ -119,6 +119,11 @@ class JournalTests(unittest.TestCase):
         self.assertNotIn("fixture verifier", catalog.render(fixture, journal_path=self.db))
         copy.update(repository=self.receipt["repository"], contract=self.receipt["contract"])
         self.assertIn("fixture verifier", catalog.render(fixture, journal_path=self.db))
+        self.append("later-failure", 1, observation="FAIL")
+        failed_page = catalog.render(fixture, journal_path=self.db)
+        self.assertIn("最終照合 FAIL", failed_page)
+        self.assertIn('data-verified="no"', failed_page)
+        self.assertNotIn('data-verified="yes"', failed_page)
         for key in ("repository", "contract"):
             with self.subTest(key=key):
                 copy[key] = "another case"

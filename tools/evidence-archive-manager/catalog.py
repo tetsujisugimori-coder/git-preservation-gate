@@ -4,6 +4,7 @@ import csv
 import html
 import json
 import re
+import sqlite3
 import tempfile
 import webbrowser
 from collections import Counter, defaultdict
@@ -75,6 +76,9 @@ def validate(data):
             raise ValueError("ボリュームの媒体と接続状態を確認してください")
         for key in ("effective_bytes", "used_bytes", "free_bytes"):
             check_bytes(volume.get(key))
+        effective, used, free = (volume.get(key) for key in ("effective_bytes", "used_bytes", "free_bytes"))
+        if effective is not None and (used or 0) + (free or 0) > effective:
+            raise ValueError("使用量と空き容量が実効容量を超えています")
         validate_dates(volume, time_keys=("observed_at", "last_restored_at"))
         if volume.get("restore_status", "UNKNOWN") not in {"UNKNOWN", "NOT_TESTED", "PASS", "FAIL", "BLOCKED"}:
             raise ValueError("復元状態が不明です")
@@ -251,12 +255,20 @@ def render(data, today=None, journal_path=None):
     volumes = objects(data, "volumes", "volume_id")
     store_media = {key: store.get("media_id") or volumes.get(store.get("volume_id"), {}).get("media_id")
                    for key, store in stores.items()}
+    effective_stores = {}
+    for key, store in stores.items():
+        volume = volumes.get(store.get("volume_id"))
+        if volume and store["state"] == "CONNECTED":
+            store = dict(store, state=volume["state"])
+        effective_stores[key] = store
     due, candidates, records = [], [], []
     retrieval_due, location_details, alerts = [], [], []
     logical = defaultdict(dict)
     medium_backups = []
+    verification_rows = []
+    effective_copies = {}
     for copy_id, c in copies.items():
-        project, store = c["project"], stores[c["store_id"]]
+        project, store = c["project"], effective_stores[c["store_id"]]
         size, digest = c.get("size"), c.get("sha256")
         by_project[project] += size or 0
         sizes = logical[project]
@@ -270,6 +282,44 @@ def render(data, today=None, journal_path=None):
             by_content[(size, digest)].append(copy_id)
         item = link(c.get("url"), c["name"])
         state = retrieval(c, store)
+        last_verified = c.get("last_verified_at")
+        if journal_path is not None:
+            try:
+                tracked = journal.inspect(journal_path, copy_id)
+            except KeyError:
+                tracked = None
+            except (ValueError, sqlite3.Error):
+                tracked = None
+                if store["state"] == "CONNECTED":
+                    state = "照合台帳の整合性を確認できません"
+                last_verified = None
+                alerts.append((project, [escape(project), item, "照合台帳の整合性を確認できません"]))
+            if tracked is not None:
+                receipt = tracked["receipt"]
+                keys = ("repository", "contract", "evidence_id", "store_id", "object_id",
+                        "size", "sha256", "head", "tree")
+                if any(c.get(key) != receipt[key] for key in keys):
+                    if store["state"] == "CONNECTED":
+                        state = "台帳と受領票が不一致"
+                    last_verified = None
+                    alerts.append((project, [escape(project), item, "台帳と受領票が不一致"]))
+                else:
+                    latest = next((event for event in reversed(tracked["events"])
+                                   if event["status"] != "CONFLICT"), None)
+                    last_verified = latest["recorded_at"] if latest and latest["status"] == "PASS" else None
+                    if store["state"] == "CONNECTED":
+                        state = ("取得・照合記録あり" if last_verified else
+                                 f'最終照合 {latest["status"]}' if latest else "照合履歴なし")
+                    for event in tracked["events"]:
+                        verification_rows.append((project, [
+                            escape(project), escape(copy_id), escape(event["status"]),
+                            escape(event["generation"]), escape(event["actor"]), escape(event["session"]),
+                            escape(event["route"]), escape(event["recorded_at"]),
+                        ]))
+        verified = state == "取得・照合記録あり" and bool(last_verified)
+        if verified and datetime.fromisoformat(last_verified.replace("Z", "+00:00")) > as_of:
+            state, verified = "未来の照合日時・要確認", False
+        effective_copies[copy_id] = (verified, last_verified)
         end = c.get("retain_until")
         if end and date.fromisoformat(end) <= today + timedelta(days=30):
             due.append((project, [escape(project), item, escape(end), escape(c["evidence_id"])]))
@@ -310,12 +360,12 @@ def render(data, today=None, journal_path=None):
         end = date.fromisoformat(c["retain_until"]) if c.get("retain_until") else None
         deadline = ("unknown" if end is None else "expired" if end < today else
                     "soon" if end <= today + timedelta(days=30) else "later")
-        verified = state == "取得・照合記録あり" and bool(c.get("last_verified_at"))
+        verified, last_verified = effective_copies[c["copy_id"]]
         receipt = link(c.get("receipt_url"), c.get("receipt") or "受領票を開く") if c.get("receipt_url") else escape(c.get("receipt"))
         fields = (
             ("保存先", escape(store.get("label") or c["store_id"])),
             ("サイズ", known_bytes(size)), ("保持期限", escape(c.get("retain_until"))),
-            ("保存日時", escape(c.get("saved_at"))), ("最終照合", escape(c.get("last_verified_at"))),
+            ("保存日時", escape(c.get("saved_at"))), ("最終照合", escape(last_verified)),
             ("保全状態", escape(c.get("custody_status") or "UNKNOWN")),
             ("取得状態", escape(state)), ("認定", escape(store.get("certification", "UNKNOWN"))),
             ("HOLD理由", escape(c.get("hold_reason"))), ("次の操作", escape(c.get("next_action"))),
@@ -330,7 +380,7 @@ def render(data, today=None, journal_path=None):
                      f'{terms(fields)}<details><summary>識別・受領票</summary>{terms(details)}</details></article>')
         evidence.append((project, [escape(project), item, escape(c.get("legacy_evidence_id") or c["evidence_id"]), escape(c["object_id"]), escape(c["store_id"]), escape(c["role"]), known_bytes(size), escape(digest), escape(c.get("retain_until")), state, escape(c.get("receipt")), escape(c.get("independent_ref")), escape(c.get("restore_ref")), escape("・".join(flags))]))
     capacities = []
-    for key, store in stores.items():
+    for key, store in effective_stores.items():
         used, limit = store.get("used_bytes"), store.get("limit_bytes")
         has_quota = used is not None and limit is not None
         left = max(limit - used, 0) if has_quota else None
@@ -346,29 +396,9 @@ def render(data, today=None, journal_path=None):
                 for k, v in sorted(by_project.items())]
     hold_rows = [(h.get("project", ""), [escape(h.get("project")), link(h.get("url"), key), escape(h.get("reason")), escape(h.get("next_action"))]) for key, h in holds.items()]
     moves = [("", [escape(key), escape(m["from_copy"]), escape(m["to_copy"]), escape(m.get("recorded_at")), escape(m.get("restore_ref")), escape(m.get("independent_ref"))]) for key, m in migrations.items()]
-    options = "".join(f"<option>{escape(p)}</option>" for p in sorted(set(by_project) | {h["project"] for h in holds.values() if h.get("project")}))
-    verification_rows = []
-    if journal_path is not None:
-        for copy_id, copy in copies.items():
-            try:
-                tracked = journal.inspect(journal_path, copy_id)
-            except KeyError:
-                continue
-            except ValueError:
-                alerts.append((copy["project"], [escape(copy["project"]), escape(copy_id), "照合台帳の整合性を確認できません"]))
-                continue
-            receipt = tracked["receipt"]
-            required = ("repository", "contract", "evidence_id", "store_id", "object_id",
-                        "size", "sha256", "head", "tree")
-            if any(copy.get(key) != receipt[key] for key in required):
-                alerts.append((copy["project"], [escape(copy["project"]), escape(copy_id), "台帳と受領票が不一致"]))
-                continue
-            for event in tracked["events"]:
-                verification_rows.append((copy["project"], [
-                    escape(copy["project"]), escape(copy_id), escape(event["status"]),
-                    escape(event["generation"]), escape(event["actor"]), escape(event["session"]),
-                    escape(event["route"]), escape(event["recorded_at"]),
-                ]))
+    names = sorted(set(by_project) | {h["project"] for h in holds.values() if h.get("project")})
+    options = "".join(f'<option value="{html.escape(name, quote=True)}">{escape(name)}</option>'
+                      for name in names)
     route_rows = [("", [escape(row.get(key)) for key in ("route", "operation", "status", "tested_bytes", "note")])
                   for row in objects(data, "routes", "route_id").values()]
     recognition_rows = [("", [escape(row.get(key)) for key in ("store_id", "purpose", "status", "reference")])

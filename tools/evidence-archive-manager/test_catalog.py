@@ -68,6 +68,27 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(link("https://hidden@example.com", "a"), "a")
         self.assertEqual(csv_cell(" =1+1"), "' =1+1")
 
+    def test_mobile_cards_include_filter_values_and_escape(self):
+        self.data["copies"][0].update(retain_until="2026-12-01",
+                                      next_action="<script>private</script>",
+                                      receipt_url="javascript:alert(1)")
+        page = render(self.data, date(2026, 12, 11))
+        self.assertIn('data-store="space" data-deadline="expired"', page)
+        self.assertIn("&lt;script&gt;private&lt;/script&gt;", page)
+        self.assertNotIn("javascript:alert(1)", page)
+
+    def test_volume_requires_valid_media_and_restore_evidence(self):
+        volume = self.data["volumes"][0]
+        volume["restore_status"] = "PASS"
+        with self.assertRaisesRegex(ValueError, "復元日時"):
+            validate(self.data)
+        volume.update(restore_ref="fixture", last_restored_at="2026-12-11T00:00:00Z")
+        validate(self.data)
+        volume["media_id"] = "ssd-01"
+        self.data["stores"][-2]["media_id"] = "pc-disk"
+        with self.assertRaisesRegex(ValueError, "媒体が不一致"):
+            validate(self.data)
+
     def test_n2_import_is_metadata_only(self):
         source = json.loads(Path(__file__).with_name("example.snapshots.json").read_text(encoding="utf-8"))
         mapped = import_n2(source)

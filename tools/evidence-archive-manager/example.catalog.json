@@ -26,6 +26,12 @@
       "media_id": "external-ssd-candidate",
       "type": "SSD",
       "lifecycle": "CANDIDATE"
+    },
+    {
+      "media_id": "linux-internal-example",
+      "device_id": "linux-candidate",
+      "type": "SSD",
+      "registered_bytes": 1000000000000
     }
   ],
   "stores": [
@@ -40,7 +46,8 @@
       "observed_at": "2026-12-10T08:00:00+09:00",
       "capacity_scope": "合成アカウント",
       "capacity_method": "合成観測",
-      "next_check_on": "2027-01-10"
+      "next_check_on": "2027-01-10",
+      "capacity_basis": "REGISTERED"
     },
     {
       "store_id": "space",
@@ -116,7 +123,8 @@
       "state": "NOT_CONNECTED",
       "origin": "MANUAL",
       "lifecycle": "CANDIDATE",
-      "label": "Linux PC（登録候補）"
+      "label": "Linux PC（登録候補）",
+      "volume_id": "linux-volume-example"
     },
     {
       "store_id": "external-ssd",
@@ -125,7 +133,8 @@
       "origin": "MANUAL",
       "lifecycle": "CANDIDATE",
       "label": "外付けSSD（登録候補）",
-      "media_id": "external-ssd-candidate"
+      "media_id": "external-ssd-candidate",
+      "volume_id": "ssd-volume-example"
     }
   ],
   "copies": [
@@ -159,7 +168,13 @@
       "retrieve_by": "2026-12-28T12:00:00+09:00",
       "source_expires_at": "2027-01-01T00:00:00+09:00",
       "last_restored_at": "2026-12-10T08:00:00+09:00",
-      "next_check_on": "2027-01-10"
+      "next_check_on": "2027-01-10",
+      "saved_at": "2026-12-10T08:00:00+09:00",
+      "last_verified_at": "2026-12-10T09:00:00+09:00",
+      "custody_status": "PARTIAL",
+      "next_action": "専用領域と期限を確認",
+      "hold_reason": "用途認定待ち",
+      "retrieve_route": "Drive連携・合成"
     },
     {
       "copy_id": "b",
@@ -209,7 +224,8 @@
     {
       "case_id": "EXAMPLE-01",
       "project": "試作案件A",
-      "reason": "原証拠の保存先認定待ち"
+      "reason": "原証拠の保存先認定待ち",
+      "next_action": "原票の所在と適用範囲を照合"
     }
   ],
   "migrations": [
@@ -251,6 +267,22 @@
       "route": "iPhone",
       "operation": "閲覧・取得",
       "status": "NOT_TESTED"
+    },
+    {
+      "route_id": "route-browser-01",
+      "route": "クラウドブラウザー",
+      "operation": "新規保存・直接取得",
+      "status": "PASS",
+      "tested_bytes": 1073741824,
+      "note": "既知の合成ZIPで両方向を実証"
+    },
+    {
+      "route_id": "route-413",
+      "route": "Drive連携",
+      "operation": "500 MiBの取得",
+      "status": "BLOCKED",
+      "tested_bytes": 524288000,
+      "note": "HTTP 413。対象が存在しても取得不可。承認済みならブラウザーへ"
     }
   ],
   "recognitions": [
@@ -267,6 +299,22 @@
       "purpose": "重要原証拠の長期保全",
       "status": "HOLD",
       "reference": "保持・復元運用の確認待ち"
+    }
+  ],
+  "volumes": [
+    {
+      "volume_id": "linux-volume-example",
+      "media_id": "linux-internal-example",
+      "state": "NOT_CONNECTED",
+      "connection": "内蔵（予定）",
+      "restore_status": "NOT_TESTED"
+    },
+    {
+      "volume_id": "ssd-volume-example",
+      "media_id": "external-ssd-candidate",
+      "state": "NOT_CONNECTED",
+      "connection": "外付け（予定）",
+      "restore_status": "NOT_TESTED"
     }
   ]
 }

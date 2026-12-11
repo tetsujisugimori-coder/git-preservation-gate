@@ -69,12 +69,33 @@ def validate(data):
     devices = objects(data, "devices", "device_id")
     media = objects(data, "media", "media_id")
     stores = objects(data, "stores", "store_id")
+    volumes = objects(data, "volumes", "volume_id")
+    for volume in volumes.values():
+        if volume.get("media_id") not in media or volume.get("state") not in AVAILABILITY:
+            raise ValueError("ボリュームの媒体と接続状態を確認してください")
+        for key in ("effective_bytes", "used_bytes", "free_bytes"):
+            check_bytes(volume.get(key))
+        validate_dates(volume, time_keys=("observed_at", "last_restored_at"))
+        if volume.get("restore_status", "UNKNOWN") not in {"UNKNOWN", "NOT_TESTED", "PASS", "FAIL", "BLOCKED"}:
+            raise ValueError("復元状態が不明です")
+        if volume.get("restore_status") == "PASS" and not (
+                has_reference(volume, "restore_ref") and volume.get("last_restored_at")):
+            raise ValueError("復元PASSには復元日時と根拠が必要です")
     copies = objects(data, "copies", "copy_id")
     holds = objects(data, "holds", "case_id")
     for medium in media.values():
         if medium.get("device_id") is not None and medium["device_id"] not in devices:
             raise ValueError("記憶媒体の機器IDが未登録です")
     for store in stores.values():
+        volume_id = store.get("volume_id")
+        if volume_id is not None:
+            if volume_id not in volumes or store.get("media_id") not in (None, volumes[volume_id]["media_id"]):
+                raise ValueError("保存領域とボリュームの媒体が不一致です")
+        if store.get("capacity_basis", "UNKNOWN") not in {"MEASURED", "REGISTERED", "ESTIMATE", "UNKNOWN"}:
+            raise ValueError("容量の根拠が不明です")
+        if store.get("capacity_basis") == "MEASURED" and not (
+                store.get("observed_at") and has_reference(store, "capacity_method")):
+            raise ValueError("容量実測には日時と計測方法が必要です")
         if store.get("provider") not in PROVIDERS or store.get("state") not in AVAILABILITY:
             raise ValueError("保存先の種類または接続状態が不明です")
         certification = store.get("certification", "UNKNOWN")
@@ -110,7 +131,7 @@ def validate(data):
         if copy.get("retrieval", "UNKNOWN") not in RETRIEVAL:
             raise ValueError("取得状態が不明です")
         validate_dates(copy, date_keys=("retain_until", "next_check_on"),
-                       time_keys=("last_verified_at", "retrieve_by", "source_expires_at", "last_restored_at"))
+                       time_keys=("saved_at", "last_verified_at", "retrieve_by", "source_expires_at", "last_restored_at"))
         for key in ("repository", "contract"):
             if copy.get(key) is not None and not has_reference(copy, key):
                 raise ValueError(f"{key}: 空欄を指定できません")
@@ -209,6 +230,10 @@ def table(head, rows):
     return '<div class="table" tabindex="0" role="region" aria-label="台帳"><table><thead><tr>' + header + "</tr></thead><tbody>" + "".join(body) + "</tbody></table></div>"
 
 
+def terms(values):
+    return "<dl>" + "".join(f"<dt>{label}</dt><dd>{value}</dd>" for label, value in values) + "</dl>"
+
+
 def render(data, today=None, journal_path=None):
     stores, copies, holds, migrations = validate(data)
     local_clock = datetime.now().astimezone()
@@ -223,6 +248,9 @@ def render(data, today=None, journal_path=None):
     for copy in copies.values():
         if copy.get("sha256") and copy.get("size") is not None:
             digest_sizes[copy["sha256"]].add(copy["size"])
+    volumes = objects(data, "volumes", "volume_id")
+    store_media = {key: store.get("media_id") or volumes.get(store.get("volume_id"), {}).get("media_id")
+                   for key, store in stores.items()}
     due, candidates, records = [], [], []
     retrieval_due, location_details, alerts = [], [], []
     logical = defaultdict(dict)
@@ -259,15 +287,15 @@ def render(data, today=None, journal_path=None):
         if any(c.get(key) is not None for key in details):
             location_details.append((project, [escape(project), item, *[escape(c.get(key)) for key in details]]))
         if c.get("backup_of"):
-            other_medium = stores[copies[c["backup_of"]]["store_id"]].get("media_id")
-            current_medium = store.get("media_id")
+            other_medium = store_media[copies[c["backup_of"]]["store_id"]]
+            current_medium = store_media[c["store_id"]]
             independence = ("同一媒体" if current_medium == other_medium and current_medium else
                             "別媒体ID・独立性未確認" if current_medium and other_medium else "媒体不明")
             medium_backups.append((project, [escape(project), escape(copy_id), escape(c["backup_of"]), independence]))
         if store["state"] != "CONNECTED" or c.get("retrieval") in {"MISMATCH", "MISSING"}:
             alerts.append((project, [escape(project), item, state]))
         records.append((project, c, item, state))
-    evidence = []
+    evidence, cards = [], []
     for project, c, item, state in records:
         size, digest = c.get("size"), c.get("sha256")
         flags = []
@@ -278,6 +306,28 @@ def render(data, today=None, journal_path=None):
                 flags.append("サイズ矛盾")
             elif len(by_content[(size, digest)]) > 1:
                 flags.append("同一内容候補")
+        store = stores[c["store_id"]]
+        end = date.fromisoformat(c["retain_until"]) if c.get("retain_until") else None
+        deadline = ("unknown" if end is None else "expired" if end < today else
+                    "soon" if end <= today + timedelta(days=30) else "later")
+        verified = state == "取得・照合記録あり" and bool(c.get("last_verified_at"))
+        receipt = link(c.get("receipt_url"), c.get("receipt") or "受領票を開く") if c.get("receipt_url") else escape(c.get("receipt"))
+        fields = (
+            ("保存先", escape(store.get("label") or c["store_id"])),
+            ("サイズ", known_bytes(size)), ("保持期限", escape(c.get("retain_until"))),
+            ("保存日時", escape(c.get("saved_at"))), ("最終照合", escape(c.get("last_verified_at"))),
+            ("保全状態", escape(c.get("custody_status") or "UNKNOWN")),
+            ("取得状態", escape(state)), ("認定", escape(store.get("certification", "UNKNOWN"))),
+            ("HOLD理由", escape(c.get("hold_reason"))), ("次の操作", escape(c.get("next_action"))),
+        )
+        details = (("案件", escape(c.get("issue_pr"))), ("HEAD", escape(c.get("head"))),
+                   ("tree", escape(c.get("tree"))), ("SHA-256", escape(digest)),
+                   ("取得経路", escape(c.get("retrieve_route"))), ("受領票", receipt))
+        attrs = dict(project=project, store=c["store_id"], deadline=deadline,
+                     verified="yes" if verified else "no")
+        attrs_html = " ".join(f'data-{key}="{html.escape(value, quote=True)}"' for key, value in attrs.items())
+        cards.append(f'<article class="evidence-card" {attrs_html}><h3>{item}</h3><p>{escape(project)}</p>'
+                     f'{terms(fields)}<details><summary>識別・受領票</summary>{terms(details)}</details></article>')
         evidence.append((project, [escape(project), item, escape(c.get("legacy_evidence_id") or c["evidence_id"]), escape(c["object_id"]), escape(c["store_id"]), escape(c["role"]), known_bytes(size), escape(digest), escape(c.get("retain_until")), state, escape(c.get("receipt")), escape(c.get("independent_ref")), escape(c.get("restore_ref")), escape("・".join(flags))]))
     capacities = []
     for key, store in stores.items():
@@ -287,14 +337,14 @@ def render(data, today=None, journal_path=None):
         percent = f"{used / limit:.1%}" if has_quota and limit else "不明"
         capacities.append(("", [link(store.get("url"), store.get("label") or PROVIDERS[store["provider"]]), escape(key), escape(store.get("certification", "UNKNOWN")), store["state"], escape(store.get("lifecycle", "ACTIVE")), escape(store.get("media_id")), escape(store.get("last_connected_at")), escape(store.get("last_verified_at")), escape(store.get("coverage")), known_bytes(used), known_bytes(limit), known_bytes(left), percent, known_bytes(by_store[key]), str(unknown_store[key]), "直接観測の取込" if store["origin"] == "DIRECT" else "手動取込", escape(store.get("observed_at")), escape(store.get("capacity_scope")),
                                escape(store.get("capacity_method")), escape(store.get("next_check_on")),
-                               escape(store.get("registry_ref"))]))
+                               escape(store.get("registry_ref")), escape(store.get("capacity_basis", "UNKNOWN"))]))
         if has_quota and limit and used * 10 >= limit * 9:
             alerts.append(("", [escape(key), "容量", "使用率90%以上"]))
     projects = [(k, [escape(k), known_bytes(v), str(unknown_project[k]),
                      known_bytes(sum(size for size in logical[k].values() if size is not None)),
                      str(sum(size is None for size in logical[k].values()))])
                 for k, v in sorted(by_project.items())]
-    hold_rows = [(h.get("project", ""), [escape(h.get("project")), link(h.get("url"), key), escape(h.get("reason"))]) for key, h in holds.items()]
+    hold_rows = [(h.get("project", ""), [escape(h.get("project")), link(h.get("url"), key), escape(h.get("reason")), escape(h.get("next_action"))]) for key, h in holds.items()]
     moves = [("", [escape(key), escape(m["from_copy"]), escape(m["to_copy"]), escape(m.get("recorded_at")), escape(m.get("restore_ref")), escape(m.get("independent_ref"))]) for key, m in migrations.items()]
     options = "".join(f"<option>{escape(p)}</option>" for p in sorted(set(by_project) | {h["project"] for h in holds.values() if h.get("project")}))
     verification_rows = []
@@ -323,16 +373,34 @@ def render(data, today=None, journal_path=None):
                   for row in objects(data, "routes", "route_id").values()]
     recognition_rows = [("", [escape(row.get(key)) for key in ("store_id", "purpose", "status", "reference")])
                          for row in objects(data, "recognitions", "recognition_id").values()]
+    media_index = objects(data, "media", "media_id")
+    physical_rows = []
+    for store_id, row in stores.items():
+        volume_id = row.get("volume_id")
+        if volume_id is None:
+            continue
+        volume = volumes[volume_id]
+        medium = media_index[volume["media_id"]]
+        physical_rows.append(("", [
+            escape(store_id), escape(volume_id), escape(volume["media_id"]), escape(medium.get("device_id")),
+            escape(volume.get("partition")), escape(volume.get("filesystem")), escape(volume.get("connection")),
+            AVAILABILITY[volume["state"]],
+            *[known_bytes(volume.get(key)) for key in ("effective_bytes", "used_bytes", "free_bytes")],
+            escape(volume.get("observed_at")), escape(volume.get("restore_status", "UNKNOWN")),
+            escape(volume.get("last_restored_at")),
+        ]))
     sections = [
         ("全体概要", ("保存先数", "証拠コピー数", "HOLD件数", "要確認件数"),
          [("", [str(len(stores)), str(len(copies)), str(len(holds)), str(len(alerts))])]),
         ("異常と要確認", ("案件または保存先", "対象", "状態"), alerts),
-        ("HOLD案件", ("案件", "参照", "残条件"), hold_rows),
+        ("HOLD案件", ("案件", "参照", "残条件", "次の操作"), hold_rows),
         ("保持期限が近い証拠", ("案件", "ファイル", "保持期限", "証拠ID"), sorted(due, key=lambda row: row[1][2])),
         ("取得期限と原本失効", ("案件", "ファイル", "区分", "期限", "注意"), retrieval_due),
         ("保存・取得経路", ("経路", "操作", "状態", "実証バイト", "条件"), route_rows),
         ("用途別認定", ("保存先ID", "用途", "状態", "根拠"), recognition_rows),
-        ("容量と保存先", ("保存先", "保存先ID", "認定", "接続", "登録状態", "媒体ID", "最終接続", "最終照合", "一覧範囲", "使用", "上限", "残り", "使用率", "一覧既知", "サイズ不明件数", "出所", "観測日時", "計測範囲", "計測方法", "次回照合日", "認定根拠"), capacities),
+        ("容量と保存先", ("保存先", "保存先ID", "認定", "接続", "登録状態", "媒体ID", "最終接続", "最終照合", "一覧範囲", "使用", "上限", "残り", "使用率", "一覧既知", "サイズ不明件数", "出所", "観測日時", "計測範囲", "計測方法", "次回照合日", "認定根拠", "容量根拠"), capacities),
+        ("物理保存領域", ("領域ID", "ボリューム", "媒体", "端末", "区画", "ファイルシステム", "接続経路",
+                          "接続", "実効", "使用", "空き", "最終確認", "復元", "復元日時"), physical_rows),
         ("プロジェクト別容量", ("案件", "コピー記載量", "コピーサイズ不明", "証拠ID別論理量", "証拠ID別サイズ不明"), projects),
         ("バックアップの媒体", ("案件", "コピー", "原本", "観測"), medium_backups),
         ("原票の識別と経路", ("案件", "ファイル", "リポジトリ", "案件契約", "Issue・PR", "HEAD", "tree", "Run", "Attempt", "Job",
@@ -346,7 +414,10 @@ def render(data, today=None, journal_path=None):
                       for index, (title, head, rows) in enumerate(sections))
     navigation = "".join(f'<a href="#section-{index}">{title}</a>'
                          for index, (title, _, _) in enumerate(sections))
-    slots = {"CONTENT": content, "OPTIONS": options, "DATE": today.isoformat(), "NAV": navigation}
+    store_options = "".join(f'<option value="{html.escape(k, quote=True)}">{escape(v.get("label") or k)}</option>'
+                            for k, v in stores.items())
+    slots = {"CONTENT": content, "OPTIONS": options, "DATE": today.isoformat(), "NAV": navigation,
+             "CARDS": "".join(cards), "STORES": store_options}
     return re.sub(r"\{\{([A-Z]+)\}\}", lambda match: slots[match[1]], DOCUMENT)
 
 
@@ -365,17 +436,39 @@ h2{font-size:1.18rem;margin:0 0 .65rem} select{max-width:100%;padding:.45rem;fon
 td,th{border-bottom:1px solid #d6e1e2;white-space:nowrap;text-align:left;padding:.48rem .65rem}
 th{background:#e6f1ee}a{color:#14605d}a:focus,select:focus,.table:focus{outline:2px solid #006f72;outline-offset:1px}
 @media(max-width:480px){main,section{padding:.75rem}section{margin:.65rem 0}td,th{padding:.4rem}}
+.filters{display:flex;flex-wrap:wrap;gap:.65rem} .filters label{display:grid;gap:.2rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.8rem}
+.evidence-card{border:1px solid #cddbdd;border-radius:.5rem;padding:.8rem;min-width:0;overflow-wrap:anywhere}
+.evidence-card h3,.evidence-card p{margin:0 0 .4rem}
+.evidence-card dl{display:grid;grid-template-columns:7rem minmax(0,1fr);margin:.4rem 0;gap:.25rem}
+.evidence-card dd{margin:0}.evidence-card dt{color:#38555d}.evidence-card summary{cursor:pointer}
+[hidden]{display:none!important}
 </style>
 <header><h1>Evidence Archive Manager N3</h1><p>本人管理用の保全台帳 · {{DATE}}</p></header>
-<main><nav aria-label="台帳の項目">{{NAV}}</nav><label for="project">プロジェクト</label> <select id="project"><option value="">すべて</option>{{OPTIONS}}</select>
+<main><nav aria-label="台帳の項目"><a href="#results">成果物</a>{{NAV}}</nav>
+<section id="results"><h2>成果物</h2><div class="filters">
+<label>プロジェクト<select id="project"><option value="">すべて</option>{{OPTIONS}}</select></label>
+<label>保存先<select id="store"><option value="">すべて</option>{{STORES}}</select></label>
+<label>保持期限<select id="deadline"><option value="">すべて</option><option value="expired">期限超過</option><option value="soon">期限30日以内</option><option value="later">31日以上</option><option value="unknown">未登録</option></select></label>
+<label>照合<select id="verified"><option value="">すべて</option><option value="no">要照合</option><option value="yes">照合記録あり</option></select></label>
+</div><p id="count" role="status"></p><div class="cards">{{CARDS}}</div></section>
 {{CONTENT}}
 <section><h2>保存と照合</h2><ol><li>保存先と対象を確認し、原物を新規ファイルとして保存する。</li><li>保存先ID、ファイルID、サイズ、SHA-256、保持期限を受領票に記録する。</li><li>別担当がファイルIDから直接取得し、サイズ、SHA-256、必要な全バイトとZIP CRCを照合する。</li><li>照合記録を追記し、原物取得・保全・案件受入の判定を記録する。</li></ol></section>
 </main><script>
-document.querySelector('#project').addEventListener('change', event => {
-  document.querySelectorAll('tr[data-project]').forEach(row => {
-    row.hidden = Boolean(row.dataset.project && event.target.value && row.dataset.project !== event.target.value);
+const fields = [...document.querySelectorAll('.filters select')];
+function applyFilters() {
+  const project = document.querySelector('#project').value;
+  const cards = [...document.querySelectorAll('.evidence-card')];
+  cards.forEach(card => {
+    card.hidden = fields.some(field => field.value && card.dataset[field.id] !== field.value);
   });
-});
+  document.querySelector('#count').textContent = `${cards.filter(card => !card.hidden).length} 件`;
+  document.querySelectorAll('tr[data-project]').forEach(row => {
+    row.hidden = Boolean(row.dataset.project && project && row.dataset.project !== project);
+  });
+}
+fields.forEach(field => field.addEventListener('change', applyFilters));
+applyFilters();
 </script></html>"""
 
 

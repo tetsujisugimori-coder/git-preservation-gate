@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>EAM 保全運用台帳</title>
+<style>
+:root {
+  color-scheme: light;
+  font-family: system-ui, "Yu Gothic UI", Meiryo, sans-serif;
+  color: #162725;
+  background: #f1f5f2;
+  --ink: #162725;
+  --muted: #465c57;
+  --line: #cad9d4;
+  --green: #19584a;
+  --white: #fff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; line-height: 1.55; overflow-wrap: anywhere; }
+main, .banner > div { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
+.banner { background: #133c34; color: #fff; padding-block: clamp(1.4rem, 4vw, 2.5rem); }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(1.5rem, 4vw, 2.5rem); line-height: 1.25; }
+.banner p { margin-top: .45rem; color: #edf6f1; }
+.nav { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding-block: .8rem; border-bottom: 1px solid var(--line); }
+a { color: var(--green); text-underline-offset: .2em; }
+a:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid #007a66;
+  outline-offset: 3px;
+}
+section { margin-block: 1.6rem 2rem; }
+section > h2 { margin-bottom: .75rem; font-size: 1.25rem; }
+.fieldset { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: .65rem; }
+label { display: grid; gap: .2rem; color: var(--muted); font-weight: 600; min-width: 0; }
+input, select {
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid #8da9a1;
+  border-radius: .4rem;
+  background: var(--white);
+  padding: .4rem .65rem;
+}
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .65rem; }
+#case-list { display: grid; gap: .65rem; }
+.card { min-width: 0; border: 1px solid var(--line); border-radius: .6rem; background: var(--white); padding: .8rem 1rem; }
+h3 { font-size: 1rem; }
+summary { cursor: pointer; }
+summary .case-name { font-weight: 720; margin-right: .4rem; }
+details[open] > summary { padding-bottom: .55rem; }
+.case-content { border-top: 1px solid var(--line); padding-top: .6rem; }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.6rem), 1fr)); gap: .35rem .85rem; margin: .5rem 0; }
+dt, .small { font-size: .875rem; color: var(--muted); }
+dd { margin: 0; }
+.hash { font-family: ui-monospace, Consolas, monospace; font-size: .825rem; }
+.pill { display: inline-block; line-height: 1.4; font-size: .82rem; font-weight: 700; border-radius: .65rem; padding: .15rem .45rem; background: #edf1f0; color: #334641; }
+.pill.good { background: #e3f4e8; color: #124e35; }
+.pill.attention { background: #fff0d3; color: #693c05; }
+.pill.bad { background: #fce7e6; color: #792621; }
+.issues { margin: .4rem 0 .6rem; padding-inline-start: 1.15rem; }
+.notice { margin: .5rem 0; color: var(--muted); }
+#count { min-height: 1.5em; margin: .55rem 0; }
+[hidden] { display: none !important; }
+@media (max-width: 620px) {
+  main, .banner > div { width: calc(100% - 1.5rem); }
+  .fieldset { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fieldset label:first-child { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<header class="banner"><div>
+  <h1>EAM 保全運用台帳</h1>
+  <p id="mode">台帳を読み込んでいます</p>
+</div></header>
+<main>
+  <p id="load-error" role="alert" hidden>台帳を読み込めません。生成済みのHTMLを開いてください。</p>
+  <div id="dashboard" hidden>
+    <nav class="nav" aria-label="台帳内ナビゲーション">
+      <a href="#cases">案件</a><a href="#dates">期限</a><a href="#certs">用途別認定</a><a href="#storage">容量・媒体</a><a href="#history">照合・障害履歴</a>
+    </nav>
+    <section id="cases" aria-labelledby="cases-title">
+      <h2 id="cases-title">案件とレビュー</h2>
+      <p class="notice">判定は固定スナップショットの記録です。各案件の根拠を開いて確認できます。</p>
+      <div class="fieldset">
+        <label>検索<input id="query" type="search" placeholder="案件名、PR番号、HOLD理由"></label>
+        <label>プロジェクト<select id="project"><option value="">すべて</option></select></label>
+        <label>保全状態<select id="status"><option value="">すべて</option></select></label>
+        <label>案件の期限<select id="date-filter">
+          <option value="">すべて</option><option value="near">30日以内（当日を含む）</option><option value="overdue">期限超過</option><option value="unknown">期限が未確認</option>
+        </select></label>
+      </div>
+      <p id="count" role="status" aria-live="polite"></p>
+      <div id="case-list"></div>
+    </section>
+    <section id="dates" aria-labelledby="dates-title">
+      <h2 id="dates-title">期限接近・超過</h2>
+      <div class="cards" id="deadline-list"></div>
+    </section>
+    <section id="certs" aria-labelledby="certs-title">
+      <h2 id="certs-title">用途別認定</h2>
+      <div class="cards" id="certification-list"></div>
+    </section>
+    <section id="storage" aria-labelledby="storage-title">
+      <h2 id="storage-title">容量・媒体</h2>
+      <p class="notice">50% 通常管理、70% 注意、85% 分散検討、95% 緊急以外の新規保存停止。</p>
+      <div class="cards" id="storage-list"></div>
+    </section>
+    <section id="history" aria-labelledby="history-title">
+      <h2 id="history-title">照合・障害履歴</h2>
+      <div class="cards" id="event-list"></div>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="catalog">__OPS_DATA__</script>
+<script>
+'use strict';
+
+const byId = id => document.getElementById(id);
+const present = value => value !== undefined && value !== null && value !== '';
+const display = value => present(value) ? String(value) : 'UNKNOWN';
+const statusClass = {
+  PASS: 'good', ACTIVE: 'good', CONNECTED: 'good', NORMAL: 'good',
+  HOLD: 'attention', WARNING: 'attention', PARTIAL: 'attention', OFFLINE: 'attention', NEAR: 'attention',
+  CAUTION: 'attention', DISTRIBUTE: 'attention',
+  FAIL: 'bad', EXPIRED: 'bad', BLOCKED: 'bad', MISSING: 'bad', OVERDUE: 'bad', STOP_ROUTINE_WRITES: 'bad',
+};
+const capacityLabels = {
+  NORMAL: '通常管理', CAUTION: '注意', DISTRIBUTE: '保存先分散を検討',
+  STOP_ROUTINE_WRITES: '緊急以外の新規保存を停止',
+};
+
+function element(tag, value, className) {
+  const node = document.createElement(tag);
+  if (present(value)) node.textContent = value;
+  if (className) node.className = className;
+  return node;
+}
+
+function pill(value) {
+  const label = display(value);
+  return element('span', label, ['pill', statusClass[label]].filter(Boolean).join(' '));
+}
+
+function link(label, target) {
+  if (typeof target === 'string') {
+    try {
+      const url = new URL(target);
+      if (url.protocol === 'https:' && !url.username && !url.password) {
+        const anchor = element('a', label);
+        anchor.href = url.href;
+        anchor.rel = 'noreferrer';
+        return anchor;
+      }
+    } catch {
+      // Records can contain reference labels without a URL.
+    }
+  }
+  return element('span', label);
+}
+
+function fieldList(rows) {
+  const list = element('dl');
+  for (const [label, value, style] of rows) {
+    const pair = element('div');
+    const content = element('dd', '', style === 'hash' ? style : '');
+    content.append(style === 'status' ? pill(value) : value instanceof Node ? value : display(value));
+    pair.append(element('dt', label), content);
+    list.append(pair);
+  }
+  return list;
+}
+
+function card(title, rows) {
+  const result = element('article', '', 'card');
+  result.append(element('h3', title), fieldList(rows));
+  return result;
+}
+
+function renderList(id, cards, empty) {
+  byId(id).replaceChildren(...(cards.length ? cards : [element('p', empty, 'notice')]));
+}
+
+function firstPresent(...values) {
+  return values.find(present);
+}
+
+function bytes(value) {
+  return typeof value === 'number' ? new Intl.NumberFormat('ja-JP').format(value) + ' B' : display(value);
+}
+
+function dateValue(text) {
+  if (typeof text !== 'string' || !/^\d{4}-\d{2}-\d{2}(T.*)?$/.test(text)) return NaN;
+  if (text.length === 10) {
+    const milliseconds = Date.parse(text + 'T00:00:00Z');
+    return Number.isFinite(milliseconds) && new Date(milliseconds).toISOString().slice(0, 10) === text
+      ? milliseconds : NaN;
+  }
+  // Stored dates are compared in their recorded calendar day.
+  return dateValue(text.slice(0, 10));
+}
+
+function deadlineCategory(deadline, asOf) {
+  const status = String(deadline.status ?? '').toUpperCase();
+  if (['COMPLETE', 'COMPLETED', 'DONE', 'CLOSED', 'PASS', 'WAIVED'].includes(status)) return 'closed';
+  const difference = dateValue(deadline.date) - asOf;
+  if (!Number.isFinite(difference)) return 'unknown';
+  if (difference < 0 || status === 'OVERDUE') return 'overdue';
+  return difference <= 30 * 86400000 ? 'near' : 'later';
+}
+
+function searchText(value) {
+  return String(value ?? '').normalize('NFKC').toLowerCase();
+}
+
+function caseCard(row, deadlines, evidence) {
+  const item = element('details', '', 'card case');
+  const summary = element('summary');
+  summary.append(element('span', display(row.title || row.id), 'case-name'), pill(row.preservation));
+  const contents = element('div', '', 'case-content');
+  const caseRef = row.ref ? link('対象のPR・Issue', row.ref) : 'UNKNOWN';
+  contents.append(fieldList([
+    ['プロジェクト', row.project], ['案件ID', row.id], ['対象', caseRef],
+    ['固定HEAD', row.head, 'hash'], ['固定tree', row.tree, 'hash'], ['技術完成', row.technical, 'status'],
+    ['正式CI', row.ci, 'status'], ['独立審査', row.review, 'status'],
+    ['案件別保全', row.preservation, 'status'], ['保存先認定', row.certification, 'status'],
+    ['用途別認定ID', row.certificationId],
+    ['所有者承認', row.approval, 'status'], ['PR受入', row.acceptance, 'status'],
+    ['本番公開', row.publication, 'status'],
+  ]));
+  if (row.reasons?.length) {
+    contents.append(element('h3', '残条件・HOLD理由'));
+    const reasons = element('ul', '', 'issues');
+    for (const reason of row.reasons) reasons.append(element('li', reason));
+    contents.append(reasons);
+  }
+  if (deadlines.length) {
+    contents.append(element('h3', '案件の期限'));
+    contents.append(fieldList(deadlines.map(deadline => [display(deadline.kind), firstPresent(deadline.date, deadline.status)])));
+  }
+  if (evidence.length) {
+    contents.append(element('h3', '原証拠と受領票'));
+    for (const entry of evidence) {
+      const receipt = entry.receipt ?? {};
+      contents.append(fieldList([
+        ['証拠ID', entry.id], ['元実行', entry.runId], ['証拠分類', entry.class],
+        ['照合判断', entry.status, 'status'], ['受領票ID', receipt.id], ['保存先ID', receipt.storeId],
+        ['サイズ', bytes(receipt.size)], ['SHA-256', receipt.sha256, 'hash'],
+        ['保持期限', receipt.retainUntil], ['復元参照', link(display(receipt.locator), receipt.locator)],
+      ]));
+    }
+  }
+  if (row.references?.length) {
+    contents.append(element('h3', '判定根拠'));
+    const references = element('ul', '', 'issues');
+    for (const reference of row.references) {
+      const entry = element('li');
+      entry.append(link(display(reference.label), reference.url));
+      references.append(entry);
+    }
+    contents.append(references);
+  }
+  item.append(summary, contents);
+  return item;
+}
+
+function init(data) {
+  const { asOf, capacity, cases, certifications, deadlines, devices, events, media, mode, stores } = data;
+  const asOfDay = dateValue(asOf);
+  const storeNames = new Map(stores.map(store => [store.id, store.label]));
+  const deviceNames = new Map(devices.map(device => [device.id, device.label]));
+  const casesById = new Map(cases.map(row => [row.id, row]));
+  const caseDeadlines = new Map();
+  const caseEvidence = new Map();
+  for (const deadline of deadlines) {
+    if (!caseDeadlines.has(deadline.caseId)) caseDeadlines.set(deadline.caseId, []);
+    caseDeadlines.get(deadline.caseId).push(deadline);
+  }
+  for (const evidence of data.evidence ?? []) {
+    if (!caseEvidence.has(evidence.caseId)) caseEvidence.set(evidence.caseId, []);
+    caseEvidence.get(evidence.caseId).push(evidence);
+  }
+
+  byId('mode').textContent = (mode === 'owner' ? '本人用・非公開' : '合成データ・操作確認用') + ' ／ 基準日 ' + display(asOf);
+  const states = new Set(cases.map(row => display(row.preservation)));
+  for (const state of [...states].sort()) {
+    byId('status').add(new Option(state, state));
+  }
+  const projects = new Set(cases.map(row => display(row.project)));
+  for (const project of [...projects].sort()) {
+    byId('project').add(new Option(project, project));
+  }
+
+  function renderCases() {
+    const queries = searchText(byId('query').value).trim().split(/\s+/).filter(Boolean);
+    const project = byId('project').value;
+    const status = byId('status').value;
+    const dateFilter = byId('date-filter').value;
+    const selected = cases.filter(row => {
+      const evidenceIds = (caseEvidence.get(row.id) ?? []).map(item => item.id);
+      const terms = [row.id, row.project, row.title, row.ref, row.certificationId, ...evidenceIds, ...(row.reasons ?? [])]
+        .map(searchText).join(' ');
+      const dates = caseDeadlines.get(row.id) ?? [];
+      const matchingDate = !dateFilter || (dates.length === 0 && dateFilter === 'unknown') ||
+        dates.some(deadline => deadlineCategory(deadline, asOfDay) === dateFilter);
+      return queries.every(query => terms.includes(query)) &&
+        (!project || display(row.project) === project) && (!status || display(row.preservation) === status) && matchingDate;
+    });
+    byId('count').textContent = selected.length + ' / ' + cases.length + ' 件';
+    renderList('case-list', selected.map(row => caseCard(
+      row, caseDeadlines.get(row.id) ?? [], caseEvidence.get(row.id) ?? [],
+    )), '条件に合う案件はありません。');
+  }
+
+  byId('query').addEventListener('input', renderCases);
+  byId('project').addEventListener('change', renderCases);
+  byId('status').addEventListener('change', renderCases);
+  byId('date-filter').addEventListener('change', renderCases);
+  renderCases();
+
+  const priority = { overdue: 0, near: 1, unknown: 2 };
+  const urgent = deadlines
+    .map(deadline => ({ ...deadline, category: deadlineCategory(deadline, asOfDay) }))
+    .filter(deadline => Object.hasOwn(priority, deadline.category))
+    .sort((left, right) => priority[left.category] - priority[right.category] || String(left.date).localeCompare(String(right.date)));
+  renderList('deadline-list', urgent.map(deadline => card(display(deadline.kind), [
+    ['案件', firstPresent(casesById.get(deadline.caseId)?.title, deadline.caseId)],
+    ['期限', deadline.date],
+    ['評価', { overdue: 'OVERDUE', near: 'NEAR', unknown: 'UNKNOWN' }[deadline.category], 'status'],
+    ['記録上の状態', deadline.status, 'status'],
+  ])), '接近・超過・未確認の期限記録はありません。');
+
+  renderList('certification-list', certifications.map(cert => card(cert.id, [
+    ['状態', cert.status, 'status'], ['保存先', firstPresent(storeNames.get(cert.storeId), cert.storeId)],
+    ['認定範囲', cert.scope], ['発効日', cert.effectiveOn], ['認定の有効期限', cert.expires],
+    ['参照する案件', (cert.impacted ?? []).map(id => firstPresent(casesById.get(id)?.title, id)).join('、') || '台帳上の参照なし'],
+    ['認定の根拠', link(display(cert.source), cert.source)],
+  ])), '用途別認定の記録はありません。');
+
+  const capacityCard = (record, history = false) => card(
+    display(firstPresent(storeNames.get(record.storeId), record.storeId)) + (history ? ' 過去の容量観測' : ' 容量観測'), [
+      ['状態', record.status, 'status'], ['管理区分', capacityLabels[record.status]],
+      ['総容量', bytes(record.total)], ['使用量', bytes(record.used)],
+      ['残容量', bytes(record.free)], ['計測範囲', record.scope], ['取得元', link(display(record.source), record.source)],
+      ['観測日時', record.observedAt],
+    ],
+  );
+  const storageCards = [
+    ...stores.map(store => card(display(firstPresent(store.label, store.id)), [
+      ['保存領域ID', store.id], ['接続状態', store.state, 'status'],
+    ])),
+    ...capacity.map(record => capacityCard(record)),
+    ...(data.capacityHistory ?? [])
+      .filter(record => !capacity.some(current => current.storeId === record.storeId && current.observedAt === record.observedAt))
+      .map(record => capacityCard(record, true)),
+    ...devices.map(device => card(display(firstPresent(device.label, device.id)), [
+      ['端末ID', device.id], ['端末の状態', device.state, 'status'],
+    ])),
+    ...media.map(medium => card(display(firstPresent(medium.label, medium.id)), [
+      ['媒体ID', medium.id], ['端末', firstPresent(deviceNames.get(medium.deviceId), medium.deviceId)],
+      ['媒体の状態', medium.state, 'status'], ['故障領域', medium.failureDomain],
+    ])),
+  ];
+  renderList('storage-list', storageCards, '容量や媒体の記録はありません。');
+
+  const historyCards = [
+    ...events.map(event => card(display(event.kind), [
+      ['案件', firstPresent(casesById.get(event.caseId)?.title, event.caseId)],
+      ['状態', event.status, 'status'], ['観測日時', event.observedAt], ['根拠', link(display(event.source), event.source)],
+    ])),
+    ...(data.verifications ?? []).map(record => card('独立照合', [
+      ['照合ID', record.id], ['証拠ID', record.evidenceId], ['状態', record.status, 'status'],
+      ['観測日時', record.observedAt], ['根拠', link(display(record.source), record.source)],
+    ])),
+    ...(data.legacyCopies ?? []).map(copy => card(display(copy.name), [
+      ['種別', '旧台帳コピー'], ['証拠ID', copy.evidence_id], ['案件', copy.project],
+      ['サイズ', bytes(copy.size)], ['SHA-256', copy.sha256, 'hash'],
+      ['復元参照', copy.restore_ref], ['保存領域', link(display(copy.store_id), copy.url)],
+    ])),
+  ];
+  renderList('event-list', historyCards, '照合・障害履歴はありません。');
+
+  byId('dashboard').hidden = false;
+}
+
+try {
+  init(JSON.parse(byId('catalog').textContent));
+} catch {
+  byId('mode').textContent = '読み込み失敗';
+  byId('load-error').hidden = false;
+}
+</script>
+</body>
+</html>

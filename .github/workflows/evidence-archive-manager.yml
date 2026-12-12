@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
-      - run: python -m unittest -v test_eam test_snapshots test_catalog test_journal test_transfer
+      - run: python -m unittest -v test_eam test_snapshots test_catalog test_journal test_transfer test_operations
         working-directory: tools/evidence-archive-manager
 
   browser:
@@ -50,3 +50,8 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/eam-browser/node_modules"
           node browser-regression.cjs "$RUNNER_TEMP/eam-preview/catalog.html" chromium "$RUNNER_TEMP/eam-screens"
           node browser-regression.cjs "$RUNNER_TEMP/eam-preview/catalog.html" webkit "$RUNNER_TEMP/eam-screens"
+          python operations.py ops-example.json "$RUNNER_TEMP/eam-preview/operations.html" --as-of 2026-12-12
+          node ops-browser.cjs "$RUNNER_TEMP/eam-preview/operations.html" chromium
+          node ops-browser.cjs "$RUNNER_TEMP/eam-preview/operations.html" webkit
+          node ops-browser.cjs
+          node ops-browser.cjs "" webkit

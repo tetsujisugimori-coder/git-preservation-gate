@@ -25,3 +25,4 @@
 | 認定ID | 認定領域・対象 | 発効・有効期間 | 確認記録 |
 |---|---|---|---|
 | GPG-DRIVE-LONG-RETENTION-001 | Loading Museum Run 48236119348 の確認済み本人管理領域、非機密の一般CI原証拠3件 | [PR #56](https://github.com/tetsujisugimori-coder/git-preservation-gate/pull/56) の main 統合日時から2027-12-31 JSTまで | [認定票・承認・復元・維持手順](../operations/dh-drive-long-retention-draft-20261212.md) |
+| GPG-DRIVE-LONG-RETENTION-002 | 所有者管理・非共有の第2号専用領域、分類確定済み非機密の一般CI原証拠の新規保存・保持・取得・復元 | [第2号認定票](../operations/es-drive-long-retention-002-20261213.md) を導入するPRのmain統合日時から2027-12-31 JSTまで。統合前はHOLD | [所有者の条件付き承認](https://github.com/tetsujisugimori-coder/git-preservation-gate/issues/31#issuecomment-7660764481) · [第2号認定票・復元・維持手順](../operations/es-drive-long-retention-002-20261213.md) |

@@ -25,3 +25,17 @@
 | 認定ID | 認定領域・対象 | 発効・有効期間 | 確認記録 |
 |---|---|---|---|
 | GPG-DRIVE-LONG-RETENTION-001 | Loading Museum Run 48236119348 の確認済み本人管理領域、非機密の一般CI原証拠3件 | [PR #56](https://github.com/tetsujisugimori-coder/git-preservation-gate/pull/56) の main 統合日時から2027-12-31 JSTまで | [認定票・承認・復元・維持手順](../operations/dh-drive-long-retention-draft-20261212.md) |
+
+## GPG-DRIVE-TRANSFER-001 発効記録
+
+2026-12-11 JSTに初回認定。[所有者承認](https://github.com/tetsujisugimori-coder/git-preservation-gate/issues/29#issuecomment-7620348619) と [認定登録](https://github.com/tetsujisugimori-coder/git-preservation-gate/issues/29#issuecomment-7620445728) を正本とする。
+
+| 条件 | 発効範囲 |
+|---|---|
+| 用途・分類 | 非機密の一般成果物の一時受け渡し。EAM限定試用に利用可能 |
+| 保存領域 | 本人管理の非共有専用領域 `DRIVE-TRANSFER-01`。実Drive IDは本人用受領票 |
+| 容量・経路 | 1ファイル100 MiB以下。Drive連携で新規保存、同じ対象IDから直接取得 |
+| 受領・照合期限 | 案件ごとに設定し原則30日以内。保存期限は別記録。期限経過時の自動削除なし |
+| 管理・照合 | 所有者が領域・権限・容量・期限を管理。用途内は同一資格情報の別担当直接取得を許容。資格情報の独立性はNOT_TESTED |
+| 代替・再評価 | 障害時は承認条件を照合し、同じIDを本人がブラウザーで直接取得して照合。領域、権限、経路、容量、分類、契約の変更時に再評価 |
+| 対象外 | 機密、大容量正式保全、重要原証拠の長期保全、自動削除・移行、EAM本番。提供者保持保証UNKNOWN |

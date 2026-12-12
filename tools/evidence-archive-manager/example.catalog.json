@@ -4,6 +4,11 @@
     {
       "device_id": "pc-example",
       "os": "Windows"
+    },
+    {
+      "device_id": "linux-candidate",
+      "os": "Linux",
+      "lifecycle": "CANDIDATE"
     }
   ],
   "media": [
@@ -11,6 +16,22 @@
       "media_id": "ssd-01",
       "device_id": "pc-example",
       "type": "SSD"
+    },
+    {
+      "media_id": "pc-disk",
+      "device_id": "pc-example",
+      "type": "SSD"
+    },
+    {
+      "media_id": "external-ssd-candidate",
+      "type": "SSD",
+      "lifecycle": "CANDIDATE"
+    },
+    {
+      "media_id": "linux-internal-example",
+      "device_id": "linux-candidate",
+      "type": "SSD",
+      "registered_bytes": 1000000000000
     }
   ],
   "stores": [
@@ -22,7 +43,11 @@
       "used_bytes": 156000000,
       "limit_bytes": 500000000,
       "certification": "HOLD",
-      "observed_at": "2026-12-10T08:00:00+09:00"
+      "observed_at": "2026-12-10T08:00:00+09:00",
+      "capacity_scope": "合成アカウント",
+      "capacity_method": "合成観測",
+      "next_check_on": "2027-01-10",
+      "capacity_basis": "REGISTERED"
     },
     {
       "store_id": "space",
@@ -42,13 +67,15 @@
       "store_id": "vault",
       "provider": "VAULT",
       "state": "UNKNOWN",
-      "origin": "MANUAL"
+      "origin": "MANUAL",
+      "media_id": "pc-disk"
     },
     {
       "store_id": "archive",
       "provider": "ARCHIVE",
       "state": "UNKNOWN",
-      "origin": "MANUAL"
+      "origin": "MANUAL",
+      "media_id": "pc-disk"
     },
     {
       "store_id": "onedrive",
@@ -76,6 +103,38 @@
       "label": "外付けSSD（合成）",
       "media_id": "ssd-01",
       "last_connected_at": "2026-12-09T08:00:00+09:00"
+    },
+    {
+      "store_id": "github",
+      "provider": "GITHUB",
+      "state": "UNKNOWN",
+      "origin": "MANUAL"
+    },
+    {
+      "store_id": "windows",
+      "provider": "LOCAL",
+      "state": "UNKNOWN",
+      "origin": "MANUAL",
+      "media_id": "pc-disk"
+    },
+    {
+      "store_id": "linux",
+      "provider": "LOCAL",
+      "state": "NOT_CONNECTED",
+      "origin": "MANUAL",
+      "lifecycle": "CANDIDATE",
+      "label": "Linux PC（登録候補）",
+      "volume_id": "linux-volume-example"
+    },
+    {
+      "store_id": "external-ssd",
+      "provider": "LOCAL",
+      "state": "NOT_CONNECTED",
+      "origin": "MANUAL",
+      "lifecycle": "CANDIDATE",
+      "label": "外付けSSD（登録候補）",
+      "media_id": "external-ssd-candidate",
+      "volume_id": "ssd-volume-example"
     }
   ],
   "copies": [
@@ -93,7 +152,29 @@
       "retrieval": "RETRIEVED",
       "readback_ref": "対照・合成",
       "independent_ref": "独立対照・合成",
-      "migration_candidate": true
+      "migration_candidate": true,
+      "repository": "example/project",
+      "contract": "fixture-test",
+      "issue_pr": "#1（合成）",
+      "head": "1111111111111111111111111111111111111111",
+      "tree": "2222222222222222222222222222222222222222",
+      "run": "fixture-run-1",
+      "attempt": "1",
+      "job": "fixture-job",
+      "route": "合成スナップショット",
+      "policy_version": "0.5.0",
+      "classification": "非機密合成",
+      "zip_crc_ref": "合成CRC参照",
+      "retrieve_by": "2026-12-28T12:00:00+09:00",
+      "source_expires_at": "2027-01-01T00:00:00+09:00",
+      "last_restored_at": "2026-12-10T08:00:00+09:00",
+      "next_check_on": "2027-01-10",
+      "saved_at": "2026-12-10T08:00:00+09:00",
+      "last_verified_at": "2026-12-10T09:00:00+09:00",
+      "custody_status": "PARTIAL",
+      "next_action": "専用領域と期限を確認",
+      "hold_reason": "用途認定待ち",
+      "retrieve_route": "Drive連携・合成"
     },
     {
       "copy_id": "b",
@@ -143,7 +224,8 @@
     {
       "case_id": "EXAMPLE-01",
       "project": "試作案件A",
-      "reason": "原証拠の保存先認定待ち"
+      "reason": "原証拠の保存先認定待ち",
+      "next_action": "原票の所在と適用範囲を照合"
     }
   ],
   "migrations": [
@@ -153,6 +235,86 @@
       "to_copy": "d",
       "recorded_at": "2026-12-10T08:00:00+09:00",
       "restore_ref": "ZIP展開・合成"
+    }
+  ],
+  "routes": [
+    {
+      "route_id": "route-drive-01",
+      "route": "Drive連携",
+      "operation": "保存",
+      "status": "PASS",
+      "tested_bytes": 104857600,
+      "note": "合成試料の記録"
+    },
+    {
+      "route_id": "route-drive-02",
+      "route": "Drive連携",
+      "operation": "直接取得",
+      "status": "PASS",
+      "tested_bytes": 262144000,
+      "note": "合成試料の記録"
+    },
+    {
+      "route_id": "route-drive-03",
+      "route": "クラウドブラウザー",
+      "operation": "直接取得",
+      "status": "PASS",
+      "tested_bytes": 524288000,
+      "note": "合成試料の記録"
+    },
+    {
+      "route_id": "route-iphone-01",
+      "route": "iPhone",
+      "operation": "閲覧・取得",
+      "status": "NOT_TESTED"
+    },
+    {
+      "route_id": "route-browser-01",
+      "route": "クラウドブラウザー",
+      "operation": "新規保存・直接取得",
+      "status": "PASS",
+      "tested_bytes": 1073741824,
+      "note": "既知の合成ZIPで両方向を実証"
+    },
+    {
+      "route_id": "route-413",
+      "route": "Drive連携",
+      "operation": "500 MiBの取得",
+      "status": "BLOCKED",
+      "tested_bytes": 524288000,
+      "note": "HTTP 413。対象が存在しても取得不可。承認済みならブラウザーへ"
+    }
+  ],
+  "recognitions": [
+    {
+      "recognition_id": "drive-temp",
+      "store_id": "drive",
+      "purpose": "一般成果物の一時受け渡し",
+      "status": "CANDIDATE",
+      "reference": "所有者判断待ち"
+    },
+    {
+      "recognition_id": "drive-original",
+      "store_id": "drive",
+      "purpose": "重要原証拠の長期保全",
+      "status": "HOLD",
+      "reference": "保持・復元運用の確認待ち"
+    }
+  ],
+  "volumes": [
+    {
+      "volume_id": "linux-volume-example",
+      "media_id": "linux-internal-example",
+      "state": "NOT_CONNECTED",
+      "connection": "内蔵（予定）",
+      "restore_status": "NOT_TESTED"
+    },
+    {
+      "volume_id": "ssd-volume-example",
+      "media_id": "external-ssd-candidate",
+      "state": "NOT_CONNECTED",
+      "connection": "外付け（予定）",
+      "restore_status": "NOT_TESTED"
     }
   ]
 }

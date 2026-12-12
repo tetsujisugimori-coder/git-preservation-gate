@@ -86,7 +86,7 @@ class LedgerTest(unittest.TestCase):
         self.assertEqual(ledger.inspect(self.db), self.base)
 
     def test_detects_corruption_and_missing_database(self):
-        with sqlite3.connect(self.db) as connection:
+        with ledger.database(self.db) as connection:
             connection.execute("UPDATE snapshots SET raw = ?", (b"corrupt",))
         with self.assertRaises(ValueError):
             ledger.inspect(self.db)

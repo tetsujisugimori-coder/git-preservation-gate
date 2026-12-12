@@ -1,0 +1,17 @@
+const fs = require('fs');
+const vm = require('vm');
+const assert = require('assert');
+const html = fs.readFileSync(require('path').join(__dirname, 'index.html'), 'utf8');
+const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const prefix = script.slice(0, script.indexOf("$('file').addEventListener"));
+const context = vm.createContext({URL});
+vm.runInContext(prefix, context);
+assert.equal(context.generation({head:'a',tree:'b'}), 'UNKNOWN：最新性未確認');
+assert.match(context.generation({head:'a',tree:'b',current_head:'a',current_tree:'c'}), /不一致/);
+assert.match(context.generation({head:'a',tree:'b',current_head:'a',current_tree:'b'}), /外部確認は未実施/);
+assert.equal(context.validUrl('javascript:alert(1)'), null);
+assert.equal(context.validUrl('http://example.com'), null);
+assert.equal(context.validUrl('https://example.com/x'), 'https://example.com/x');
+assert.equal(context.validate({version:1,cases:[{tests:[null]}]}), false);
+assert.equal(context.validate({version:1,cases:[{sources:[{label:'x',url:'https://example.com'}]}]}), true);
+console.log('PASS: version mismatch, unknown, URI scheme, malformed lists');

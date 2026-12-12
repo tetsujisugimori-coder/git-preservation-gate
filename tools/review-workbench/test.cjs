@@ -1,0 +1,22 @@
+const { chromium } = require('playwright');
+const { pathToFileURL } = require('url');
+const assert = require('assert');
+(async () => {
+  const browser = await chromium.launch({headless:true, ...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {})});
+  const page = await browser.newPage({viewport:{width:375,height:812}});
+  const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(pathToFileURL(require('path').resolve(__dirname,'index.html')).href);
+  assert.match(await page.locator('main').innerText(), /最新性未確認/);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth), true, 'mobile horizontal overflow');
+  await page.locator('#search').fill('不存在'); assert.match(await page.locator('#count').innerText(), /0件/);
+  await page.locator('#search').fill('');
+  const cases=[{project:'A',title:'<img src=x onerror=alert(1)>',status:'PASS',head:'aaa',tree:'bbb',current_head:'changed',current_tree:'bbb',sources:[{label:'bad',url:'javascript:alert(1)'}],tests:[],images:[]}];
+  await page.locator('#file').setInputFiles({name:'data.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({version:1,cases}))});
+  assert.match(await page.locator('main').innerText(), /過去版または不一致/);
+  assert.equal(await page.locator('main img').count(),0); assert.equal(await page.locator('main a').count(),0);
+  await page.locator('#status').selectOption('HOLD'); assert.match(await page.locator('#count').innerText(),/0件/);
+  await page.locator('#status').selectOption('');
+  await page.locator('#file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"version":1,"cases":[{"sources":[null]}]}')});
+  assert.match(await page.locator('#message').innerText(),/読み込み失敗/); assert.match(await page.locator('main').innerText(),/過去版または不一致/);
+  assert.deepEqual(errors,[]); await browser.close(); console.log('PASS: Chromium mobile viewport, search, filter, mismatch, injection, bad input');
+})().catch(e=>{console.error(e);process.exit(1)});

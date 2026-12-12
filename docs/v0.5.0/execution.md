@@ -53,3 +53,7 @@ Windowsブラウザー・Drive for desktop・iPhoneのDriveアプリは利用経
 ## 再利用とCI
 
 [第3次 Q〜Z](https://github.com/tetsujisugimori-coder/git-preservation-gate/issues/31#issuecomment-7550725987) と [用途限定の記録](https://github.com/tetsujisugimori-coder/git-preservation-gate/issues/29#issuecomment-7547870063) を参照。#35/#40の既存審査は同じ範囲で再利用。新候補は公開リポジトリの標準ランナーで期限付きのPR起動。新規Artifact・キャッシュアップロード・公開ジョブを含めない。Actionsの予算、上限停止、請求とストレージは認証済みブラウザーから確認した。個人請求の値や原画面は公開台帳から分離する。
+
+## 標準許可条件の第13次候補
+
+[認定済み保存先の標準許可条件](../operations/standard-preservation-permissions.md) に案件別照会を減らす候補と、Loading Museumの標準事例を記録する。採用・発効前の案件では発効済み認定票と既存の例外承認を適用する。

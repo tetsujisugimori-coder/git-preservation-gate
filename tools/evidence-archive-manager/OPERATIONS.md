@@ -22,3 +22,22 @@ Windowsは `START-EAM-OPERATIONS.cmd` を開くと合成例を生成して既定
 ## 試験
 
 同じディレクトリで `python -m unittest test_operations` を実行する。ブラウザー試験は既存のPlaywright環境で `node ops-browser.cjs` と `node ops-browser.cjs "" webkit`。出力ファイルの表示を確認する場合は第1引数にHTMLのパスを指定する。規約・運用手順は [標準保全手順の管理Issue](https://github.com/tetsujisugimori-coder/git-preservation-gate/issues/31) を参照。
+
+## 第13次の確認方法
+
+本人用台帳を読み込むと、正式保全票、存在、取得、比較元に対する同一性、形式、来歴、分類、認定、復元、独立審査、自動照合、保持と照合期限を項目別に表示する。自動照合がHOLDなら、確認が必要な識別記録と次の操作を表示する。本人用出力は所有者の管理領域で開く。配布版生成の `--public` には公開用の合成台帳を渡す。
+
+```text
+python operations.py ops-example.json EAM-13-Preview.html --as-of 2026-12-13 --public
+python -m unittest test_operations test_intake test_media_probe
+python benchmark_intake.py --trials 20
+```
+
+保全受付の `intake.py` は合成対照で対象決定、保存、別担当受領、状態再照合と重複防止を確認する。事前評価には対象、認定・許可の版、領域、実効権限、容量、保持、原物識別子が必要。正式保全は発効済み規約、運用上の受領票と別担当の確認に基づく。故障領域の比較は事業者、アカウント、端末・媒体、ファイルシステム、同期、資格情報と接続状態を使う。観測が足りない原因はUNKNOWNとして残す。
+
+物理候補の合成試験は、本人が指定した承認済みテスト用親ディレクトリーでのみ実行する。下記の `PROBE` は create が返した新規テストフォルダー、`RECEIPT` は別媒体の承認済みテスト領域に保存した比較用の受領票を指す。対象媒体の識別・接続解除・再接続は実機担当が記録する。OSデバイス番号・アクセスモードのみで実効ACLや別故障領域を推認しない。
+
+```text
+python media_probe.py create TEST_PARENT
+python media_probe.py check PROBE RECEIPT
+```

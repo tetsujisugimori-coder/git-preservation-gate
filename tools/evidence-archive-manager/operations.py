@@ -2,16 +2,21 @@
 import argparse
 import json
 import re
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import catalog
 
 
 STATUSES = {"PASS", "PARTIAL", "FAIL", "HOLD", "BLOCKED", "UNKNOWN", "NOT_TESTED", "N/A"}
+CLASSIFICATIONS = {"C0", "C1", "C2", "C3", "CU"}
+IDENTITY_FIELDS = ("actor", "session", "execution", "workspace")
+RUN_FIELDS = ("runId", "attempt", "artifactId", "head", "tree")
+JST = timezone(timedelta(hours=9), name="JST")
 TABLES = (
     "devices", "media", "stores", "certifications", "cases", "evidence", "receipts",
     "verifications", "periodicChecks", "restores", "capacity", "deadlines", "incidents",
+    "approvalHistory", "workload", "failureComparisons",
 )
 
 
@@ -118,6 +123,9 @@ def evidence_status(item, case, rows, as_of):
             or any(record.get("evidenceId") != item["id"] for record in (receipt, verification))
             or verification.get("receiptId") != receipt["id"]):
         return "FAIL", "案件・証拠・受領票・保存先の対応不一致"
+    if any(str(record[key]) != str(item[key]) for key in RUN_FIELDS for record in (receipt, verification)
+           if key in record and item.get(key) is not None and record[key] is not None):
+        return "FAIL", "同一性の適用先となる実行・試行・固定版の識別情報が不一致"
     if "FAIL" in (supported_status(receipt), supported_status(verification), verification.get("formatStatus")):
         return "FAIL", "取得・ハッシュまたは形式検査の不一致"
     if verification.get("source") and (
@@ -125,29 +133,20 @@ def evidence_status(item, case, rows, as_of):
                 and receipt[field] != verification[field] for field in ("sha256", "size"))
             or verification.get("bytesEqual") is False):
         return "FAIL", "保存受領票とのサイズ・SHA-256・全バイト照合の不一致"
+    if item.get("workingClassification") == "CU":
+        return "HOLD", "未確定の情報分類を担当者が確認する"
     if (receipt.get("storeId") != certificate.get("storeId")
             or case["project"] not in certificate.get("projects", [])
             or item.get("class") not in certificate.get("classes", [])
             or (certificate.get("evidenceIds") is not None and item["id"] not in certificate["evidenceIds"])):
         return "HOLD", "認定範囲外"
+    if certification_status(certificate, store, as_of) != "PASS":
+        return "HOLD", "保存先の認定・接続・認定条件を確認"
     if not receipt.get("retainUntil") or iso_date(receipt["retainUntil"]) < as_of:
         return "HOLD", "保持期限が未設定または超過"
-    if (case.get("head") is None or case.get("tree") is None
-            or any(item.get(field) != case[field] for field in ("head", "tree"))
-            or not item.get("runId") or not item.get("source") or not receipt.get("savedAt")
-            or not receipt.get("locator") or not verification.get("observedAt")
-            or type(receipt.get("size")) is not int or receipt["size"] < 0
-            or not re.fullmatch(r"[0-9a-f]{64}", receipt.get("sha256", ""))
-            or verification.get("sha256") != receipt["sha256"]
-            or verification.get("size") != receipt["size"]
-            or supported_status(receipt) != "PASS" or supported_status(verification) != "PASS"
-            or verification.get("direct") is not True
-            or not receipt.get("actor") or not verification.get("actor")
-            or any(not receipt.get(key) or not verification.get(key) or receipt[key] == verification[key]
-                   for key in ("actor", "session", "execution", "workspace"))
-            or verification.get("formatStatus") != "PASS"
-            or (item.get("byteComparisonRequired", True) and verification.get("bytesEqual") is not True)):
-        return "HOLD", "固定版・原物来歴・直接取得・同一性・独立照合の成立を確認できない"
+    missing = automatic_actions(item, case, receipt, verification)
+    if missing:
+        return "HOLD", " ／ ".join(missing)
     saved = observation_time(receipt["savedAt"])
     verified = observation_time(verification["observedAt"])
     if verified < saved or verified.date() > as_of or saved.date() > as_of:
@@ -156,6 +155,161 @@ def evidence_status(item, case, rows, as_of):
             and not receipt.get("retentionExceptionSource")):
         return "HOLD", "原則1年以上の保持または案件別例外承認が必要"
     return "PASS", ""
+
+def automatic_actions(item, case, receipt, verification):
+    """Explain incomplete or nonindependent observations without filling them in."""
+    if not receipt or not verification:
+        return ["保存受領票と、別担当による直接取得・照合の記録を添付する"]
+    actions = []
+    if (not all(re.fullmatch(r"[0-9a-f]{40}", case.get(key) or "") for key in ("head", "tree"))
+            or any(item.get(key) != case[key] for key in ("head", "tree"))
+            or not item.get("runId") or not item.get("source")):
+        actions.append("Run、固定HEAD/tree、取得根拠を実行記録で照合する")
+    if not receipt.get("savedAt") or not receipt.get("locator") or supported_status(receipt) != "PASS":
+        actions.append("保存日時、再取得参照、有効な保存受領票を照合する")
+    if (not verification.get("observedAt") or supported_status(verification) != "PASS"
+            or verification.get("direct") is not True):
+        actions.append("別担当が保存先から直接取得し、取得日時・根拠を追記する")
+    if (type(receipt.get("size")) is not int or receipt["size"] < 0
+            or not re.fullmatch(r"[0-9a-f]{64}", receipt.get("sha256") or "")
+            or any(verification.get(key) != receipt[key] for key in ("sha256", "size"))
+            or (item.get("byteComparisonRequired", True) and verification.get("bytesEqual") is not True)):
+        actions.append("サイズ・SHA-256と、適用条件で必要な全バイト照合を記録する")
+    if verification.get("formatStatus") != "PASS":
+        actions.append("直接取得した証拠の形式検査を記録する")
+
+    labels = {"actor": "担当", "session": "セッション", "execution": "実行", "workspace": "作業領域"}
+    for field in IDENTITY_FIELDS:
+        missing = [name for name, record in (("保存", receipt), ("照合", verification)) if not record.get(field)]
+        if missing:
+            actions.append(f"{'・'.join(missing)}側の{labels[field]}識別記録を確認する")
+        elif receipt[field] == verification[field]:
+            actions.append(f"{labels[field]}が同じ。別の{labels[field]}による照合記録を確認する")
+    return actions
+
+
+def observation(status="UNKNOWN", source=None, detail=None):
+    return {"status": status, "source": source, "detail": detail}
+
+
+def recorded_observation(row):
+    if not row:
+        return observation()
+    return observation(supported_status(row), row.get("source"), row.get("detail") or row.get("notes"))
+
+
+def evidence_axes(item, receipt, verification, auto_status, auto_reason, certificate, store, as_of):
+    receipt = receipt if receipt and receipt.get("evidenceId") == item["id"] else {}
+    verification = verification if (receipt and verification and verification.get("receiptId") == receipt.get("id")
+                                    and verification.get("evidenceId") == item["id"]) else {}
+    source = verification.get("source")
+    attributed = source and verification.get("direct") is True
+    availability = item.get("availability")
+    presence = "UNKNOWN"
+    if receipt and availability == "MISSING" and item.get("availabilitySource") and store.get("state") == "CONNECTED":
+        presence = "MISSING"
+    elif availability == "PRESENT" and item.get("availabilitySource"):
+        presence = "PRESENT"
+    retrieval = "UNKNOWN"
+    if attributed:
+        retrieval = supported_status(verification)
+    if store.get("state") in {"OFFLINE", "DISCONNECTED"}:
+        retrieval = "BLOCKED"
+
+    identity = "UNKNOWN"
+    detail = None
+    if attributed:
+        if verification.get("bytesEqual") is False or any(
+                receipt.get(key) is not None and verification.get(key) is not None and receipt[key] != verification[key]
+                for key in ("size", "sha256")):
+            identity = "FAIL"
+        elif (type(receipt.get("size")) is int and verification.get("size") == receipt["size"]
+              and re.fullmatch(r"[0-9a-f]{64}", receipt.get("sha256") or "")
+              and verification.get("sha256") == receipt["sha256"]):
+            identity = "PASS" if verification.get("bytesEqual") is True or not item.get("byteComparisonRequired", True) else "PARTIAL"
+            detail = "全バイト・サイズ・SHA-256一致" if verification.get("bytesEqual") is True else "サイズ・SHA-256一致"
+    if verification.get("previousReceiptBytesEqual") is True and verification.get("bytesEqual") is None:
+        detail = "比較基準は受領票。一致確認は上流原物の同一性を表さない"
+
+    classification = item.get("workingClassification")
+    category = classification if classification in CLASSIFICATIONS else "UNKNOWN"
+    formal = item.get("preservation")
+    if not formal and item.get("formalReceiptUrl"):
+        formal = {"status": item.get("formalDecision", "UNKNOWN"), "source": item["formalReceiptUrl"]}
+    eligibility = certificate.get("status", "UNKNOWN")
+    if eligibility == "PASS" and (
+            receipt.get("storeId") != certificate.get("storeId")
+            or item.get("project") not in certificate.get("projects", [])
+            or item.get("class") not in certificate.get("classes", [])
+            or (certificate.get("evidenceIds") is not None and item["id"] not in certificate["evidenceIds"])):
+        eligibility = "HOLD"
+
+    retain_until = receipt.get("retainUntil")
+    next_check = item.get("nextCheckOn") or (certificate.get("plannedPeriodicCheckOn") if eligibility == "PASS" else None)
+    return {
+        "existence": observation(presence, item.get("availabilitySource")),
+        "retrieval": observation(retrieval, source),
+        "identity": observation(identity, source, detail),
+        "integrity": observation(verification.get("formatStatus") if attributed else "UNKNOWN", source),
+        "provenance": recorded_observation(item.get("provenance")),
+        "classification": observation(category, item.get("classificationSource") or item.get("classificationReceipt"),
+                                      item.get("classificationDetail")),
+        "eligibility": observation(eligibility, certificate.get("source")),
+        "preservation": recorded_observation(formal),
+        "automaticCheck": observation(auto_status, detail=auto_reason),
+        "restore": recorded_observation(item.get("restore")),
+        "independentReview": recorded_observation(item.get("independentReview")),
+        "retention": {"status": ("EXPIRED" if iso_date(retain_until) < as_of else "SCHEDULED") if retain_until else "UNKNOWN",
+                      "date": retain_until, "source": receipt.get("source")},
+        "nextCheck": {"status": ("OVERDUE" if iso_date(next_check) < as_of else "SCHEDULED") if next_check else "UNKNOWN",
+                      "date": next_check, "source": item.get("nextCheckSource") or certificate.get("source")},
+    }
+
+
+def domain_comparisons(requests, stores, as_of):
+    if not requests:
+        return []
+    from intake import compare_domains
+
+    result = []
+    for request in requests:
+        left = stores.get(request.get("leftStoreId"))
+        right = stores.get(request.get("rightStoreId"))
+        if not left or not right or left["id"] == right["id"]:
+            raise ValueError("故障領域の比較には別々の登録済み保存先が必要です")
+        assessments = compare_domains(left.get("fault_profile") or {}, right.get("fault_profile") or {}, on=as_of)
+        result.append({**request, "assessments": assessments})
+    return result
+
+
+def verify_public_view(view):
+    """Reject accidental promotion of owner data and known private locators."""
+    if view["mode"] != "synthetic":
+        raise ValueError("公開出力には合成台帳を指定してください")
+    sensitive_keys = re.compile(
+        r"(?:owner[-_]?only|raw[-_]?locator|private[-_]?locator|drive[-_]?file[-_]?id|object[-_]?id"
+        r"|file[-_]?object[-_]?id|account[-_]?email|auth[-_]?token|access[-_]?token|api[-_]?key)",
+        re.IGNORECASE,
+    )
+    fragments = (
+        r"drive\.google\.com/(?:file/d/|drive/(?:u/\d+/)?folders/|open\?)",
+        r"chatgpt\.com/(?:library|api/library)|libfile[_-]",
+        r"file\s*:[\\/]|(?:^|\s)[\\/]{2}[^\\/\s]+[\\/]",
+        r"/(?:workspace|Users|home|tmp|mnt|media|private)/|(?<![\w])[A-Za-z]:[\\/]",
+        r"(?:Bearer\s+[A-Za-z0-9_.-]{8,}|gh[pousr]_[A-Za-z0-9_]{12,}|sk-(?:proj-)?[A-Za-z0-9_-]{12,})",
+    )
+    private_string = re.compile("|".join(fragments), re.IGNORECASE)
+    pending = [view]
+    while pending:
+        value = pending.pop()
+        if isinstance(value, dict):
+            if any(sensitive_keys.fullmatch(key) for key in value):
+                raise ValueError("公開出力に本人用参照または資格情報の項目があります")
+            pending.extend(value.values())
+        elif isinstance(value, list):
+            pending.extend(value)
+        elif isinstance(value, str) and private_string.search(value):
+            raise ValueError("公開出力に本人用参照または資格情報に一致する形式があります")
 
 
 def make_view(data, as_of):
@@ -188,7 +342,15 @@ def make_view(data, as_of):
             if reason:
                 reasons.append(f"{key}: {reason}")
             if item:
-                evidence_view.append({**item, "status": status, "receipt": rows["receipts"].get(item.get("receiptId"))})
+                receipt = rows["receipts"].get(item.get("receiptId"))
+                verification = rows["verifications"].get(item.get("verificationId"))
+                store = rows["stores"].get((receipt or {}).get("storeId"), {})
+                axes = evidence_axes(item, receipt, verification, status, reason, certificate, store, as_of)
+                actions = automatic_actions(item, case, receipt, verification) if status == "HOLD" else []
+                if status == "HOLD" and reason and reason != " ／ ".join(actions):
+                    actions.insert(0, reason)
+                evidence_view.append({**item, "status": status, "receipt": receipt, "axes": axes,
+                                      "automaticActions": actions})
         recorded = supported_status(case.get("preservation"))
         certificate_state = certificate.get("status", "UNKNOWN")
         if "FAIL" in results or recorded == "FAIL":
@@ -197,6 +359,11 @@ def make_view(data, as_of):
             preservation = "HOLD"
         else:
             preservation = recorded
+        automatic = "NOT_TESTED"
+        if "FAIL" in results:
+            automatic = "FAIL"
+        elif results:
+            automatic = "PASS" if set(results) == {"PASS"} and certificate_state == "PASS" else "HOLD"
         if case.get("certificationId") and certificate_state != "PASS":
             reasons.append("参照する認定の有効性・現条件を確認")
         references = list(case.get("references", []))
@@ -207,16 +374,36 @@ def make_view(data, as_of):
                 references.append({"label": label, "url": record["source"]})
         cases.append({**case, "reasons": list(dict.fromkeys(reasons)), "references": references,
                       **{key: fixed_status(case, key) for key in ("technical", "ci", "review", "acceptance", "publication")},
-                      "preservation": preservation, "certification": certificate_state})
+                      "preservation": preservation, "recordedPreservation": recorded,
+                      "automaticCheck": automatic, "certification": certificate_state})
     deadlines = []
     for row in rows["deadlines"].values():
-        until = iso_date(row["date"]) if row.get("date") else None
+        expires = observation_time(row["expiresAt"]).astimezone(JST) if row.get("expiresAt") else None
+        until = expires.date() if expires else iso_date(row["date"]) if row.get("date") else None
         state = "UNKNOWN"
         if until:
-            state = "OVERDUE" if until < as_of else "UPCOMING" if until <= as_of + timedelta(days=30) else "SCHEDULED"
-        if row.get("completedOn") and row.get("source") and iso_date(row["completedOn"]) <= as_of:
-            state = "COMPLETED_LATE" if until and iso_date(row["completedOn"]) > until else "COMPLETED"
-        deadlines.append({**row, "status": state})
+            if expires and until == as_of:
+                state = "DUE_TODAY"
+            else:
+                state = "OVERDUE" if until < as_of else "UPCOMING" if until <= as_of + timedelta(days=30) else "SCHEDULED"
+        completion = row.get("completedAt") or row.get("completedOn")
+        completed_at = observation_time(completion).astimezone(JST) if completion and len(completion) != 10 else None
+        completed = completed_at.date() if completed_at else iso_date(completion) if completion else None
+        if completed and row.get("source") and completed <= as_of:
+            state = "COMPLETED_LATE" if until and completed > until else "COMPLETED"
+            if expires and completed == until:
+                if completed_at is None:
+                    state = "COMPLETED_TIME_UNKNOWN"
+                elif completed_at > expires:
+                    state = "COMPLETED_LATE"
+        deadlines.append({**row, "date": until.isoformat() if until else None, "status": state,
+                          "expiresAtJst": expires.isoformat() if expires else None,
+                          "completedOn": completed.isoformat() if completed else None})
+    deadlines.extend({"id": f"certification:{row['id']}", "kind": "認定有効期限", "date": row["expires"],
+                      "certificationId": row["id"], "responsible": row.get("responsible"), "status":
+                      "OVERDUE" if iso_date(row["expires"]) < as_of else
+                      "UPCOMING" if iso_date(row["expires"]) <= as_of + timedelta(days=30) else "SCHEDULED"}
+                     for row in certificates if row.get("expires"))
     events = [
         {**row, "kind": row.get("kind", table), "status": supported_status(row)}
         for table in ("periodicChecks", "restores", "incidents")
@@ -226,6 +413,9 @@ def make_view(data, as_of):
             "mode": mode, "asOf": as_of.isoformat(), "certifications": certificates, "cases": cases,
             "evidence": evidence_view, "deadlines": deadlines, "events": events,
             "capacityHistory": list(rows["capacity"].values()),
+            "approvalHistory": list(rows["approvalHistory"].values()),
+            "workload": list(rows["workload"].values()),
+            "failureComparisons": domain_comparisons(rows["failureComparisons"].values(), rows["stores"], as_of),
             "capacity": [capacity_view(store, rows["capacity"].values(), as_of) for store in rows["stores"].values()]}
 
 
@@ -290,6 +480,7 @@ def main():
     parser.add_argument("--as-of", type=iso_date, required=True)
     parser.add_argument("--n3", action="store_true")
     parser.add_argument("--workbench", type=Path)
+    parser.add_argument("--public", action="store_true", help="合成台帳の公開用出力を検査する")
     args = parser.parse_args()
     data = json.loads(args.input.read_text(encoding="utf-8"), object_pairs_hook=catalog.journal.unique_object)
     if args.n3:
@@ -299,6 +490,8 @@ def main():
     view = make_view(data, args.as_of)
     if "legacyCopies" in data:
         view["legacyCopies"] = data["legacyCopies"]
+    if args.public:
+        verify_public_view(view)
     payload = json.dumps(view, ensure_ascii=False).replace("<", "\\u003c")
     template = Path(__file__).with_name("ops-view.html").read_text(encoding="utf-8")
     if template.count("__OPS_DATA__") != 1:

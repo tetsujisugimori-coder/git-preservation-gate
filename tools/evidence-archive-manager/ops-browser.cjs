@@ -21,10 +21,13 @@ const sample = {
         { label: '表示のみ', url: 'javascript:alert(1)' },
       ],
     },
-    { id: 'case-b', project: '合成プロジェクト', title: '合成案件B', technical: 'FAIL', preservation: 'PASS' },
+    { id: 'case-b', project: '合成プロジェクト', title: '合成案件B', technical: 'FAIL', preservation: 'HOLD',
+      recordedPreservation: 'PASS', automaticCheck: 'HOLD' },
     { id: 'case-c', project: '別の合成プロジェクト', title: '合成案件C', technical: 'NOT_TESTED', preservation: 'UNKNOWN' },
   ],
   evidence: [{ caseId: 'case-a', id: 'sample-evidence', runId: 'run-sample', class: 'GENERAL_CI', status: 'HOLD',
+    axes: { preservation: { status: 'PASS' }, automaticCheck: { status: 'HOLD' }, classification: { status: 'CU' } },
+    automaticActions: ['照合側のセッション識別記録を確認する'],
     receipt: { id: 'receipt-a', size: 500, sha256: 'c'.repeat(64), locator: 'https://example.com/raw/a' } }],
   capacity: [{ storeId: 'sample-store', status: 'UNKNOWN', scope: '合成対象', source: '未取得' }],
   deadlines: [
@@ -52,6 +55,11 @@ async function verifySample(page) {
   assert.match(await page.locator('#event-list').innerText(), /復元[\s\S]+BLOCKED/);
   assert.match(await page.locator('#certification-list').innerText(), /SYNTHETIC-CERT[\s\S]+PASS[\s\S]+合成案件A/);
 
+  await page.locator('#classification-list').getByRole('button', { name: '証拠の詳細を開く' }).click();
+  const focused = page.locator('.evidence-card > summary');
+  assert.equal(await focused.evaluate(node => document.activeElement === node), true);
+  assert.equal(await page.locator('.evidence-card').evaluate(node => node.open), true);
+  assert.ok(await focused.evaluate(node => node.getBoundingClientRect().height) >= 44);
   await page.locator('#project').selectOption('合成プロジェクト');
   assert.equal(await count.textContent(), '2 / 3 件');
   await page.locator('#query').fill('sample-evidence');
@@ -65,9 +73,11 @@ async function verifySample(page) {
   assert.match(await page.locator('#case-list').textContent(), /条件に合う案件はありません/);
   await page.locator('#status').selectOption('HOLD');
   await page.locator('.case > summary').click();
+  await page.locator('.evidence-card summary').click();
   const row = await page.locator('.case').innerText();
   for (const phrase of ['技術完成\nPASS', '案件別保全\nHOLD', '本番公開\nHOLD', '個別照合待ち',
-    '保存先認定\nPASS', '用途別認定ID\nSYNTHETIC-CERT', '受領票ID\nreceipt-a']) {
+    '保存先認定\nPASS', '用途別認定ID\nSYNTHETIC-CERT', '受領票ID\nreceipt-a',
+    '正式保全\nPASS', '自動照合\nHOLD', '情報分類\nCU', '照合側のセッション識別記録を確認する']) {
     assert.ok(row.includes(phrase), phrase);
   }
   assert.equal(await page.getByRole('link', { name: 'HTTPSの根拠' }).count(), 1);
@@ -79,6 +89,12 @@ async function verifySample(page) {
   await page.locator('#status').selectOption('');
   await page.locator('#date-filter').selectOption('overdue');
   assert.match(await page.locator('.case').innerText(), /合成案件B/);
+  await page.locator('#axis').selectOption('auto');
+  await page.locator('#status').selectOption('HOLD');
+  assert.equal(await count.textContent(), '1 / 3 件');
+  await page.locator('#axis').selectOption('formal');
+  assert.equal(await count.textContent(), '0 / 3 件');
+  await page.locator('#status').selectOption('');
   await page.locator('#date-filter').selectOption('unknown');
   assert.match(await page.locator('.case').innerText(), /合成案件C/);
 }

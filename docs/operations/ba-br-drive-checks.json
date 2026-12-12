@@ -1,0 +1,56 @@
+{
+  "scope": "Non-confidential deterministic ZIP fixtures. Technical route observations only.",
+  "owner_scope": "Same authenticated owner and cloud Chrome service. Separate verification operator, execution, tab, working area.",
+  "fixtures": [
+    {
+      "bytes": 524288000,
+      "sha256": "4ee86d9eab42d043a4fb052be615a5d3197c11b068f6cdc1c138414f695d6ab0",
+      "member": {
+        "name": "synthetic.bin",
+        "bytes": 524287876,
+        "sha256": "2cfe74b651e560689b8aad7a748838043b0e2427d1bb3ec6a9110c45e74e5ec2",
+        "crc32": "477eafc2"
+      },
+      "upload_started_utc": "2026-12-10T19:41:20.007Z",
+      "drive_created_utc": "2026-12-10T19:41:43.072Z",
+      "shared": false,
+      "connector_download": {
+        "status": "BLOCKED",
+        "http": 413,
+        "reported_limit_bytes": 268435456,
+        "received_bytes": 0
+      },
+      "browser_upload": "PASS",
+      "browser_direct_download": "PASS",
+      "independent_direct_download": "PASS",
+      "archive_full_bytes": "PASS",
+      "member_full_bytes": "PASS",
+      "member_crc": "PASS"
+    },
+    {
+      "bytes": 1073741824,
+      "sha256": "b5cc32d29660566d21653becbc81b884986ae2d13fa0a65540a69426f7051caf",
+      "member": {
+        "name": "synthetic.bin",
+        "bytes": 1073741700,
+        "sha256": "7e7465c4dbe6471fd5cc9fa4ecf81403d7e960f10b3ad8e2141ce1ae8d965732",
+        "crc32": "03cf2142"
+      },
+      "upload_started_utc": "2026-12-10T19:47:02.499Z",
+      "drive_created_utc": "2026-12-10T19:47:42.039Z",
+      "shared": false,
+      "connector_download": {
+        "status": "NOT_TESTED",
+        "reason": "Avoid additional transfer attempts above the already reported route limit."
+      },
+      "browser_upload": "PASS",
+      "browser_direct_download": "PASS",
+      "independent_direct_download": "PASS",
+      "archive_full_bytes": "PASS",
+      "member_full_bytes": "PASS",
+      "member_crc": "PASS"
+    }
+  ],
+  "formal_recognition": "HOLD",
+  "provider_retention_guarantee": "UNKNOWN"
+}

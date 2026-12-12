@@ -1,0 +1,70 @@
+{
+  "schema": "eam-operations-1",
+  "mode": "synthetic",
+  "devices": [
+    {"id": "test-pc", "label": "試験PC", "state": "CANDIDATE"}
+  ],
+  "media": [
+    {"id": "test-ssd", "label": "試験SSD", "state": "OFFLINE", "deviceId": "test-pc", "failureDomain": "test-ssd"}
+  ],
+  "stores": [
+    {"id": "test-cloud", "label": "合成保全領域", "state": "CONNECTED", "conditions": "test-scope-v1"},
+    {"id": "test-vault", "label": "合成SSD領域", "state": "OFFLINE", "mediaId": "test-ssd"}
+  ],
+  "certifications": [
+    {"id": "test-recognition", "storeId": "test-cloud", "status": "PASS", "scope": "一般CI原証拠",
+     "classes": ["GENERAL_CI"], "projects": ["合成プロジェクト"], "operations": ["retain"],
+     "conditions": "test-scope-v1", "effectiveOn": "2026-12-01", "expires": "2027-12-31",
+     "source": "https://example.org/synthetic/certification"}
+  ],
+  "cases": [
+    {"id": "demo-a", "project": "合成プロジェクト", "title": "合成案件A", "ref": "https://example.org/synthetic/pr/1",
+     "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "technical": {"status": "PASS", "source": "https://example.org/synthetic/review", "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+     "ci": {"status": "PASS", "source": "https://example.org/synthetic/ci", "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+     "review": {"status": "NOT_TESTED"}, "preservation": {"status": "PASS", "source": "https://example.org/synthetic/decision"},
+     "acceptance": {"status": "HOLD"}, "publication": {"status": "HOLD"}, "approval": "PR受入の確認待ち",
+     "certificationId": "test-recognition", "evidenceIds": ["e-a"]},
+    {"id": "demo-b", "project": "合成プロジェクト", "title": "合成案件B", "ref": "https://example.org/synthetic/pr/2",
+     "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "technical": {"status": "PASS", "source": "https://example.org/synthetic/review", "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+     "preservation": {"status": "HOLD"}, "certificationId": "test-recognition",
+     "reasons": ["別担当による原物照合を待機"], "evidenceIds": ["e-b"]}
+  ],
+  "evidence": [
+    {"id": "e-a", "caseId": "demo-a", "project": "合成プロジェクト", "class": "GENERAL_CI",
+     "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "runId": "example-run", "source": "https://example.org/synthetic/run", "receiptId": "r-a", "verificationId": "v-a"},
+    {"id": "e-b", "caseId": "demo-b", "project": "合成プロジェクト", "class": "GENERAL_CI"}
+  ],
+  "receipts": [
+    {"id": "r-a", "storeId": "test-cloud", "evidenceId": "e-a", "retainUntil": "2027-12-31",
+     "size": 42, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "status": "PASS", "source": "https://example.org/synthetic/receipt", "actor": "writer", "session": "save-session", "execution": "save-run", "workspace": "save-area",
+     "savedAt": "2026-12-12T10:00:00+09:00", "locator": "https://example.org/synthetic/archive"}
+  ],
+  "verifications": [
+    {"id": "v-a", "receiptId": "r-a", "evidenceId": "e-a", "actor": "reader", "session": "read-session", "execution": "read-run", "workspace": "read-area", "direct": true,
+     "size": 42, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "formatStatus": "PASS", "bytesEqual": true, "status": "PASS",
+     "observedAt": "2026-12-12T11:00:00+09:00", "source": "https://example.org/synthetic/readback"}
+  ],
+  "periodicChecks": [
+    {"id": "periodic-a", "caseId": "demo-a", "kind": "定期照合", "status": "PASS", "source": "https://example.org/synthetic/check"}
+  ],
+  "restores": [
+    {"id": "restore-a", "caseId": "demo-a", "kind": "復元確認", "status": "PASS", "source": "https://example.org/synthetic/restore"}
+  ],
+  "capacity": [
+    {"id": "capacity-a", "storeId": "test-cloud", "total": 1000000, "used": 850000,
+     "observedAt": "2026-12-12T12:00:00+09:00", "source": "合成観測", "scope": "共用枠の合成対照"}
+  ],
+  "deadlines": [
+    {"id": "deadline-a", "kind": "定期照合", "caseId": "demo-a", "date": "2027-01-01"},
+    {"id": "deadline-b", "kind": "取得期限", "caseId": "demo-b", "date": "2026-12-11"},
+    {"id": "deadline-c", "kind": "長期保持", "caseId": "demo-a", "date": "2027-12-31"}
+  ],
+  "incidents": [
+    {"id": "incident-a", "caseId": "demo-b", "kind": "復元不能", "status": "BLOCKED", "source": "https://example.org/synthetic/event"}
+  ]
+}

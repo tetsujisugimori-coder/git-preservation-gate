@@ -1,0 +1,14 @@
+{
+  "schema": "eam-recognition-failure-domain-draft/v1",
+  "effective": false,
+  "axes": ["physical","device","service","account","credential","admin","delete","sync","recovery","network","operator","common"],
+  "basisValues": ["VERIFIED","INFERRED","UNKNOWN"],
+  "candidateTemplates": [
+    {"name":"Google Drive #001 and #002","verified":{"service":"Google Drive"},"observed":"第17次の限定認定範囲と読戻し結果を参照。異なるフォルダーだけでは独立としない。","remainingAxes":"現用の相互権限制約・回復経路・共通故障は未証明。"},
+    {"name":"GitHub","verified":{"service":"GitHub"},"observed":"公開固定Git参照は来歴の参照候補。アカウント回復・削除・保持で独立と断定不可。"},
+    {"name":"ChatGPT Library","verified":{"service":"ChatGPT Library"},"observed":"一時退避・受渡し用途。正式認定へ読み替えない。"},
+    {"name":"ギャラリア"},{"name":"外付けSSD"},{"name":"新Linux PC"}
+  ],
+  "unpopulatedAxes": "UNKNOWN; physical candidates NOT_TESTED",
+  "productionPermit": false
+}

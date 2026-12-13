@@ -1,0 +1,158 @@
+[
+  {
+    "name": "labels/normal",
+    "pass": true
+  },
+  {
+    "name": "labels/listing",
+    "pass": true
+  },
+  {
+    "name": "labels/missing",
+    "pass": true
+  },
+  {
+    "name": "labels/receipt",
+    "pass": true
+  },
+  {
+    "name": "labels/offline",
+    "pass": true
+  },
+  {
+    "name": "labels/denied",
+    "pass": true
+  },
+  {
+    "name": "labels/unknown",
+    "pass": true
+  },
+  {
+    "name": "labels/conflict",
+    "pass": true
+  },
+  {
+    "name": "labels/duplicate",
+    "pass": true
+  },
+  {
+    "name": "labels/classified",
+    "pass": true
+  },
+  {
+    "name": "reverse inventory scan",
+    "pass": true
+  },
+  {
+    "name": "same hash / different attempt",
+    "pass": true
+  },
+  {
+    "name": "attempt collision at same locus",
+    "pass": true
+  },
+  {
+    "name": "invalid inventory cannot prove missing",
+    "pass": true
+  },
+  {
+    "name": "partial receipt coverage",
+    "pass": true
+  },
+  {
+    "name": "same store contradictory census",
+    "pass": true
+  },
+  {
+    "name": "metadata is not observed bytes",
+    "pass": true
+  },
+  {
+    "name": "hold cannot extend expired retention",
+    "pass": true
+  },
+  {
+    "name": "equal bytes in two stores",
+    "pass": true
+  },
+  {
+    "name": "mirrors disagree in bytes",
+    "pass": true
+  },
+  {
+    "name": "candidate/only ready for owner review",
+    "pass": true
+  },
+  {
+    "name": "candidate/tampered",
+    "pass": true
+  },
+  {
+    "name": "candidate/fabricated clone",
+    "pass": true
+  },
+  {
+    "name": "candidate/bytes changed",
+    "pass": true
+  },
+  {
+    "name": "candidate/no latest proof",
+    "pass": true
+  },
+  {
+    "name": "candidate/expired at readback",
+    "pass": true
+  },
+  {
+    "name": "freshness/match",
+    "pass": true
+  },
+  {
+    "name": "freshness/readback differs",
+    "pass": true
+  },
+  {
+    "name": "freshness/one record stale",
+    "pass": true
+  },
+  {
+    "name": "freshness/joint rollback",
+    "pass": true
+  },
+  {
+    "name": "freshness/rolled witness with external floor",
+    "pass": true
+  },
+  {
+    "name": "freshness/authentication unknown",
+    "pass": true
+  },
+  {
+    "name": "freshness/unavailable",
+    "pass": true
+  },
+  {
+    "name": "freshness/two anchors",
+    "pass": true
+  },
+  {
+    "name": "freshness/noncurrent response",
+    "pass": true
+  },
+  {
+    "name": "freshness/interruption",
+    "pass": true
+  },
+  {
+    "name": "two services share recovery and admin",
+    "pass": true
+  },
+  {
+    "name": "inference is not independence",
+    "pass": true
+  },
+  {
+    "name": "evidence already present in primary at another site",
+    "pass": true
+  }
+]

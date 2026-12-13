@@ -1,0 +1,31 @@
+test_ancestry_unknown (__main__.Tests.test_ancestry_unknown) ... ok
+test_binding (__main__.Tests.test_binding) ... ok
+test_bytes_changed (__main__.Tests.test_bytes_changed) ... ok
+test_conflicting_receipts (__main__.Tests.test_conflicting_receipts) ... ok
+test_ga10_interrupted (__main__.Tests.test_ga10_interrupted) ... ok
+test_ga1_ledger_only (__main__.Tests.test_ga1_ledger_only) ... ok
+test_ga2_ledger_receipt_both (__main__.Tests.test_ga2_ledger_receipt_both) ... ok
+test_ga3_ledger_audit_both (__main__.Tests.test_ga3_ledger_audit_both) ... ok
+test_ga4_missing (__main__.Tests.test_ga4_missing) ... ok
+test_ga5_all_revert (__main__.Tests.test_ga5_all_revert) ... ok
+test_ga6_split_witness (__main__.Tests.test_ga6_split_witness) ... ok
+test_ga7_after_validate (__main__.Tests.test_ga7_after_validate) ... ok
+test_ga8_late (__main__.Tests.test_ga8_late) ... ok
+test_ga9_offline (__main__.Tests.test_ga9_offline) ... ok
+test_invalid_stamp (__main__.Tests.test_invalid_stamp) ... ok
+test_metadata_not_stream_binding (__main__.Tests.test_metadata_not_stream_binding) ... ok
+test_p2_cross_instance (__main__.Tests.test_p2_cross_instance) ... ok
+test_p2_fabricated (__main__.Tests.test_p2_fabricated) ... ok
+test_p2_modified_token (__main__.Tests.test_p2_modified_token) ... ok
+test_p2_mutable_identity_rejected (__main__.Tests.test_p2_mutable_identity_rejected) ... ok
+test_parent (__main__.Tests.test_parent) ... ok
+test_positive_and_replay (__main__.Tests.test_positive_and_replay) ... ok
+test_revision_opaque (__main__.Tests.test_revision_opaque) ... ok
+test_shortcut (__main__.Tests.test_shortcut) ... ok
+test_unknown_and_mismatched_version (__main__.Tests.test_unknown_and_mismatched_version) ... ok
+test_wrong_copied_id (__main__.Tests.test_wrong_copied_id) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.006s
+
+OK

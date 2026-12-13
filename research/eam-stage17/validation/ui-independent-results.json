@@ -1,0 +1,884 @@
+[
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "No browser width overflow",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "Both readouts exist",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "Decision independently interpreted 0",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "Decision independently interpreted 1",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "Decision independently interpreted 2",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "Decision independently interpreted 3",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "Decision independently interpreted 4",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "Decision independently interpreted 5",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "Decision independently interpreted 6",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "Decision independently interpreted 7",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "Decision independently interpreted 8",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "Decision independently interpreted 9",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "End navigation disabled",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "Prev really selects target change",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "All rollback limitation visible",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "Review has no width overflow",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "Review lists six synthetic examples",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "Unknown is separate",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "Intersection supports zero results",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "Reset restores all examples",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 320,
+    "id": "No external network requests or exceptions",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "No browser width overflow",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "Both readouts exist",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "Decision independently interpreted 0",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "Decision independently interpreted 1",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "Decision independently interpreted 2",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "Decision independently interpreted 3",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "Decision independently interpreted 4",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "Decision independently interpreted 5",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "Decision independently interpreted 6",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "Decision independently interpreted 7",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "Decision independently interpreted 8",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "Decision independently interpreted 9",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "End navigation disabled",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "Prev really selects target change",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "All rollback limitation visible",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "Review has no width overflow",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "Review lists six synthetic examples",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "Unknown is separate",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "Intersection supports zero results",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "Reset restores all examples",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 390,
+    "id": "No external network requests or exceptions",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "No browser width overflow",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "Both readouts exist",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 0",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 1",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 2",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 3",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 4",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 5",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 6",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 7",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 8",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 9",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "End navigation disabled",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "Prev really selects target change",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "All rollback limitation visible",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "Review has no width overflow",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "Review lists six synthetic examples",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "Unknown is separate",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "Intersection supports zero results",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "Reset restores all examples",
+    "pass": true
+  },
+  {
+    "engine": "Chromium",
+    "version": "141.0.7390.0",
+    "width": 1280,
+    "id": "No external network requests or exceptions",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "No browser width overflow",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "Both readouts exist",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "Decision independently interpreted 0",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "Decision independently interpreted 1",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "Decision independently interpreted 2",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "Decision independently interpreted 3",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "Decision independently interpreted 4",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "Decision independently interpreted 5",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "Decision independently interpreted 6",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "Decision independently interpreted 7",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "Decision independently interpreted 8",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "Decision independently interpreted 9",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "End navigation disabled",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "Prev really selects target change",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "All rollback limitation visible",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "Review has no width overflow",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "Review lists six synthetic examples",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "Unknown is separate",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "Intersection supports zero results",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "Reset restores all examples",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 320,
+    "id": "No external network requests or exceptions",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "No browser width overflow",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "Both readouts exist",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "Decision independently interpreted 0",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "Decision independently interpreted 1",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "Decision independently interpreted 2",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "Decision independently interpreted 3",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "Decision independently interpreted 4",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "Decision independently interpreted 5",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "Decision independently interpreted 6",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "Decision independently interpreted 7",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "Decision independently interpreted 8",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "Decision independently interpreted 9",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "End navigation disabled",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "Prev really selects target change",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "All rollback limitation visible",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "Review has no width overflow",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "Review lists six synthetic examples",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "Unknown is separate",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "Intersection supports zero results",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "Reset restores all examples",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 390,
+    "id": "No external network requests or exceptions",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "No browser width overflow",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "Both readouts exist",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 0",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 1",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 2",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 3",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 4",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 5",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 6",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 7",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 8",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "Decision independently interpreted 9",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "End navigation disabled",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "Prev really selects target change",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "All rollback limitation visible",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "Review has no width overflow",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "Review lists six synthetic examples",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "Unknown is separate",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "Intersection supports zero results",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "Reset restores all examples",
+    "pass": true
+  },
+  {
+    "engine": "WPE WebKit",
+    "version": "26.0",
+    "width": 1280,
+    "id": "No external network requests or exceptions",
+    "pass": true
+  }
+]

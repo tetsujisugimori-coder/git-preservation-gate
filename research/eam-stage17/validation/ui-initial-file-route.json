@@ -1,0 +1,267 @@
+{
+  "executionUtc": "2026-12-13T04:46:26.071Z",
+  "node": "v24.24.0",
+  "playwright": "1.56.1",
+  "widths": [
+    320,
+    375,
+    390,
+    430,
+    768,
+    1280
+  ],
+  "results": [
+    {
+      "engine": "Chromium",
+      "width": 320,
+      "version": "141.0.7390.0",
+      "checks": [
+        "scenario 0",
+        "scenario 1",
+        "scenario 2",
+        "scenario 3",
+        "scenario 4",
+        "scenario 5",
+        "scenario 6",
+        "scenario 7",
+        "scenario 8",
+        "scenario 9",
+        "back/next",
+        "same rollback limitation",
+        "full count",
+        "filter #project",
+        "filter #deadline",
+        "filter #store",
+        "filter #status",
+        "combined no-match and reset",
+        "distinct evidence/recovery",
+        "offline resources and runtime"
+      ],
+      "faults": [],
+      "status": "PASS"
+    },
+    {
+      "engine": "Chromium",
+      "width": 375,
+      "version": "141.0.7390.0",
+      "checks": [
+        "scenario 0",
+        "scenario 1",
+        "scenario 2",
+        "scenario 3",
+        "scenario 4",
+        "scenario 5",
+        "scenario 6",
+        "scenario 7",
+        "scenario 8",
+        "scenario 9",
+        "back/next",
+        "same rollback limitation",
+        "full count",
+        "filter #project",
+        "filter #deadline",
+        "filter #store",
+        "filter #status",
+        "combined no-match and reset",
+        "distinct evidence/recovery",
+        "offline resources and runtime"
+      ],
+      "faults": [],
+      "status": "PASS"
+    },
+    {
+      "engine": "Chromium",
+      "width": 390,
+      "version": "141.0.7390.0",
+      "checks": [
+        "scenario 0",
+        "scenario 1",
+        "scenario 2",
+        "scenario 3",
+        "scenario 4",
+        "scenario 5",
+        "scenario 6",
+        "scenario 7",
+        "scenario 8",
+        "scenario 9",
+        "back/next",
+        "same rollback limitation",
+        "full count",
+        "filter #project",
+        "filter #deadline",
+        "filter #store",
+        "filter #status",
+        "combined no-match and reset",
+        "distinct evidence/recovery",
+        "offline resources and runtime"
+      ],
+      "faults": [],
+      "status": "PASS"
+    },
+    {
+      "engine": "Chromium",
+      "width": 430,
+      "version": "141.0.7390.0",
+      "checks": [
+        "scenario 0",
+        "scenario 1",
+        "scenario 2",
+        "scenario 3",
+        "scenario 4",
+        "scenario 5",
+        "scenario 6",
+        "scenario 7",
+        "scenario 8",
+        "scenario 9",
+        "back/next",
+        "same rollback limitation",
+        "full count",
+        "filter #project",
+        "filter #deadline",
+        "filter #store",
+        "filter #status",
+        "combined no-match and reset",
+        "distinct evidence/recovery",
+        "offline resources and runtime"
+      ],
+      "faults": [],
+      "status": "PASS"
+    },
+    {
+      "engine": "Chromium",
+      "width": 768,
+      "version": "141.0.7390.0",
+      "checks": [
+        "scenario 0",
+        "scenario 1",
+        "scenario 2",
+        "scenario 3",
+        "scenario 4",
+        "scenario 5",
+        "scenario 6",
+        "scenario 7",
+        "scenario 8",
+        "scenario 9",
+        "back/next",
+        "same rollback limitation",
+        "full count",
+        "filter #project",
+        "filter #deadline",
+        "filter #store",
+        "filter #status",
+        "combined no-match and reset",
+        "distinct evidence/recovery",
+        "offline resources and runtime"
+      ],
+      "faults": [],
+      "status": "PASS"
+    },
+    {
+      "engine": "Chromium",
+      "width": 1280,
+      "version": "141.0.7390.0",
+      "checks": [
+        "scenario 0",
+        "scenario 1",
+        "scenario 2",
+        "scenario 3",
+        "scenario 4",
+        "scenario 5",
+        "scenario 6",
+        "scenario 7",
+        "scenario 8",
+        "scenario 9",
+        "back/next",
+        "same rollback limitation",
+        "full count",
+        "filter #project",
+        "filter #deadline",
+        "filter #store",
+        "filter #status",
+        "combined no-match and reset",
+        "distinct evidence/recovery",
+        "offline resources and runtime"
+      ],
+      "faults": [],
+      "status": "PASS"
+    },
+    {
+      "engine": "WPE",
+      "width": 320,
+      "version": "26.0",
+      "checks": [],
+      "faults": [
+        {
+          "name": "runner",
+          "error": "Error: page.goto: WebKit encountered an internal error\nCall log:\n\u001b[2m  - navigating to \"file:///tmp/s17-ui/EAM-17-Reconstruction-Demo.html\", waiting until \"load\"\u001b[22m\n"
+        }
+      ],
+      "status": "FAIL"
+    },
+    {
+      "engine": "WPE",
+      "width": 375,
+      "version": "26.0",
+      "checks": [],
+      "faults": [
+        {
+          "name": "runner",
+          "error": "Error: page.goto: WebKit encountered an internal error\nCall log:\n\u001b[2m  - navigating to \"file:///tmp/s17-ui/EAM-17-Reconstruction-Demo.html\", waiting until \"load\"\u001b[22m\n"
+        }
+      ],
+      "status": "FAIL"
+    },
+    {
+      "engine": "WPE",
+      "width": 390,
+      "version": "26.0",
+      "checks": [],
+      "faults": [
+        {
+          "name": "runner",
+          "error": "Error: page.goto: WebKit encountered an internal error\nCall log:\n\u001b[2m  - navigating to \"file:///tmp/s17-ui/EAM-17-Reconstruction-Demo.html\", waiting until \"load\"\u001b[22m\n"
+        }
+      ],
+      "status": "FAIL"
+    },
+    {
+      "engine": "WPE",
+      "width": 430,
+      "version": "26.0",
+      "checks": [],
+      "faults": [
+        {
+          "name": "runner",
+          "error": "Error: page.goto: WebKit encountered an internal error\nCall log:\n\u001b[2m  - navigating to \"file:///tmp/s17-ui/EAM-17-Reconstruction-Demo.html\", waiting until \"load\"\u001b[22m\n"
+        }
+      ],
+      "status": "FAIL"
+    },
+    {
+      "engine": "WPE",
+      "width": 768,
+      "version": "26.0",
+      "checks": [],
+      "faults": [
+        {
+          "name": "runner",
+          "error": "Error: page.goto: WebKit encountered an internal error\nCall log:\n\u001b[2m  - navigating to \"file:///tmp/s17-ui/EAM-17-Reconstruction-Demo.html\", waiting until \"load\"\u001b[22m\n"
+        }
+      ],
+      "status": "FAIL"
+    },
+    {
+      "engine": "WPE",
+      "width": 1280,
+      "version": "26.0",
+      "checks": [],
+      "faults": [
+        {
+          "name": "runner",
+          "error": "Error: page.goto: WebKit encountered an internal error\nCall log:\n\u001b[2m  - navigating to \"file:///tmp/s17-ui/EAM-17-Reconstruction-Demo.html\", waiting until \"load\"\u001b[22m\n"
+        }
+      ],
+      "status": "FAIL"
+    }
+  ]
+}

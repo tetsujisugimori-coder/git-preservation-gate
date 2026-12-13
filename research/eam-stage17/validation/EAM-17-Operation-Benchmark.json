@@ -1,0 +1,1157 @@
+{
+  "start_utc": "2026-12-13T04:46:05.140881+00:00",
+  "end_utc": "2026-12-13T04:46:11.216104+00:00",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "eam_module_sha256": {
+    "benchmark_intake.py": "da28ab3d249bf49edd4fd89159e91870e1e7720edaf38fd68b5e3aca243afc96",
+    "intake.py": "becbc604a363040ee54951507993cd32a94b15160bfb9bb367fcb8161fe5d1a4",
+    "journal.py": "577d9d3620160745376d3bbf6f22e5b9e7f4f969022f992bab3079b56fad3cbd",
+    "test_intake.py": "8d6463198569cd141e08e54d9bae3e89a38828d691d180d3bbd0d325692775d0"
+  },
+  "notes": "Paired AB/BA on same host. Roles simulated, not independently authenticated. No cloud/physical device. Aggregate processing stages counted by script, not clicks or human durations.",
+  "trial_count_per_size_per_method": 12,
+  "synthetic_per_trial": {
+    "repeated_fields_manual": 19,
+    "repeated_fields_guarded": 0,
+    "timed_workflow_milestones_each": 6,
+    "physical_handoffs": "NOT_TESTED",
+    "operator_actions_and_times": "NOT_TESTED",
+    "owner_time": "NOT_TESTED",
+    "downtime": "NOT_TESTED",
+    "cloud_wait": "NOT_TESTED"
+  },
+  "cases": {
+    "small": {
+      "bytes": 68108,
+      "sha256": "1235a9aae06559c2a1efeb003671e42be232f1e5a943a0e300cde06a67fcb319",
+      "entries": 25,
+      "manual": {
+        "successes": 12,
+        "omission": 0,
+        "mismatch": 0,
+        "rework": 0,
+        "median_ms": {
+          "metadata_prepare": 0.002,
+          "save": 0.044,
+          "reacquire": 0.033,
+          "compare": 0.38,
+          "register": 0.044,
+          "resume_record": 0.016
+        },
+        "median_total_ms": 0.549,
+        "samples": [
+          {
+            "ms": {
+              "metadata_prepare": 0.001592,
+              "save": 0.048363,
+              "reacquire": 0.028973,
+              "compare": 0.386752,
+              "register": 0.055142,
+              "resume_record": 0.024046
+            },
+            "total_ms": 0.544868,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.002083,
+              "save": 0.04646,
+              "reacquire": 0.033921,
+              "compare": 0.379742,
+              "register": 0.045048,
+              "resume_record": 0.016615
+            },
+            "total_ms": 0.523869,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001572,
+              "save": 0.043114,
+              "reacquire": 0.029244,
+              "compare": 0.363347,
+              "register": 0.043195,
+              "resume_record": 0.015774
+            },
+            "total_ms": 0.49624599999999996,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001883,
+              "save": 0.045329,
+              "reacquire": 0.032869,
+              "compare": 0.51154,
+              "register": 0.05341,
+              "resume_record": 0.016976
+            },
+            "total_ms": 0.662007,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001432,
+              "save": 0.036605,
+              "reacquire": 0.056696,
+              "compare": 0.394604,
+              "register": 0.042985,
+              "resume_record": 0.014481
+            },
+            "total_ms": 0.546803,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001723,
+              "save": 0.043616,
+              "reacquire": 0.076785,
+              "compare": 0.373863,
+              "register": 0.044167,
+              "resume_record": 0.015523
+            },
+            "total_ms": 0.555677,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001352,
+              "save": 0.078728,
+              "reacquire": 0.032309,
+              "compare": 0.379962,
+              "register": 0.040381,
+              "resume_record": 0.017506
+            },
+            "total_ms": 0.550238,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001732,
+              "save": 0.045288,
+              "reacquire": 0.033681,
+              "compare": 0.373512,
+              "register": 0.042885,
+              "resume_record": 0.015163
+            },
+            "total_ms": 0.512261,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001542,
+              "save": 0.041042,
+              "reacquire": 0.107742,
+              "compare": 0.372841,
+              "register": 0.042925,
+              "resume_record": 0.015473
+            },
+            "total_ms": 0.581565,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001722,
+              "save": 0.043606,
+              "reacquire": 0.056735,
+              "compare": 0.374674,
+              "register": 0.041352,
+              "resume_record": 0.015543
+            },
+            "total_ms": 0.533632,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001392,
+              "save": 0.036435,
+              "reacquire": 0.027872,
+              "compare": 0.532131,
+              "register": 0.048664,
+              "resume_record": 0.019249
+            },
+            "total_ms": 0.665743,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001713,
+              "save": 0.047932,
+              "reacquire": 0.03323,
+              "compare": 0.439261,
+              "register": 0.050916,
+              "resume_record": 0.016374
+            },
+            "total_ms": 0.589426,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          }
+        ]
+      },
+      "guarded": {
+        "successes": 12,
+        "omission": 0,
+        "mismatch": 0,
+        "rework": 0,
+        "median_ms": {
+          "metadata_prepare": 0.525,
+          "save": 0.046,
+          "reacquire": 0.033,
+          "compare": 0.724,
+          "register": 0.462,
+          "resume_record": 0.245
+        },
+        "median_total_ms": 2.077,
+        "samples": [
+          {
+            "ms": {
+              "metadata_prepare": 0.959594,
+              "save": 0.055003,
+              "reacquire": 0.056615,
+              "compare": 0.866394,
+              "register": 1.077351,
+              "resume_record": 0.295755
+            },
+            "total_ms": 3.310712,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.515065,
+              "save": 0.047332,
+              "reacquire": 0.0336,
+              "compare": 0.974807,
+              "register": 0.643909,
+              "resume_record": 0.519502
+            },
+            "total_ms": 2.734215,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.491159,
+              "save": 0.042504,
+              "reacquire": 0.029925,
+              "compare": 0.634395,
+              "register": 0.479311,
+              "resume_record": 0.187151
+            },
+            "total_ms": 1.8644450000000001,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.587434,
+              "save": 0.047682,
+              "reacquire": 0.03311,
+              "compare": 0.597329,
+              "register": 0.431789,
+              "resume_record": 0.234683
+            },
+            "total_ms": 1.932027,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.467724,
+              "save": 0.047401,
+              "reacquire": 0.030667,
+              "compare": 0.723568,
+              "register": 0.418399,
+              "resume_record": 0.846293
+            },
+            "total_ms": 2.534052,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.594214,
+              "save": 0.048583,
+              "reacquire": 0.034222,
+              "compare": 0.68457,
+              "register": 0.450278,
+              "resume_record": 0.25871
+            },
+            "total_ms": 2.070577,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.461064,
+              "save": 0.03997,
+              "reacquire": 0.051398,
+              "compare": 0.792743,
+              "register": 0.54496,
+              "resume_record": 0.194082
+            },
+            "total_ms": 2.0842169999999998,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.474323,
+              "save": 0.043756,
+              "reacquire": 0.032388,
+              "compare": 0.628777,
+              "register": 0.416267,
+              "resume_record": 0.31251
+            },
+            "total_ms": 1.908021,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.621896,
+              "save": 0.047561,
+              "reacquire": 0.030375,
+              "compare": 0.724511,
+              "register": 0.411279,
+              "resume_record": 0.188023
+            },
+            "total_ms": 2.023645,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.506392,
+              "save": 0.043746,
+              "reacquire": 0.03991,
+              "compare": 0.677319,
+              "register": 0.402015,
+              "resume_record": 0.18595
+            },
+            "total_ms": 1.855332,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.535335,
+              "save": 0.041352,
+              "reacquire": 0.041813,
+              "compare": 0.872964,
+              "register": 0.665882,
+              "resume_record": 0.187863
+            },
+            "total_ms": 2.345209,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.558841,
+              "save": 0.045418,
+              "reacquire": 0.032569,
+              "compare": 0.768196,
+              "register": 0.473983,
+              "resume_record": 0.256305
+            },
+            "total_ms": 2.135312,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          }
+        ]
+      }
+    },
+    "middle": {
+      "bytes": 1051147,
+      "sha256": "0f40409bbd5544e5c5e3d94d88eca9d535f3d9ccf3d7704abb74e8290bed19e9",
+      "entries": 25,
+      "manual": {
+        "successes": 12,
+        "omission": 0,
+        "mismatch": 0,
+        "rework": 0,
+        "median_ms": {
+          "metadata_prepare": 0.002,
+          "save": 0.186,
+          "reacquire": 0.184,
+          "compare": 2.103,
+          "register": 0.061,
+          "resume_record": 0.018
+        },
+        "median_total_ms": 2.627,
+        "samples": [
+          {
+            "ms": {
+              "metadata_prepare": 0.001883,
+              "save": 2.82438,
+              "reacquire": 2.832793,
+              "compare": 7.556922,
+              "register": 0.068944,
+              "resume_record": 0.020952
+            },
+            "total_ms": 13.305874000000001,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001903,
+              "save": 0.188093,
+              "reacquire": 0.184898,
+              "compare": 2.473933,
+              "register": 0.068513,
+              "resume_record": 0.019019
+            },
+            "total_ms": 2.9363590000000004,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001742,
+              "save": 0.176165,
+              "reacquire": 0.181984,
+              "compare": 1.830144,
+              "register": 0.052189,
+              "resume_record": 0.016474
+            },
+            "total_ms": 2.258698,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.002143,
+              "save": 0.240622,
+              "reacquire": 0.188113,
+              "compare": 2.229585,
+              "register": 0.062945,
+              "resume_record": 0.018477
+            },
+            "total_ms": 2.7418850000000003,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001663,
+              "save": 0.219651,
+              "reacquire": 0.184377,
+              "compare": 2.043304,
+              "register": 0.061142,
+              "resume_record": 0.017696
+            },
+            "total_ms": 2.527833,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001893,
+              "save": 0.189335,
+              "reacquire": 0.275424,
+              "compare": 2.092419,
+              "register": 0.061613,
+              "resume_record": 0.017266
+            },
+            "total_ms": 2.63795,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001692,
+              "save": 0.1728,
+              "reacquire": 0.180973,
+              "compare": 1.878166,
+              "register": 0.05333,
+              "resume_record": 0.017446
+            },
+            "total_ms": 2.304407,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001702,
+              "save": 0.184829,
+              "reacquire": 0.180842,
+              "compare": 2.105268,
+              "register": 0.05946,
+              "resume_record": 0.018588
+            },
+            "total_ms": 2.550689,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001452,
+              "save": 0.173481,
+              "reacquire": 0.178809,
+              "compare": 1.805567,
+              "register": 0.050966,
+              "resume_record": 0.015803
+            },
+            "total_ms": 2.226078,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001712,
+              "save": 0.181463,
+              "reacquire": 0.183667,
+              "compare": 2.342145,
+              "register": 0.064557,
+              "resume_record": 0.018668
+            },
+            "total_ms": 2.792212,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001572,
+              "save": 0.178939,
+              "reacquire": 0.258489,
+              "compare": 2.101182,
+              "register": 0.058628,
+              "resume_record": 0.017637
+            },
+            "total_ms": 2.616447,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.001873,
+              "save": 0.19272,
+              "reacquire": 0.183286,
+              "compare": 2.282114,
+              "register": 0.086951,
+              "resume_record": 0.017957
+            },
+            "total_ms": 2.764901,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          }
+        ]
+      },
+      "guarded": {
+        "successes": 12,
+        "omission": 0,
+        "mismatch": 0,
+        "rework": 0,
+        "median_ms": {
+          "metadata_prepare": 1.477,
+          "save": 0.185,
+          "reacquire": 0.185,
+          "compare": 3.259,
+          "register": 0.422,
+          "resume_record": 0.187
+        },
+        "median_total_ms": 5.773,
+        "samples": [
+          {
+            "ms": {
+              "metadata_prepare": 1.519476,
+              "save": 0.315685,
+              "reacquire": 0.262935,
+              "compare": 3.534639,
+              "register": 0.557169,
+              "resume_record": 0.191078
+            },
+            "total_ms": 6.3809819999999995,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 1.559987,
+              "save": 0.203977,
+              "reacquire": 0.189665,
+              "compare": 3.184562,
+              "register": 0.491169,
+              "resume_record": 0.19267
+            },
+            "total_ms": 5.82203,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 1.439636,
+              "save": 0.183035,
+              "reacquire": 0.182174,
+              "compare": 3.153556,
+              "register": 0.420313,
+              "resume_record": 0.187612
+            },
+            "total_ms": 5.566326,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 1.441029,
+              "save": 0.184537,
+              "reacquire": 0.183576,
+              "compare": 3.639978,
+              "register": 0.381353,
+              "resume_record": 0.181533
+            },
+            "total_ms": 6.012006,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 1.490944,
+              "save": 0.228954,
+              "reacquire": 0.187412,
+              "compare": 3.075779,
+              "register": 0.540734,
+              "resume_record": 0.187342
+            },
+            "total_ms": 5.711165,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 1.598536,
+              "save": 0.190417,
+              "reacquire": 0.183636,
+              "compare": 3.377202,
+              "register": 0.423558,
+              "resume_record": 0.184768
+            },
+            "total_ms": 5.958117,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 1.457793,
+              "save": 0.17962,
+              "reacquire": 0.182324,
+              "compare": 3.131392,
+              "register": 0.424769,
+              "resume_record": 0.183747
+            },
+            "total_ms": 5.559645,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 1.574419,
+              "save": 0.18633,
+              "reacquire": 0.185359,
+              "compare": 3.22233,
+              "register": 0.416127,
+              "resume_record": 0.183837
+            },
+            "total_ms": 5.768402,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 1.439957,
+              "save": 0.180912,
+              "reacquire": 0.181273,
+              "compare": 3.167416,
+              "register": 0.522276,
+              "resume_record": 0.187072
+            },
+            "total_ms": 5.678906,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 1.443722,
+              "save": 0.256226,
+              "reacquire": 0.194693,
+              "compare": 3.294939,
+              "register": 0.399851,
+              "resume_record": 0.187372
+            },
+            "total_ms": 5.776803,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 1.476742,
+              "save": 0.179941,
+              "reacquire": 0.183877,
+              "compare": 3.306626,
+              "register": 0.389006,
+              "resume_record": 0.182955
+            },
+            "total_ms": 5.719147,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 1.476722,
+              "save": 0.183626,
+              "reacquire": 0.331739,
+              "compare": 3.354157,
+              "register": 0.419802,
+              "resume_record": 0.297628
+            },
+            "total_ms": 6.063674,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          }
+        ]
+      }
+    },
+    "large": {
+      "bytes": 67111436,
+      "sha256": "db72841ab6ea0afa4a4220679fd8b2d0815bf63f2407b1391b9110ea01eac8ce",
+      "entries": 25,
+      "manual": {
+        "successes": 12,
+        "omission": 0,
+        "mismatch": 0,
+        "rework": 0,
+        "median_ms": {
+          "metadata_prepare": 0.002,
+          "save": 17.08,
+          "reacquire": 19.14,
+          "compare": 140.068,
+          "register": 0.189,
+          "resume_record": 0.035
+        },
+        "median_total_ms": 176.085,
+        "samples": [
+          {
+            "ms": {
+              "metadata_prepare": 0.001713,
+              "save": 27.520395,
+              "reacquire": 28.209431,
+              "compare": 174.152405,
+              "register": 0.217638,
+              "resume_record": 0.035143
+            },
+            "total_ms": 230.13672499999998,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.002093,
+              "save": 16.363906,
+              "reacquire": 18.198757,
+              "compare": 134.73759,
+              "register": 0.180442,
+              "resume_record": 0.033971
+            },
+            "total_ms": 169.516759,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.002023,
+              "save": 14.179158,
+              "reacquire": 16.378688,
+              "compare": 133.997327,
+              "register": 0.185879,
+              "resume_record": 0.035443
+            },
+            "total_ms": 164.77851800000002,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.002314,
+              "save": 16.824899,
+              "reacquire": 18.942005,
+              "compare": 144.855261,
+              "register": 0.162745,
+              "resume_record": 0.03277
+            },
+            "total_ms": 180.819994,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.002484,
+              "save": 19.504462,
+              "reacquire": 86.834744,
+              "compare": 177.541534,
+              "register": 0.21243,
+              "resume_record": 0.066821
+            },
+            "total_ms": 284.16247500000003,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.002314,
+              "save": 17.367325,
+              "reacquire": 19.778554,
+              "compare": 140.294854,
+              "register": 0.193481,
+              "resume_record": 0.034852
+            },
+            "total_ms": 177.67138,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.002094,
+              "save": 15.789332,
+              "reacquire": 18.048471,
+              "compare": 136.966124,
+              "register": 0.181973,
+              "resume_record": 0.034912
+            },
+            "total_ms": 171.022906,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.002103,
+              "save": 17.620306,
+              "reacquire": 19.607386,
+              "compare": 137.334978,
+              "register": 0.201913,
+              "resume_record": 0.034863
+            },
+            "total_ms": 174.801549,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.002264,
+              "save": 15.779196,
+              "reacquire": 17.406253,
+              "compare": 137.503742,
+              "register": 0.191538,
+              "resume_record": 0.036445
+            },
+            "total_ms": 170.91943799999999,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.002073,
+              "save": 17.734568,
+              "reacquire": 21.165582,
+              "compare": 157.638171,
+              "register": 0.187322,
+              "resume_record": 0.034703
+            },
+            "total_ms": 196.762419,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.002344,
+              "save": 16.044715,
+              "reacquire": 17.641988,
+              "compare": 141.432033,
+              "register": 0.183937,
+              "resume_record": 0.035764
+            },
+            "total_ms": 175.340781,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 0.002193,
+              "save": 17.334435,
+              "reacquire": 19.338021,
+              "compare": 139.841229,
+              "register": 0.275104,
+              "resume_record": 0.038668
+            },
+            "total_ms": 176.82965,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          }
+        ]
+      },
+      "guarded": {
+        "successes": 12,
+        "omission": 0,
+        "mismatch": 0,
+        "rework": 0,
+        "median_ms": {
+          "metadata_prepare": 67.566,
+          "save": 17.249,
+          "reacquire": 17.534,
+          "compare": 155.327,
+          "register": 0.631,
+          "resume_record": 0.217
+        },
+        "median_total_ms": 258.868,
+        "samples": [
+          {
+            "ms": {
+              "metadata_prepare": 68.918202,
+              "save": 17.052862,
+              "reacquire": 16.398658,
+              "compare": 153.815224,
+              "register": 0.762888,
+              "resume_record": 0.241033
+            },
+            "total_ms": 257.188867,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 64.714756,
+              "save": 18.616395,
+              "reacquire": 16.012857,
+              "compare": 153.405234,
+              "register": 0.601425,
+              "resume_record": 0.200072
+            },
+            "total_ms": 253.550739,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 65.070012,
+              "save": 14.515994,
+              "reacquire": 15.253645,
+              "compare": 153.172633,
+              "register": 0.628295,
+              "resume_record": 0.202805
+            },
+            "total_ms": 248.843384,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 65.082749,
+              "save": 14.687042,
+              "reacquire": 15.901889,
+              "compare": 155.207455,
+              "register": 0.627223,
+              "resume_record": 0.202154
+            },
+            "total_ms": 251.708512,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 71.300707,
+              "save": 19.088836,
+              "reacquire": 19.61646,
+              "compare": 156.55303,
+              "register": 0.767375,
+              "resume_record": 0.287182
+            },
+            "total_ms": 267.61359,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 66.543478,
+              "save": 16.779521,
+              "reacquire": 18.264095,
+              "compare": 155.03731,
+              "register": 0.625932,
+              "resume_record": 0.231688
+            },
+            "total_ms": 257.48202399999997,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 67.483542,
+              "save": 18.244355,
+              "reacquire": 17.719725,
+              "compare": 155.261635,
+              "register": 0.627865,
+              "resume_record": 0.201964
+            },
+            "total_ms": 259.539086,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 68.401004,
+              "save": 16.299829,
+              "reacquire": 17.273243,
+              "compare": 155.391711,
+              "register": 0.601676,
+              "resume_record": 0.229545
+            },
+            "total_ms": 258.197008,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 67.351043,
+              "save": 26.449042,
+              "reacquire": 17.347335,
+              "compare": 157.127373,
+              "register": 0.666213,
+              "resume_record": 0.23893
+            },
+            "total_ms": 269.179936,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 69.100085,
+              "save": 16.564917,
+              "reacquire": 17.792485,
+              "compare": 157.422206,
+              "register": 0.633754,
+              "resume_record": 0.432261
+            },
+            "total_ms": 261.94570799999997,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 68.228924,
+              "save": 19.25765,
+              "reacquire": 17.81547,
+              "compare": 157.355967,
+              "register": 0.670339,
+              "resume_record": 0.202755
+            },
+            "total_ms": 263.531105,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          },
+          {
+            "ms": {
+              "metadata_prepare": 67.648661,
+              "save": 17.445994,
+              "reacquire": 18.180179,
+              "compare": 162.419336,
+              "register": 0.648456,
+              "resume_record": 0.205058
+            },
+            "total_ms": 266.547684,
+            "omissions": 0,
+            "mismatches": 0,
+            "rework": 0
+          }
+        ]
+      }
+    }
+  },
+  "negative_controls": {
+    "typed_wrong_run_detected": true,
+    "omitted_run_detected": true,
+    "manual_different_valid_zip_detected": true,
+    "guarded_different_valid_zip_detected": true
+  }
+}

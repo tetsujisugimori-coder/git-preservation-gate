@@ -1,0 +1,54 @@
+{
+  "version": "eam17-iphone-synthetic-1",
+  "scope": "合成HTMLのみ。現用台帳の更新・移行・認定・正式運用開始は行わない。",
+  "status": "NOT_TESTED",
+  "device": null,
+  "ios": null,
+  "safari": null,
+  "notes": "iPhone Safari 実機で開けなければ利用経路を記録し、クラウドブラウザーで代用合格にしない。",
+  "checks": [
+    {
+      "id": "IP-01",
+      "expect": "Safariで合成HTMLを一つずつ開く。タップして表示できること",
+      "status": "NOT_TESTED",
+      "observed": null
+    },
+    {
+      "id": "IP-02",
+      "expect": "縦向きと横向きで見出し、絞り込み、前後ボタンが横にはみ出さないこと",
+      "status": "NOT_TESTED",
+      "observed": null
+    },
+    {
+      "id": "IP-03",
+      "expect": "通常と文字拡大で保存・復元の二つの欄を読めること",
+      "status": "NOT_TESTED",
+      "observed": null
+    },
+    {
+      "id": "IP-04",
+      "expect": "期限接近で絞り込み、解除で全件に戻ること",
+      "status": "NOT_TESTED",
+      "observed": null
+    },
+    {
+      "id": "IP-05",
+      "expect": "台帳消失／同時巻き戻り／基準消失／オフラインを選び理由が変わること",
+      "status": "NOT_TESTED",
+      "observed": null
+    },
+    {
+      "id": "IP-06",
+      "expect": "VoiceOverで選択項目と結果の順番が分かること",
+      "status": "NOT_TESTED",
+      "observed": null
+    },
+    {
+      "id": "IP-07",
+      "expect": "機内モード相当の無通信状態で動き、本人用領域へアクセスしないこと",
+      "status": "NOT_TESTED",
+      "observed": null
+    }
+  ],
+  "stop": "本人用資料が混じる、外部通信や権限変更・書込みを求める場合は中止。"
+}

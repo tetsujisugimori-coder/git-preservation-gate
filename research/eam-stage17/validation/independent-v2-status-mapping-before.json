@@ -1,0 +1,185 @@
+{
+  "start_utc": "2026-12-13T04:47:18.135253+00:00",
+  "end_utc": "2026-12-13T04:47:18.137093+00:00",
+  "source_sha256": "ab55ddd1f562bf1ee75c0912e476ed6ad67e6955b2189d1ff0bbe0c8cf6d17ca",
+  "passed": 15,
+  "total": 18,
+  "results": [
+    {
+      "name": "Observed stable certified object only yields proposal",
+      "expected": [
+        "CANDIDATE_ONLY"
+      ],
+      "observed": "CANDIDATE_ONLY",
+      "passed": true
+    },
+    {
+      "name": "Move to another child inside certified root still requires recheck",
+      "expected": [
+        "ANCESTRY_MISMATCH",
+        "OBSERVATION_CHANGED"
+      ],
+      "observed": "ANCESTRY_MISMATCH",
+      "passed": true
+    },
+    {
+      "name": "Same bytes wrong object even inside exact chain",
+      "expected": [
+        "OBJECT_MISMATCH"
+      ],
+      "observed": "OBJECT_MISMATCH",
+      "passed": true
+    },
+    {
+      "name": "No ordered ancestor chain",
+      "expected": [
+        "ANCESTRY_MISMATCH",
+        "OBSERVATION_CHANGED"
+      ],
+      "observed": "ANCESTRY_MISMATCH",
+      "passed": true
+    },
+    {
+      "name": "No fake version pin from matched metadata",
+      "expected": [
+        "STREAM_VERSION_UNKNOWN"
+      ],
+      "observed": "STREAM_VERSION_UNKNOWN",
+      "passed": true
+    },
+    {
+      "name": "No lossy numeric artifact version",
+      "expected": [
+        "VERSION_UNKNOWN"
+      ],
+      "observed": "VERSION_UNKNOWN",
+      "passed": true
+    },
+    {
+      "name": "Shortcuts stay excluded",
+      "expected": [
+        "OBJECT_MISMATCH"
+      ],
+      "observed": "OBJECT_MISMATCH",
+      "passed": true
+    },
+    {
+      "name": "Conflicting external records stop",
+      "expected": [
+        "WITNESS_CONFLICT"
+      ],
+      "observed": "WITNESS_CONFLICT",
+      "passed": true
+    },
+    {
+      "name": "External floor detects old but valid copy",
+      "expected": [
+        "ROLLBACK_DETECTED"
+      ],
+      "observed": "ROLLBACK_DETECTED",
+      "passed": true
+    },
+    {
+      "name": "Agreement does not prove witness independence",
+      "expected": [
+        "AGREES_NOT_INDEPENDENCE_PROOF"
+      ],
+      "observed": "AGREES_NOT_INDEPENDENCE_PROOF",
+      "passed": true
+    },
+    {
+      "name": "Offline witness never equals current",
+      "expected": [
+        "WITNESS_UNKNOWN"
+      ],
+      "observed": "WITNESS_UNKNOWN",
+      "passed": true
+    },
+    {
+      "name": "Mutable observed identity",
+      "expected": [
+        "REJECTED_INVALID_INPUT",
+        "TICKET_INVALID",
+        "UNKNOWN_TICKET",
+        "INVALID_TICKET",
+        "TARGET_CHANGED",
+        "TICKET_UNBOUND"
+      ],
+      "observed": "REJECTED_INVALID_INPUT",
+      "passed": true
+    },
+    {
+      "name": "Altered ticket target",
+      "expected": [
+        "REJECTED_INVALID_INPUT",
+        "TICKET_INVALID",
+        "UNKNOWN_TICKET",
+        "INVALID_TICKET",
+        "TARGET_CHANGED",
+        "TICKET_UNBOUND"
+      ],
+      "observed": "TICKET_UNRECOGNIZED",
+      "passed": false
+    },
+    {
+      "name": "Fabricated fresh ticket",
+      "expected": [
+        "REJECTED_INVALID_INPUT",
+        "TICKET_INVALID",
+        "UNKNOWN_TICKET",
+        "INVALID_TICKET",
+        "TARGET_CHANGED",
+        "TICKET_UNBOUND"
+      ],
+      "observed": "TICKET_UNRECOGNIZED",
+      "passed": false
+    },
+    {
+      "name": "Cross-instance ticket",
+      "expected": [
+        "REJECTED_INVALID_INPUT",
+        "TICKET_INVALID",
+        "UNKNOWN_TICKET",
+        "INVALID_TICKET",
+        "TARGET_CHANGED",
+        "TICKET_UNBOUND"
+      ],
+      "observed": "TICKET_UNRECOGNIZED",
+      "passed": false
+    },
+    {
+      "name": "Changed target retains both versions outside authoritative head",
+      "expected": [
+        {
+          "unchanged": true,
+          "preview": true,
+          "revised": true,
+          "code": "TARGET_CHANGED"
+        }
+      ],
+      "observed": {
+        "unchanged": true,
+        "preview": true,
+        "revised": true,
+        "code": "TARGET_CHANGED"
+      },
+      "passed": true
+    },
+    {
+      "name": "Interruption before local commit rolls back",
+      "expected": [
+        "INTERRUPTED_ROLLED_BACK"
+      ],
+      "observed": "INTERRUPTED_ROLLED_BACK",
+      "passed": true
+    },
+    {
+      "name": "Retain conflicting record variants, dedup exact repeats",
+      "expected": [
+        "CONFLICT_KEEP_ALL"
+      ],
+      "observed": "CONFLICT_KEEP_ALL",
+      "passed": true
+    }
+  ]
+}

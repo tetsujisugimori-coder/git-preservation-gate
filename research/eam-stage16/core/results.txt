@@ -1,0 +1,26 @@
+2026-12-13T03:04:08Z
+Linux 6.18.64 x86_64
+3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]
+SQLite 3.53.1
+test_backup_name_must_be_recovered_revision (test_eam16.EAMTest.test_backup_name_must_be_recovered_revision) ... ok
+test_backup_readback_older_remains_a_candidate (test_eam16.EAMTest.test_backup_readback_older_remains_a_candidate) ... ok
+test_duplicate_receipt_fields_are_unresolved_order_independent (test_eam16.EAMTest.test_duplicate_receipt_fields_are_unresolved_order_independent) ... ok
+test_duplicate_vs_id_conflict (test_eam16.EAMTest.test_duplicate_vs_id_conflict) ... ok
+test_freshness_cases (test_eam16.EAMTest.test_freshness_cases) ... ok
+test_history_detects_modified_row (test_eam16.EAMTest.test_history_detects_modified_row) ... ok
+test_malformed_matching_stamps_are_not_fresh (test_eam16.EAMTest.test_malformed_matching_stamps_are_not_fresh) ... ok
+test_metadata_change_rejects_even_with_matching_bytes (test_eam16.EAMTest.test_metadata_change_rejects_even_with_matching_bytes) ... ok
+test_normal_immutable_generations (test_eam16.EAMTest.test_normal_immutable_generations) ... ok
+test_precommit_fault_rolls_back_database (test_eam16.EAMTest.test_precommit_fault_rolls_back_database) ... ok
+test_reconstruct_full_without_promotion_or_active_db (test_eam16.EAMTest.test_reconstruct_full_without_promotion_or_active_db) ... ok
+test_reconstruct_missing_unregistered_duplicates_retention_cert (test_eam16.EAMTest.test_reconstruct_missing_unregistered_duplicates_retention_cert) ... ok
+test_reconstruct_offline_not_missing (test_eam16.EAMTest.test_reconstruct_offline_not_missing) ... ok
+test_reconstruct_tamper_and_symlink (test_eam16.EAMTest.test_reconstruct_tamper_and_symlink) ... ok
+test_same_filename_source_changed_and_both_retained (test_eam16.EAMTest.test_same_filename_source_changed_and_both_retained) ... ok
+test_stale_async_selection_and_cancellation (test_eam16.EAMTest.test_stale_async_selection_and_cancellation) ... ok
+test_two_store_race_yields_one_commit_and_one_quarantine (test_eam16.EAMTest.test_two_store_race_yields_one_commit_and_one_quarantine) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.022s
+
+OK

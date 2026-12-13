@@ -1,0 +1,69 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EAM 16｜保存と復元の確認室</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#e9f0f8;background:#0d1722;color-scheme:dark;line-height:1.55;--panel:#192838;--line:#496070;--accent:#82dfce;--warn:#ffdb94}*{box-sizing:border-box}body{margin:0}header,main,footer{width:min(100% - 2rem,64rem);margin:auto}header{padding:2rem 0 1rem}h1{font-size:clamp(1.6rem,5vw,2.8rem);line-height:1.15;margin:.3rem 0}h2,h3{line-height:1.25}p{overflow-wrap:anywhere}small,.legend{color:#c6d2df}.tag{font-size:.8rem;letter-spacing:.12em;color:var(--accent);font-weight:700}.nav,.filters{display:flex;flex-wrap:wrap;gap:.5rem}button,select,input{font:inherit;border:1px solid var(--line);border-radius:.45rem;background:var(--panel);color:inherit;padding:.55rem .75rem;min-height:44px;max-width:100%;overflow-wrap:anywhere}button[aria-pressed=true]{background:var(--accent);color:#102127;border-color:var(--accent);font-weight:700}:focus-visible{outline:3px solid var(--warn);outline-offset:3px}main{padding:.25rem 0 1.5rem}section{margin-top:1rem}fieldset{padding:.8rem;border:1px solid var(--line);border-radius:.7rem;min-width:0}legend{padding:0 .3rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem}.card,details,.result{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:.85rem;min-width:0;overflow-wrap:anywhere}.card h3{margin:0 0 .2rem}.card p{margin:.2rem 0}.case{display:grid;gap:.6rem;margin-top:.8rem}summary{cursor:pointer;padding:.2rem 0;min-height:44px}.status{padding:.1rem .35rem;border:1px solid currentColor;border-radius:.33rem;font-size:.85rem;white-space:normal}.pass{color:var(--accent)}.hold{color:var(--warn)}.fail{color:#ffb2ad}dl{display:grid;grid-template-columns:1fr 1fr;gap:.3rem .8rem}dd{margin:0}select{width:min(100%,23rem);margin-left:.5rem}.diagram{display:flex;flex-wrap:wrap;gap:.4rem;margin:.65rem 0}.diagram span{border:1px solid var(--line);padding:.3rem .5rem;border-radius:.4rem}.diagram b{align-self:center;color:var(--accent)}footer{padding:0 0 2rem}.state{font-weight:750;font-size:1.2rem}.skip{position:absolute;left:-1000px}.skip:focus{top:0;left:1rem;background:#0d1722}@media (max-width:450px){select{width:100%;margin:.3rem 0}dl{grid-template-columns:1fr}dd{margin-bottom:.45rem}}
+</style>
+<a href="#main" class="skip">本文へ移動</a>
+<header><span class="tag">EVIDENCE ARCHIVE MANAGER / 16</span><h1>保存と復元の確認室</h1><p>証拠が保存されていることと、復元した台帳が最新であることを、別々に確かめます。</p><p class="legend"><strong>合成教材</strong>。本物の証拠、本人用データ、設定変更は扱いません。操作はこの画面内だけです。</p>
+<nav class="nav" aria-label="確認室の切替"><button type="button" data-view="preview" aria-controls="preview" aria-pressed="true">保全状況</button><button type="button" data-view="recovery" aria-controls="recovery" aria-pressed="false">復元・巻き戻り</button><button type="button" data-view="reconstruction" aria-controls="reconstruction" aria-pressed="false">保存先から再構築</button></nav></header>
+<main id="main">
+<section id="preview" aria-labelledby="preview-title">
+<h2 id="preview-title">保全状況</h2>
+<div class="grid"><article class="card"><h3>正式保全</h3><p>1 件</p><small>保全根拠までそろった合成カード</small></article><article class="card"><h3>一時退避／未救済</h3><p>1 件／1 件</p><small>未救済 1 件は 24 時間以内の例</small></article><article class="card"><h3>保存先別容量</h3><p>合成 Drive #001：27 / 100 MiB</p><p>合成 Drive #002：61 / 100 MiB</p><small>実際のアカウント容量ではありません</small></article><article class="card"><h3>台帳の復元状態</h3><p>現用世代 7 / 親世代 6</p><small>再構築候補は審査用。自動採用なし。</small></article></div>
+<fieldset class="filters"><legend>絞り込み</legend><button type="button" data-filter="all" aria-pressed="true">全件</button><button type="button" data-filter="formal" aria-pressed="false">正式保全</button><button type="button" data-filter="temporary" aria-pressed="false">一時退避</button><button type="button" data-filter="urgent" aria-pressed="false">24 時間以内</button><button type="button" data-filter="hold" aria-pressed="false">HOLD</button></fieldset>
+<p id="count" role="status">表示 3 件</p>
+<div class="case">
+<details data-tags="formal"><summary>DEMO-A｜正式保全 <span class="status pass">PASS</span></summary><dl><dt>保存先</dt><dd>合成 Drive #001</dd><dt>手動復元</dt><dd><span class="status hold">NOT_TESTED</span></dd><dt>保持期限</dt><dd>2027-12-31（合成）</dd><dt>最終照合</dt><dd>2026-12-13 11:00 JST（合成）</dd></dl><p>正式保全の記録があっても、手動復元を未試験のまま表示できます。</p></details>
+<details data-tags="temporary hold"><summary>DEMO-B｜一時退避 <span class="status hold">HOLD</span></summary><dl><dt>保存先</dt><dd>合成退避領域</dd><dt>手動復元</dt><dd><span class="status pass">PASS</span></dd><dt>正式保全</dt><dd><span class="status hold">HOLD</span></dd><dt>保持期限</dt><dd>不明</dd></dl><p>手動で復元できても、正式保全の条件がそろったとは限りません。</p></details>
+<details data-tags="urgent hold"><summary>DEMO-C｜未救済 <span class="status fail">24 時間以内</span></summary><dl><dt>取得状態</dt><dd>保存先に接続できない</dd><dt>最終照合</dt><dd>未実施</dd><dt>正式保全</dt><dd><span class="status hold">HOLD</span></dd></dl><p>オフラインを「欠損」と断定せず、取得できるまで未確認とします。</p></details>
+</div></section>
+<section id="recovery" aria-labelledby="recovery-title" hidden>
+<h2 id="recovery-title">復元・巻き戻り</h2>
+<div class="diagram" aria-label="検査順序"><span>台帳</span><b>→</b><span>照合記録</span><b>→</b><span>受領票</span><b>→</b><span>独立した最新世代</span></div>
+<p><label for="recovery-select">対照を切替</label><select id="recovery-select"></select></p>
+<div class="result" aria-live="polite" aria-atomic="true" id="recovery-out"></div>
+</section>
+<section id="reconstruction" aria-labelledby="reconstruction-title" hidden>
+<h2 id="reconstruction-title">保存先から再構築</h2>
+<p>台帳がなくても、保存先に残る証拠と受領票から候補を組み直します。確認できない欄は補完せず、候補を現用台帳へ反映しません。</p>
+<div class="diagram" aria-label="再構築の流れ"><span>証拠の一覧</span><b>→</b><span>受領票・照合記録</span><b>→</b><span>根拠の分類</span><b>→</b><span>候補のみ</span></div>
+<p><label for="reconstruction-select">対照を切替</label><select id="reconstruction-select"></select></p>
+<div class="result" aria-live="polite" aria-atomic="true" id="reconstruction-out"></div>
+</section>
+</main>
+<footer><small>EAM 第16次・公開用合成データ。ブラウザー内の説明模型です。実際のハッシュ照合、Drive 接続、台帳への書き込みは行いません。</small></footer>
+<script>
+'use strict';
+const recovery = [
+ ['clean','通常照合',7,7,7,7,'PASS','外部記録とすべての世代が一致。合成条件内だけの判定。'],
+ ['lost','台帳消失',null,7,7,7,'HOLD','独立バックアップを隔離復元し、候補に対して改めて最新性を確認する。'],
+ ['old','旧版を復元',6,7,7,7,'FAIL','台帳だけが外部記録より古い。現用台帳は変更しない。'],
+ ['checks','照合記録だけ戻る',7,6,7,7,'FAIL','照合記録が外部記録より古い。'],
+ ['joint','台帳と照合記録が同時に戻る',6,6,7,7,'FAIL','双方は一致しているが、独立した最新世代 7 が巻き戻りを示す。'],
+ ['allold','受領票も一緒に戻る',6,6,6,7,'FAIL','内部の三点は一致していても、外部記録 7 とは一致しない。'],
+ ['offline','外部記録を取得できない',6,6,6,null,'UNKNOWN','内部が一致しても最新世代か判定できない。確定を停止する。'],
+ ['fork','同じ世代番号に競合',7,7,7,7,'FAIL','合成対照では独立記録と内容識別値が異なる。同じ世代番号だけでは同一性を保証しない。']
+];
+const reconstruction = [
+ ['full','台帳消失・資料がすべて残る',true,true,true,true,true,false,'完全復元候補','隔離台帳の候補ができた。現用への採用、正式保全状態の変更は行わない。'],
+ ['partial','一部の受領票がない',true,false,false,false,false,false,'部分復元','証拠本体は見つかったが、来歴・保持期限・認定範囲は不明。'],
+ ['old','古い受領票のみ残る',true,true,true,true,true,false,'HOLD','古い受領票が真正でも、最新性は別。独立した保存記録と照合する。'],
+ ['unknown','照合値が不足',true,true,true,true,false,false,'同一性未確認','元の照合値を推測しない。正式保全は保留。'],
+ ['fork','同じ証拠 ID に候補が二つ',true,true,true,true,true,true,'競合あり','どちらも別候補へ隔離。時刻だけで最新を決めない。'],
+ ['offline','保存先オフライン',null,false,false,false,false,false,'原物取得不能','取得不能と欠損を区別し、オンライン復帰後に再照合する。'],
+ ['missing','接続できるが原物が見つからない',false,true,true,true,false,false,'原物取得不能','合成対照で正しい保存先と列挙範囲を確認済み。原物は見つからない。'],
+ ['unregistered','台帳にない証拠がある',true,false,false,false,true,false,'来歴不明','取得できた証拠は別候補に残す。受領票なしで正式保全にしない。'],
+ ['joint','台帳・照合とも同時に巻き戻る',true,true,true,true,true,false,'HOLD','外部の最新記録より古い候補を採用しない。再構築候補と判定根拠は保持する。']
+];
+const make=(tag,value,cls)=>{const el=document.createElement(tag);if(value!==undefined)el.textContent=value;if(cls)el.className=cls;return el};
+const nodes=(out,status,note,lines)=>{const heading=make('p',status,'state'); const list=make('dl');for(const [k,v] of lines)list.append(make('dt',k),make('dd',v));document.getElementById(out).replaceChildren(heading,make('p',note),list,make('p','現用台帳：不変（合成）','legend'));};
+const rec=(d)=>nodes('recovery-out',d[6],d[7],['台帳','照合記録','保存受領票','外部の最新記録'].map((t,i)=>[t,d[i+2]===null?'取得できない':('世代 '+d[i+2])]));
+const reconst=(d)=>{const yes=v=>v?'確認済み':'未確認'; nodes('reconstruction-out',d[8],d[9],[['原物',d[2]===null?'オフライン・欠損不明':d[2]?'取得済み':'対象の保存先・一覧で不在'],['受領票',yes(d[3])],['来歴・認定範囲',yes(d[4])],['保持期限',d[5]?'期限の根拠あり':'不明'],['サイズ・照合値',yes(d[6])],['重複の判定',d[7]?'競合を隔離':'この対照で競合なし']]);};
+function setup(id,data,render){const el=document.querySelector('#'+id);for(const d of data){const opt=make('option',d[1]);opt.value=d[0];el.append(opt);}el.addEventListener('change',()=>render(data.find(d=>d[0]===el.value)));render(data[0]);}
+setup('recovery-select',recovery,rec);setup('reconstruction-select',reconstruction,reconst);
+const choices=[...document.querySelectorAll('[data-view]')];
+function show(key){for (const b of choices){const yes=b.dataset.view===key;b.setAttribute('aria-pressed',String(yes));document.getElementById(b.dataset.view).hidden=!yes;}}
+for(const b of choices)b.addEventListener('click',()=>show(b.dataset.view));
+const start='recovery';show(start);
+const filters=[...document.querySelectorAll('[data-filter]')];
+for(const b of filters)b.addEventListener('click',()=>{const filter=b.dataset.filter;for(const node of filters)node.setAttribute('aria-pressed',String(node===b));let n=0;for(const item of document.querySelectorAll('[data-tags]')){item.hidden=filter!=='all'&&!item.dataset.tags.split(' ').includes(filter);if(!item.hidden)n++}document.querySelector('#count').textContent='表示 '+n+' 件';});
+</script></html>

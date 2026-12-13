@@ -1,0 +1,49 @@
+{
+  "schema": "eam-stage19-completion/v1",
+  "researchStage": 19,
+  "priorBase": "ab77e7b6d46e013e26ab8d1eb0a60388fe586b44",
+  "stages": [
+    {
+      "n": 1,
+      "name": "基本保全",
+      "tech": "PARTIAL",
+      "operate": "既認定の案件範囲のみ",
+      "done": "既存の認定案件の運用条件および失効後復元の実証を再利用。",
+      "gate": "#147はLibrary一時退避実証であって正式長期保全ではない。"
+    },
+    {
+      "n": 2,
+      "name": "台帳復元・再構築",
+      "tech": "PARTIAL",
+      "operate": "候補比較のみ",
+      "done": "隔離候補と双方向監査を参照可能。",
+      "gate": "本人用現用台帳の正本識別と確定直前の競合・世代照合が不足。"
+    },
+    {
+      "n": 3,
+      "name": "最新性・独立性",
+      "tech": "PARTIAL",
+      "operate": "確定保留",
+      "done": "世代確定票と合成の巻き戻り対照。",
+      "gate": "実保存先から独立した現行基準の確定と回復が未実証。"
+    },
+    {
+      "n": 4,
+      "name": "クラウド限定完成",
+      "tech": "HOLD",
+      "operate": "未許可",
+      "done": "認定済み案件のDrive経路を再利用。",
+      "gate": "適用できる原ログ経路、正本同一性、独立基準と正式受入。"
+    },
+    {
+      "n": 5,
+      "name": "物理保全基盤を含む正式運用",
+      "tech": "HOLD",
+      "operate": "未許可",
+      "done": "Windowsで保存領域の読み取り。Archive/Vaultは同一ボリューム。",
+      "gate": "実効権限、試験用保存、再起動・SSD再接続、実機、認定と正式運用承認。"
+    }
+  ],
+  "limitedCompletion": "HOLD",
+  "productionAuthorization": false
+}

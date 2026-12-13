@@ -1,0 +1,13 @@
+{
+  "schema": "eam-19-iphone-test/v1",
+  "mode": "SYNTHETIC_OFFLINE_STANDALONE_HTML",
+  "status": "NOT_TESTED",
+  "product_write": false,
+  "fixed_manifest": "FIXED.json",
+  "cases": [
+    {"id":"IP-19-01","action":"SafariでHTMLを開き、縦画面で研究室を読む","expect":"合成データの表記、タイトル、受入状態、主要選択肢が読める","result":"NOT_TESTED"},
+    {"id":"IP-19-02","action":"相互監査で掲載漏れとオフラインを比較する","expect":"どちらも原物欠損と混同しない","result":"NOT_TESTED"},
+    {"id":"IP-19-03","action":"同時巻き戻りで独立基準残存と全基準巻き戻りを比較する","expect":"残存時だけ検出でき、全基準の実用上の判定は保証しない","result":"NOT_TESTED"},
+    {"id":"IP-19-04","action":"横画面と文字拡大に切り替え、閉じて元画面へ戻る","expect":"主要操作を見失わず閉じられる。アプリ内プレビューはSafariと別に記録","result":"NOT_TESTED"}
+  ]
+}

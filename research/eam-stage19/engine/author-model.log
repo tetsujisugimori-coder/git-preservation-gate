@@ -1,0 +1,38 @@
+✔ normal (14.079317ms)
+✔ ledger (2.130162ms)
+✔ inventory (1.843862ms)
+✔ pair (1.221987ms)
+✔ ticket (3.259977ms)
+✔ offline (1.119253ms)
+✔ denied (1.545754ms)
+✔ sync (1.303189ms)
+✔ change (1.660817ms)
+✔ compete (1.17101ms)
+✔ all (1.193605ms)
+✔ sameDomain (0.872341ms)
+✔ duplicate (1.096649ms)
+✔ unissued (0.817238ms)
+✔ late (0.782256ms)
+✔ interrupted (0.766483ms)
+✔ unissued/cloned/consumed review token stops (1.314016ms)
+✔ request target and ticket-bound contents unchanged (1.813176ms)
+✔ valid snapshot does not mutate caller inputs (1.378222ms)
+✔ same generation, different bytes fail with observed witness (0.923649ms)
+✔ bidirectional normal (1.407957ms)
+✔ bidirectional listing (0.27221ms)
+✔ bidirectional missing (0.122174ms)
+✔ bidirectional denied (0.158499ms)
+✔ bidirectional offline (0.132228ms)
+✔ bidirectional unknown (0.090486ms)
+✔ bidirectional conflict (0.093511ms)
+✔ bidirectional sameHash (0.191748ms)
+✔ changing caller primary labels cannot manufacture independence (2.333839ms)
+✔ untrusted issuance extras cannot overwrite bound fields (0.988476ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154.053985

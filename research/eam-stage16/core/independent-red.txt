@@ -1,0 +1,65 @@
+test_backup_name_must_be_recovered_revision (test_eam16.EAMTest.test_backup_name_must_be_recovered_revision) ... FAIL
+test_backup_readback_older_remains_a_candidate (test_eam16.EAMTest.test_backup_readback_older_remains_a_candidate) ... ok
+test_duplicate_receipt_fields_are_unresolved_order_independent (test_eam16.EAMTest.test_duplicate_receipt_fields_are_unresolved_order_independent) ... FAIL
+test_duplicate_vs_id_conflict (test_eam16.EAMTest.test_duplicate_vs_id_conflict) ... ok
+test_freshness_cases (test_eam16.EAMTest.test_freshness_cases) ... ok
+test_history_detects_modified_row (test_eam16.EAMTest.test_history_detects_modified_row) ... ok
+test_malformed_matching_stamps_are_not_fresh (test_eam16.EAMTest.test_malformed_matching_stamps_are_not_fresh) ... FAIL
+test_metadata_change_rejects_even_with_matching_bytes (test_eam16.EAMTest.test_metadata_change_rejects_even_with_matching_bytes) ... ok
+test_normal_immutable_generations (test_eam16.EAMTest.test_normal_immutable_generations) ... ok
+test_precommit_fault_rolls_back_database (test_eam16.EAMTest.test_precommit_fault_rolls_back_database) ... ok
+test_reconstruct_full_without_promotion_or_active_db (test_eam16.EAMTest.test_reconstruct_full_without_promotion_or_active_db) ... ok
+test_reconstruct_missing_unregistered_duplicates_retention_cert (test_eam16.EAMTest.test_reconstruct_missing_unregistered_duplicates_retention_cert) ... ok
+test_reconstruct_offline_not_missing (test_eam16.EAMTest.test_reconstruct_offline_not_missing) ... ok
+test_reconstruct_tamper_and_symlink (test_eam16.EAMTest.test_reconstruct_tamper_and_symlink) ... ok
+test_same_filename_source_changed_and_both_retained (test_eam16.EAMTest.test_same_filename_source_changed_and_both_retained) ... ok
+test_stale_async_selection_and_cancellation (test_eam16.EAMTest.test_stale_async_selection_and_cancellation) ... ok
+test_two_store_race_yields_one_commit_and_one_quarantine (test_eam16.EAMTest.test_two_store_race_yields_one_commit_and_one_quarantine) ... ok
+
+======================================================================
+FAIL: test_backup_name_must_be_recovered_revision (test_eam16.EAMTest.test_backup_name_must_be_recovered_revision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gpg16-engine/test_eam16.py", line 187, in test_backup_name_must_be_recovered_revision
+    self.assertIsNone(inspect_backup(self.s, different_name, d))
+AssertionError: Stamp(ledger='synthetic-eam16', generation=0, parent=None, revision='3669359d3616e32ab4c8c3d4e15ec725c94092c4323441b76eb18157830a7218', contents='44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a') is not None
+
+======================================================================
+FAIL: test_duplicate_receipt_fields_are_unresolved_order_independent (test_eam16.EAMTest.test_duplicate_receipt_fields_are_unresolved_order_independent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gpg16-engine/test_eam16.py", line 168, in test_duplicate_receipt_fields_are_unresolved_order_independent
+    self.assertEqual(out, obtain([second,r]))
+AssertionError: {'id'[132 chars] '2028-01-01', 'state': '部分復元', 'findings': ['[59 chars]OLD'} != {'id'[132 chars] '2027-12-31', 'state': '部分復元', 'findings': ['[48 chars]OLD'}
+  {'activation': 'HOLD',
+-  'findings': ['競合あり', '独立照合未確認'],
+?                     -----------
+
++  'findings': ['競合あり'],
+   'id': 'E1',
+   'observed': {'sha256': 'ee8250fb76e094b34b471f13a73dbbe51d1ae142e9df59d7c0d31ec20f0a0a8e',
+                'size': 8},
+   'preservation': 'HOLD',
+-  'recorded_retention': '2028-01-01',
+?                            ^ -  ^
+
++  'recorded_retention': '2027-12-31',
+?                            ^  + ^
+
+   'state': '部分復元'}
+
+======================================================================
+FAIL: test_malformed_matching_stamps_are_not_fresh (test_eam16.EAMTest.test_malformed_matching_stamps_are_not_fresh)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gpg16-engine/test_eam16.py", line 176, in test_malformed_matching_stamps_are_not_fresh
+    self.assertEqual(compare_freshness(broken,broken,broken,broken), "INVALID_STAMP_STOP")
+AssertionError: 'MATCH_REVIEW_ONLY' != 'INVALID_STAMP_STOP'
+- MATCH_REVIEW_ONLY
++ INVALID_STAMP_STOP
+
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.021s
+
+FAILED (failures=3)

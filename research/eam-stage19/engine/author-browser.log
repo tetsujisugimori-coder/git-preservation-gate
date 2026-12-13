@@ -1,0 +1,12 @@
+chromium 141.0.7390.0 320 JS=true 24 scenarios PASS
+chromium 141.0.7390.0 320 JS=false 0 scenarios PASS
+chromium 141.0.7390.0 390 JS=true 24 scenarios PASS
+chromium 141.0.7390.0 390 JS=false 0 scenarios PASS
+chromium 141.0.7390.0 1280 JS=true 24 scenarios PASS
+chromium 141.0.7390.0 1280 JS=false 0 scenarios PASS
+webkit 26.0 320 JS=true 24 scenarios PASS
+webkit 26.0 320 JS=false 0 scenarios PASS
+webkit 26.0 390 JS=true 24 scenarios PASS
+webkit 26.0 390 JS=false 0 scenarios PASS
+webkit 26.0 1280 JS=true 24 scenarios PASS
+webkit 26.0 1280 JS=false 0 scenarios PASS

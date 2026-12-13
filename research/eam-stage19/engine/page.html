@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>EAM 第19次 統合確認室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f2ed;color:#202b2d;font:1rem/1.6 system-ui,sans-serif}main{max-width:70rem;margin:auto;padding:1rem}.mast{background:#213935;color:#fff;border-radius:1rem;padding:clamp(.8rem,3vw,2rem)}h1{font-size:clamp(1.4rem,5vw,2.1rem);margin:.25rem 0}h2{font-size:1.2rem}h3{font-size:1rem}.tag{font-size:.85rem;font-weight:700;color:#a5ead6}section{margin-block:1rem;background:white;border:1px solid #d7ded9;border-radius:.8rem;padding:1rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem}.grid section{margin:0}a{color:#155a47}nav{display:flex;gap:.5rem 1rem;flex-wrap:wrap;margin:1rem 0} select{max-width:100%;min-height:44px;font:inherit;color:inherit;padding:.3rem}.pill{display:inline-block;background:#e4f1ea;border-radius:.3rem;padding:.1rem .45rem;color:#173d34;font-weight:650}button{font:inherit;min-height:44px;margin:.5rem 0;padding:.4rem .7rem;color:#173d34;background:#e4f1ea;border:1px solid #507c70;border-radius:.4rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f4f4;padding:.75rem}dd{margin:0 0 .75rem;overflow-wrap:anywhere}:focus-visible{outline:3px solid #b56210;outline-offset:2px}.details{font-size:.96rem}.no{color:#884600}
+</style>
+<main>
+<header class="mast"><span class="tag">研究用・合成教材 / GX〜HT</span><h1>EAM 第19次 統合確認室</h1><p>同時巻き戻り実験で「確定票まで戻る」と「全基準が戻る」を比較してください。保存先・現用台帳には接続しません。</p></header>
+<nav aria-label="ページ内移動"><a href="#cases">実案件</a><a href="#audit">相互監査</a><a href="#witness">世代照合</a><a href="#storage">保存先</a><a href="#acceptance">受入・次工程</a></nav>
+<noscript>操作にはJavaScriptが必要です。下の実案件・保存先の説明はそのまま読めます。</noscript>
+<section id="cases"><h2>実案件・期限接近・未救済</h2><p>このHTMLはリアルタイム台帳ではありません。個別の日時、件数、証拠の所在、次の点検予定は別添の固定記録で確認してください。</p><dl>
+<dt>Calculator Memo #147</dt><dd>前回、期限失効後に既存Library保存版から27/27本を別担当が再取得・照合。今回のGitHub再照会では現存Artifactの一覧は0件。Libraryは一時退避であり、#152の正式長期保全28本は別案件です。</dd>
+<dt>Intelligent UI Museum</dt><dd>#124の一括原ログZIPは取得・期限ともUNKNOWN。Job本文や既存Artifactの保全とは別です。403だけで失効・不存在を断定しません。</dd>
+<dt>Loading Museum</dt><dd>主一覧に未掲載の3件の隔離復旧候補を保持。原物の欠損ではありません。現用台帳の最新世代を確認できず、正式反映はHOLDです。</dd></dl></section>
+<div class="grid">
+<section id="audit"><h2>相互監査・復旧候補</h2><p>第18次の監査ロジックを再利用。場所と来歴を別々に照合し、候補を生成しても正本へ反映しません。</p>
+<label for="audit-select">合成監査</label><br><select id="audit-select"></select>
+<dl id="audit-result" aria-live="polite"></dl>
+</section>
+<section id="witness"><h2>台帳世代比較・同時巻き戻り実験</h2><p>証票の出所や独立性は合成した前提です。実運用での認証や最新性を保証しません。</p>
+<label for="witness-select">障害シナリオ</label><br><select id="witness-select"></select><div id="witness-result" aria-live="polite">未実施</div>
+<details><summary>世代確定票（読み取り専用）</summary><pre id="ticket">未生成</pre></details></section>
+</div>
+<div class="grid" id="storage">
+<section><h2>クラウド・物理保全基盤</h2><p>原証拠 → 受領票 → 台帳。独立した最新世代基準は別の障害領域で維持し、復元と最新性を別々に照合します。</p><dl><dt>クラウド</dt><dd>認定の証拠分類・容量・保持期限は保存先ごとに確認。</dd><dt>物理保存先</dt><dd>ギャラリアのArchiveとVaultは同一ボリューム。外付けSSDは観測されず、物理保存試験はNOT_TESTED。今回の新規認定はありません。この画面から保存・再起動・取外しを行うことはできません。</dd></dl></section>
+<section><h2>障害領域・容量・期限管理</h2><p>媒体、資格情報、管理権限、同期、回復経路を比較します。同じ経路なら二重保存でも一つの障害で失われます。</p><p>実容量・実期限を計測しないオフライン画面です。保存先が見えないだけで原物欠損とはしません。</p></section>
+</div>
+<section id="acceptance"><h2>EAM 5段階完成管理</h2><p>既存の段階定義を維持した第19次の固定時点の判定です。限定完成と正式運用を分けます。</p><ol id="stages"></ol>
+<h3>受入・次の作業</h3><p>異なる障害領域からの現用世代照合、隔離ZIPの再起動後読戻し、正式CIの原ログ経路、実機の操作を別に確認します。操作不能時は再試行せず、通常のブラウザーで読み取り版を確認してください。</p></section>
+</main>
+<script>/* EAM18 */</script>
+<script>/* EAM19 */</script>
+<script id="baseline" type="application/json">/* STAGES */</script>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+function node(tag,value,parent){const n=document.createElement(tag);n.textContent=value;parent.append(n);return n;}
+function fill(select,choices){for(const [id,name] of Object.entries(choices)){const o=node('option',name,select);o.value=id;}}
+const audit=by('audit-select'), auditResult=by('audit-result');
+fill(audit,EAM18Audit.scenarios);
+function doAudit(){
+ auditResult.replaceChildren();
+ const r=EAM18Audit.audit(EAM18Audit.scenario(audit.value));
+ for(const row of r.rows){
+  node('dt',row.statuses.map(x=>EAM18Audit.statusLabels[x]).join(' ／ '),auditResult);
+  node('dd','台帳→保存先：主一覧 '+row.primary+'、原物観測 '+row.inventory+'。保存先→台帳：旧コピー欄 '+row.legacy+'、受領票 '+row.receipts+'。',auditResult);
+ }
+ for(const c of r.candidates)node('dd','隔離候補：'+c.reason,auditResult);
+}
+audit.addEventListener('change',doAudit);doAudit();
+const witness=by('witness-select');fill(witness,EAM19.scenarios);
+let epoch=0;
+const labels={ELIGIBLE_FOR_REVIEW:'隔離候補は再照合に一致',CONDITIONAL_MATCH:'条件付き一致',UNKNOWN:'UNKNOWN',HOLD:'HOLD'};
+async function doWitness(){
+ const requested=++epoch,out=by('witness-result');out.textContent='照合中';by('ticket').textContent='照合中';
+ try{
+  const r=await EAM19.run(witness.value);if(requested!==epoch)return;
+  out.replaceChildren();node('p',labels[r.result.status]||r.result.status,out).className='pill';
+  node('p',r.result.reason,out);
+  if(witness.value==='all')node('p','この例は試験側で巻き戻りを知っています。照合側は観測できず、正常な過去状態と区別できません。',out).className='no';
+  node('p','実書込み：'+r.result.writes+'。段階：'+r.prepared,out);
+  by('ticket').textContent=JSON.stringify(r.ticket,null,2);
+ }catch{if(requested!==epoch)return;out.textContent='照合不能。ローカルHTMLでの暗号API非対応などの可能性があります。判定はUNKNOWNです。';by('ticket').textContent='未生成';}
+}
+witness.addEventListener('change',doWitness);doWitness();
+for(const s of JSON.parse(by('baseline').textContent).stages)node('li',s.name+'：'+s.tech+'。'+s.gate,by('stages'));
+</script></html>

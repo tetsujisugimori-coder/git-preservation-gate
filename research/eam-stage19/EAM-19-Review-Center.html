@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>EAM 第19次 統合確認室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f2ed;color:#202b2d;font:1rem/1.6 system-ui,sans-serif}main{max-width:70rem;margin:auto;padding:1rem}.mast{background:#213935;color:#fff;border-radius:1rem;padding:clamp(.8rem,3vw,2rem)}h1{font-size:clamp(1.4rem,5vw,2.1rem);margin:.25rem 0}h2{font-size:1.2rem}h3{font-size:1rem}.tag{font-size:.85rem;font-weight:700;color:#a5ead6}section{margin-block:1rem;background:white;border:1px solid #d7ded9;border-radius:.8rem;padding:1rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem}.grid section{margin:0}a{color:#155a47}nav{display:flex;gap:.5rem 1rem;flex-wrap:wrap;margin:1rem 0} select{max-width:100%;min-height:44px;font:inherit;color:inherit;padding:.3rem}.pill{display:inline-block;background:#e4f1ea;border-radius:.3rem;padding:.1rem .45rem;color:#173d34;font-weight:650}button{font:inherit;min-height:44px;margin:.5rem 0;padding:.4rem .7rem;color:#173d34;background:#e4f1ea;border:1px solid #507c70;border-radius:.4rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f4f4;padding:.75rem}dd{margin:0 0 .75rem;overflow-wrap:anywhere}:focus-visible{outline:3px solid #b56210;outline-offset:2px}.details{font-size:.96rem}.no{color:#884600}
+</style>
+<main>
+<header class="mast"><span class="tag">研究用・合成教材 / GX〜HT</span><h1>EAM 第19次 統合確認室</h1><p>同時巻き戻り実験で「確定票まで戻る」と「全基準が戻る」を比較してください。保存先・現用台帳には接続しません。</p></header>
+<nav aria-label="ページ内移動"><a href="#cases">実案件</a><a href="#audit">相互監査</a><a href="#witness">世代照合</a><a href="#storage">保存先</a><a href="#acceptance">受入・次工程</a></nav>
+<noscript>操作にはJavaScriptが必要です。下の実案件・保存先の説明はそのまま読めます。</noscript>
+<section id="cases"><h2>実案件・期限接近・未救済</h2><p>このHTMLはリアルタイム台帳ではありません。個別の日時、件数、証拠の所在、次の点検予定は別添の固定記録で確認してください。</p><dl>
+<dt>Calculator Memo #147</dt><dd>前回、期限失効後に既存Library保存版から27/27本を別担当が再取得・照合。今回のGitHub再照会では現存Artifactの一覧は0件。Libraryは一時退避であり、#152の正式長期保全28本は別案件です。</dd>
+<dt>Intelligent UI Museum</dt><dd>#124の一括原ログZIPは取得・期限ともUNKNOWN。Job本文や既存Artifactの保全とは別です。403だけで失効・不存在を断定しません。</dd>
+<dt>Loading Museum</dt><dd>主一覧に未掲載の3件の隔離復旧候補を保持。原物の欠損ではありません。現用台帳の最新世代を確認できず、正式反映はHOLDです。</dd></dl></section>
+<div class="grid">
+<section id="audit"><h2>相互監査・復旧候補</h2><p>第18次の監査ロジックを再利用。場所と来歴を別々に照合し、候補を生成しても正本へ反映しません。</p>
+<label for="audit-select">合成監査</label><br><select id="audit-select"></select>
+<dl id="audit-result" aria-live="polite"></dl>
+</section>
+<section id="witness"><h2>台帳世代比較・同時巻き戻り実験</h2><p>証票の出所や独立性は合成した前提です。実運用での認証や最新性を保証しません。</p>
+<label for="witness-select">障害シナリオ</label><br><select id="witness-select"></select><div id="witness-result" aria-live="polite">未実施</div>
+<details><summary>世代確定票（読み取り専用）</summary><pre id="ticket">未生成</pre></details></section>
+</div>
+<div class="grid" id="storage">
+<section><h2>クラウド・物理保全基盤</h2><p>原証拠 → 受領票 → 台帳。独立した最新世代基準は別の障害領域で維持し、復元と最新性を別々に照合します。</p><dl><dt>クラウド</dt><dd>認定の証拠分類・容量・保持期限は保存先ごとに確認。</dd><dt>物理保存先</dt><dd>ギャラリアのArchiveとVaultは同一ボリューム。外付けSSDは観測されず、物理保存試験はNOT_TESTED。今回の新規認定はありません。この画面から保存・再起動・取外しを行うことはできません。</dd></dl></section>
+<section><h2>障害領域・容量・期限管理</h2><p>媒体、資格情報、管理権限、同期、回復経路を比較します。同じ経路なら二重保存でも一つの障害で失われます。</p><p>実容量・実期限を計測しないオフライン画面です。保存先が見えないだけで原物欠損とはしません。</p></section>
+</div>
+<section id="acceptance"><h2>EAM 5段階完成管理</h2><p>既存の段階定義を維持した第19次の固定時点の判定です。限定完成と正式運用を分けます。</p><ol id="stages"></ol>
+<h3>受入・次の作業</h3><p>異なる障害領域からの現用世代照合、隔離ZIPの再起動後読戻し、正式CIの原ログ経路、実機の操作を別に確認します。操作不能時は再試行せず、通常のブラウザーで読み取り版を確認してください。</p></section>
+</main>
+<script>'use strict';
+(function(scope){
+const hex=/^[a-f0-9]{64}$/;
+const str=v=>typeof v==='string'&&v.length>0&&v.length<=512&&!/[\u0000-\u001f]/.test(v);
+const hash=v=>typeof v==='string'&&hex.test(v);
+const bytes=v=>Number.isSafeInteger(v)&&v>=0;
+const date=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(v)&&(()=>{const t=Date.parse(v);return Number.isFinite(t)&&new Date(t).toISOString()===v})();
+const validId=v=>str(v.repo)&&/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(v.repo)&&[v.run,v.attempt,v.objectId].every(x=>typeof x==='string'&&/^[1-9]\d{0,31}$/.test(x))&&['artifact','run-log','job-log'].includes(v.kind);
+const id=v=>JSON.stringify([v.repo.toLowerCase(),v.run,v.attempt,v.kind,v.objectId]);
+const locus=v=>JSON.stringify([v.store,v.key]);
+const statuses=Object.freeze({MATCH:'一致',MISSING_LISTING:'掲載漏れ',MISSING_ORIGINAL:'原物欠損',MISSING_RECEIPT:'受領票欠損',DUPLICATE:'重複候補',CONTENT:'内容不一致',GENERATION:'世代不一致',CLASSIFICATION:'分類不整合',DEADLINE:'期限不明',OFFLINE:'保存先オフライン',DENIED:'取得権限不足',UNKNOWN:'UNKNOWN',EXPIRED:'保持期限到達',CONFLICT:'競合候補'});
+const labels=Object.freeze({normal:'正常一致',listing:'旧コピー欄のみ（掲載漏れ）',missing:'原物欠損',receipt:'受領票欠損',conflict:'内容・世代の競合',offline:'保存先オフライン',denied:'取得権限不足',duplicate:'同じ所在への重複登録',sameHash:'異なる来歴でSHA-256が同じ',unknown:'棚卸し不完全',classified:'分類と期限の不整合',drift:'受領票欠損と取得権限不足'});
+const issuedCandidates=new WeakMap();
+const stateTags=['ONLINE','OFFLINE','DENIED','UNKNOWN'];
+const ADIM=Object.freeze(['physical','device','service','account','credential','admin','delete','sync','recovery','network','operator','common']);
+function index(arr,make){
+ const out=new Map();
+ for(const x of arr){ const k=make(x);if(!out.has(k))out.set(k,[]);out.get(k).push(x); }
+ return out;
+}
+function audit(input){
+ if(!input||!['ledger','inventory','receipts','stores'].every(k=>Array.isArray(input[k])))throw TypeError('監査入力が不正');
+ const {ledger,inventory,receipts,stores}=input;
+ const issue=[];
+ const base=x=>x&&typeof x==='object'&&validId(x)&&str(x.store)&&str(x.key);
+ const vals=(a,test,label)=>a.filter((x,i)=>{if(test(x))return true;issue.push({label,index:i,status:'UNKNOWN'});return false;});
+ const L=vals(ledger,x=>base(x)&&['primary','legacy'].includes(x.section),'ledger');
+ const I=vals(inventory,base,'inventory');
+ const R=vals(receipts,base,'receipts');
+ const S=index(vals(stores,x=>x&&str(x.id)&&stateTags.includes(x.state),'stores'),x=>x.id);
+ const LI=index(L,id),II=index(I,id),RI=index(R,id), byLocus=index([...L,...I,...R],locus);
+ const allIds=new Set([...LI.keys(),...II.keys(),...RI.keys()]);
+ const rows=[],candidates=[];
+ const problems=(a,b)=>hash(a.sha)&&hash(b.sha)&&bytes(a.size)&&bytes(b.size)&&(a.sha!==b.sha||a.size!==b.size);
+ for(const identity of allIds){
+  const l=LI.get(identity)||[],i=II.get(identity)||[],r=RI.get(identity)||[];
+  const touched=new Set([...l,...i,...r].map(locus));
+  const identityRows=[];
+  for(const where of touched){
+   const ll=l.filter(x=>locus(x)===where),ii=i.filter(x=>locus(x)===where),rr=r.filter(x=>locus(x)===where);
+   const p=ll.filter(x=>x.section==='primary'),old=ll.filter(x=>x.section==='legacy');
+   const first=ll[0]||ii[0]||rr[0];
+   const st=S.get(first.store)||[];
+   const scope=st.length===1?st[0]:null;
+   const items=[...ll,...ii,...rr];
+   const out=new Set();
+   const tag=k=>out.add(k);
+   if(issue.length||!scope||scope.state==='UNKNOWN')tag('UNKNOWN');
+   if(scope?.state==='OFFLINE')tag('OFFLINE');
+   if(scope?.state==='DENIED')tag('DENIED');
+   if((byLocus.get(where)||[]).some(x=>id(x)!==identity)){tag('DUPLICATE');tag('CONFLICT');}
+   if(p.length>1||old.length>1||ii.length>1||rr.length>1){tag('DUPLICATE');tag('CONFLICT');}
+   const validated=ii.length===1&&ii[0].readback==='VERIFIED'&&hash(ii[0].sha)&&bytes(ii[0].size)&&scope?.state==='ONLINE';
+   if(ii.length&&!validated&&scope?.state==='ONLINE')tag('UNKNOWN');
+   if(!p.length&&(old.length||ii.length||rr.length))tag('MISSING_LISTING');
+   if(!ii.length){
+    if(scope?.state==='ONLINE'&&scope.inventoryComplete===true&&!issue.some(z=>z.label==='inventory'))tag('MISSING_ORIGINAL');
+    else if(scope?.state==='ONLINE')tag('UNKNOWN');
+   }
+   if(!rr.length){if(input.receiptsComplete===true&&!issue.some(z=>z.label==='receipts'))tag('MISSING_RECEIPT');else tag('UNKNOWN');}
+   if(items.some(x=>!hash(x.sha)||!bytes(x.size)))tag('UNKNOWN');
+   if(items.some((x,k)=>items.slice(k+1).some(y=>problems(x,y)))){tag('CONTENT');tag('CONFLICT');}
+   if(!str(input.generation)||!hash(input.ledgerSha))tag('UNKNOWN');
+   if(ll.some(x=>!str(x.generation)))tag('UNKNOWN');
+   if(str(input.generation)&&ll.some(x=>str(x.generation)&&x.generation!==input.generation))tag('GENERATION');
+   if(rr.length&&rr.some(x=>!hash(x.receiptSha)||x.provenance!=='VERIFIED'))tag('UNKNOWN');
+   const classified=scope?.recognitionVerified===true&&Array.isArray(scope.classes)&&scope.classes.every(str)&&scope.classes.length>0;
+   if(!classified||items.some(x=>!str(x.classification)))tag('UNKNOWN');
+   if((classified&&items.some(x=>str(x.classification)&&!scope.classes.includes(x.classification)))||new Set(items.map(x=>x.classification).filter(str)).size>1)tag('CLASSIFICATION');
+   if(!date(input.asOf))tag('UNKNOWN');
+   if(!rr.length||rr.some(x=>!date(x.retainUntil)))tag('DEADLINE');
+   else if(date(input.asOf)&&rr.some(x=>x.retainUntil<=input.asOf))tag('EXPIRED');
+   if(rr.length&&ll.some(x=>!date(x.retainUntil)||!rr.every(y=>y.retainUntil===x.retainUntil)))tag('DEADLINE');
+   const row={identity,location:where,primary:p.length,legacy:old.length,inventory:ii.length,receipts:rr.length,statuses:[...out],positiveByteReadback:!!validated};
+   if(!out.size&&validated&&p.length===1&&rr.length===1)row.statuses.push('MATCH');
+   if(!row.statuses.length)row.statuses.push('UNKNOWN');
+   // Evidence remains untouched; review output retains separate normalized observations.
+   // In real-data mode the caller must keep report, identity, and location private.
+   const describe=(source,collection)=>collection.map((x,n)=>({
+    source,occurrence:n+1,sha:hash(x.sha)?x.sha:null,size:bytes(x.size)?x.size:null,
+    generation:str(x.generation)?x.generation:null,
+    receiptSha:source==='receipt'&&hash(x.receiptSha)?x.receiptSha:null,
+    readback:source==='inventory'?(x.readback==='VERIFIED'?'VERIFIED':'UNKNOWN'):null
+   }));
+   row.observations=[...describe('primary',p),...describe('legacy',old),...describe('inventory',ii),...describe('receipt',rr)];
+   row.sameIdentityPrimaryAtOtherLocus=l.some(x=>x.section==='primary'&&locus(x)!==where);
+   const realCandidacy=row.statuses.length===1&&row.statuses[0]==='MISSING_LISTING'&&validated&&rr.length===1&&old.length===1;
+   const ready=realCandidacy?{identity,location:where,generation:input.generation,ledgerSha:input.ledgerSha,evidenceSha:ii[0].sha,evidenceSize:ii[0].size,receiptSha:rr[0].receiptSha,retainUntil:rr[0].retainUntil,classification:rr[0].classification}:null;
+   identityRows.push({row,ready,items,ii});
+  }
+  const crossConflict=identityRows.some(({items},k)=>items.some(x=>identityRows.slice(k+1).some(y=>y.items.some(other=>problems(x,other)))));
+  const verifiedCopies=identityRows.filter(x=>x.row.positiveByteReadback);
+  const crossMatch=!crossConflict&&new Set(verifiedCopies.map(x=>x.ii[0].store)).size>1&&verifiedCopies.every(x=>!problems(x.ii[0],verifiedCopies[0].ii[0]));
+  for(const {row,ready} of identityRows){
+   if(crossConflict){row.statuses=[...new Set([...row.statuses.filter(x=>x!=='MATCH'),'CONTENT','CONFLICT'])];}
+   row.crossStoreBytes=crossConflict?'CONFLICT':crossMatch?'MATCH':'NOT_CONFIRMED';
+   rows.push(row);
+   if(ready&&!crossConflict){
+    const candidate={status:'REVIEW_ONLY',kind:row.sameIdentityPrimaryAtOtherLocus?'COPY_LISTING':'IDENTITY_LISTING',snapshot:{...ready},reason:row.sameIdentityPrimaryAtOtherLocus?'この所在の旧コピー欄・原物・受領票が合致し、同じ来歴の主一覧は別の所在に存在する。コピー所在の記載候補。正本へ自動反映しない。':'旧コピー欄・原物・受領票が合致し、同じ来歴の主一覧が確認範囲にない。正本へ自動反映しない。'};
+    issuedCandidates.set(candidate,Object.freeze({snapshot:Object.freeze({...ready}),kind:candidate.kind}));
+    candidates.push(candidate);
+   }
+  }
+ }
+ return {mode:'READ_ONLY',rowCount:rows.length,rows,candidates,invalid:issue,coverage:[...S].map(([k,a])=>({store:k,state:a.length===1?a[0].state:'UNKNOWN',inventoryComplete:a.length===1&&a[0].state==='ONLINE'&&a[0].inventoryComplete===true&&!issue.some(z=>z.label==='inventory')}))};
+}
+const fields=Object.freeze(['identity','location','generation','ledgerSha','evidenceSha','evidenceSize','receiptSha','retainUntil','classification']);
+function checkCandidate(candidate,current){
+ const issued=issuedCandidates.get(candidate);
+ const snap=issued?.snapshot;
+ if(!snap||candidate.kind!==issued.kind||!candidate.snapshot||fields.some(k=>candidate.snapshot[k]!==snap[k]))return {status:'HOLD',reason:'未発行・内容変更済みの候補。固定入力から再生成が必要。',writes:0};
+ const valid=v=>v&&str(v.identity)&&str(v.location)&&str(v.generation)&&hash(v.ledgerSha)&&hash(v.evidenceSha)&&bytes(v.evidenceSize)&&hash(v.receiptSha)&&date(v.retainUntil)&&str(v.classification);
+ if(candidate?.status!=='REVIEW_ONLY'||!valid(snap)||!valid(current)||current.readback!=='VERIFIED'||current.provenance!=='VERIFIED'||current.recognitionVerified!==true||current.stillLegacyOnly!==true||!date(current.asOf)||current.retainUntil<=current.asOf||current.independentFreshness!=='VERIFIED')return {status:'HOLD',reason:'確定条件の再確認不足',writes:0};
+ const different=fields.filter(k=>snap[k]!==current[k]);
+ if(different.length)return {status:'HOLD',reason:'照合後変更',different,writes:0};
+ return {status:'ELIGIBLE_FOR_OWNER_REVIEW',writes:0};
+}
+function compareDomains(left,right){
+ const rows=ADIM.map(axis=>{
+   const l=left?.[axis],r=right?.[axis];
+   const recognized=x=>x&&['VERIFIED','INFERRED','UNKNOWN'].includes(x.basis)&&str(x.group);
+   const comparable=recognized(l)&&recognized(r)&&l.basis==='VERIFIED'&&r.basis==='VERIFIED';
+   return {axis,status:!comparable?'UNKNOWN':l.group===r.group?'SHARED':'DISTINCT_DECLARED'};
+ });
+ // No comparison of fields proves end-to-end independence; common-cause analysis is separate.
+ const status=rows.some(r=>r.status==='SHARED')?'SHARED_RISK':'INDEPENDENCE_UNPROVEN';
+ return {status,rows,independenceProven:false};
+}
+function assessFreshness({ledger,receipt,verification,anchors,policy,expectedRequest,observedRequest,readbackSha,interrupted=false}={}){
+ const stop=(status,reason)=>({status,reason,finalizationAllowed:false});
+ if(interrupted)return stop('HOLD','確定途中の中断');
+ if(!str(expectedRequest)||expectedRequest!==observedRequest)return stop('HOLD','照合要求不一致・遅着');
+ const good=v=>v&&str(v.generation)&&hash(v.sha)&&Number.isSafeInteger(v.sequence)&&v.sequence>0&&(v.sequence===1?v.parentSha===null:hash(v.parentSha));
+ const key=v=>JSON.stringify([v.generation,v.sha,v.sequence,v.parentSha]);
+ if(!good(ledger)||!good(receipt)||!good(verification)||!hash(readbackSha))return stop('UNKNOWN','台帳・受領票・照合履歴・読戻しの不足');
+ if(ledger.sha!==readbackSha)return stop('HOLD','照合後に台帳が変更');
+ if(key(ledger)!==key(receipt)||key(ledger)!==key(verification))return stop('HOLD','台帳と関連記録の世代が不一致');
+ if(!Array.isArray(anchors)||!anchors.length||!str(policy?.trustedAuthority)||policy.independentBoundaryVerified!==true||!Number.isSafeInteger(policy.minimumSequence)||policy.minimumSequence<1)return stop('UNKNOWN','独立最新基準の根拠不足');
+ if(anchors.some(a=>!good(a)||a.authority!==policy.trustedAuthority||a.authentication!=='VERIFIED'||a.currentReadback!=='VERIFIED'))return stop('HOLD','未検証・改変・誤った最新基準');
+ if(new Set(anchors.map(key)).size!==1)return stop('HOLD','最新基準の競合');
+ const a=anchors[0];
+ if(a.sequence<policy.minimumSequence||key(a)!==key(ledger))return stop('HOLD','独立基準が古い、または世代・内容に不一致');
+ return stop('CONDITIONAL_MATCH','与えられた基準に一致。全基準同時巻き戻り・入力の真正性はここでは保証しない');
+}
+const H=n=>String(n).repeat(64);
+function scenario(name){
+ if(!Object.hasOwn(labels,name))throw RangeError('合成条件なし');
+ const item={repo:'example/project',run:'101',attempt:'1',kind:'artifact',objectId:'202',store:'mock-store-a',key:'mock-artifact.zip',sha:H(1),size:120,classification:'GENERAL_CI'};
+ const retainUntil='2027-12-31T00:00:00.000Z';
+ const x={asOf:'2026-12-13T12:00:00.000Z',generation:'G2',ledgerSha:H(2),ledger:[{...item,section:'primary',generation:'G2',retainUntil}],inventory:[{...item,readback:'VERIFIED'}],receipts:[{...item,retainUntil,receiptSha:H(3),provenance:'VERIFIED'}],stores:[{id:item.store,state:'ONLINE',inventoryComplete:true,recognitionVerified:true,classes:['GENERAL_CI']}],receiptsComplete:true};
+ if(name==='listing')x.ledger[0].section='legacy';
+ if(['missing','offline','denied','unknown','drift'].includes(name))x.inventory=[];
+ if(['receipt','drift'].includes(name))x.receipts=[];
+ if(name==='offline')x.stores[0].state='OFFLINE';
+ if(['denied','drift'].includes(name))x.stores[0].state='DENIED';
+ if(name==='unknown')x.stores[0].inventoryComplete=false;
+ if(name==='classified'){x.receipts[0].classification='UNKNOWN_CLASS';delete x.receipts[0].retainUntil;}
+ if(name==='duplicate')x.ledger.push({...x.ledger[0]});
+ if(name==='conflict'){x.inventory[0].sha=H(4);x.ledger[0].generation='G1';}
+ if(name==='sameHash'){
+  for(const key of ['ledger','inventory','receipts'])x[key].push({...x[key][0],run:'102',objectId:'203',key:'another-artifact.zip'});
+ }
+ return x;
+}
+const api=Object.freeze({audit,compareDomains,assessFreshness,checkCandidate,scenario,scenarios:labels,statusLabels:statuses,axes:ADIM});
+if(typeof module==='object'&&module.exports)module.exports=api;
+else scope.EAM18Audit=api;
+})(typeof globalThis==='object'?globalThis:this);
+</script>
+<script>'use strict';
+(function(scope){
+const canon=value=>{
+ if(value===null||typeof value==='string'||typeof value==='boolean')return JSON.stringify(value);
+ if(Number.isSafeInteger(value))return JSON.stringify(value);
+ if(Array.isArray(value))return '['+value.map(canon).join(',')+']';
+ if(value&&Object.getPrototypeOf(value)===Object.prototype)return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canon(value[k])).join(',')+'}';
+ throw new TypeError('Unsupported JSON value');
+};
+const bytes=v=>new TextEncoder().encode(canon(v));
+const cryptoAPI=typeof module==='object'&&module.exports?require('node:crypto').webcrypto:scope.crypto;
+const hex=(v,n=64)=>typeof v==='string'&&v.length===n&&/^[0-9a-f]+$/.test(v);
+async function hash(v){return [...new Uint8Array(await cryptoAPI.subtle.digest('SHA-256',bytes(v)))].map(x=>x.toString(16).padStart(2,'0')).join('');}
+const seq=v=>Number.isSafeInteger(v)&&v>0;
+const label=v=>typeof v==='string'&&v.length>0&&v.length<=128&&!/[\u0000-\u001f]/.test(v);
+const instant=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;
+const clone=v=>JSON.parse(canon(v));
+const equal=(a,b)=>canon(a)===canon(b);
+const fail=(status,reason)=>({status,reason,writes:0,operational:false});
+const fid=v=>[v.ledgerId,v.generation,v.sequence,v.ledgerSha,v.inventorySha,v.head,v.tree,v.schemaVersion];
+const domains=['media','credentials','admin','sync','recovery'];
+const fieldNames=['ledgerId','generation','sequence','ledgerSha','inventorySha','head','tree','schemaVersion'];
+function ledgerShape(x){
+ return !!(x&&label(x.ledgerId)&&label(x.generation)&&seq(x.sequence)&&label(x.schemaVersion)&&hex(x.head,40)&&hex(x.tree,40)&&Array.isArray(x.records)&&x.records.every(r=>r&&label(r.evidenceId)&&hex(r.sha)&&Number.isSafeInteger(r.size)&&r.size>=0)&&new Set(x.records.map(r=>r.evidenceId)).size===x.records.length&&
+ (x.sequence===1?x.parent===null:x.parent&&label(x.parent.generation)&&x.parent.generation!==x.generation&&hex(x.parent.sha)));
+}
+async function ticketFor(ledger,inventory,issuance){
+ if(!ledgerShape(ledger)||!Array.isArray(inventory)||!issuance||!label(issuance.createdBy)||!label(issuance.confirmedBy)||issuance.createdBy===issuance.confirmedBy||!instant(issuance.confirmedAt)||issuance.independentReview!=='VERIFIED_SYNTHETIC'||!label(issuance.witnessLocation)||!['LINEAR','CONFLICT'].includes(issuance.branch))throw new TypeError('Invalid generation ticket input');
+ return {
+  ledgerId:ledger.ledgerId,generation:ledger.generation,sequence:ledger.sequence,
+  parent:clone(ledger.parent),ledgerSha:await hash(ledger),inventorySha:await hash(inventory),
+  schemaVersion:ledger.schemaVersion,head:ledger.head,tree:ledger.tree,records:ledger.records.length,
+  createdBy:issuance.createdBy,confirmedBy:issuance.confirmedBy,confirmedAt:issuance.confirmedAt,
+  independentReview:issuance.independentReview,witnessLocation:issuance.witnessLocation,branch:issuance.branch
+ };
+}
+function compareDomains(primary,witness){
+ return domains.every(d=>label(primary?.[d])&&label(witness?.[d])&&primary[d]!==witness[d]);
+}
+// Test-only observation provider. In production this boundary needs real authentication,
+// validated independence, and direct current reads; caller labels cannot satisfy this.
+function makeSyntheticSource(profiles, policy){
+ const receipts=new WeakMap(), candidates=new WeakMap();
+ const registry=clone(profiles), trust=clone(policy);
+ async function observe(source,ticket,request,channel='ONLINE'){
+  const observed=Object.freeze({});
+  if(Object.hasOwn(registry,source))receipts.set(observed,{source,ticket:clone(ticket),request,channel});
+  return observed;
+ }
+ async function assess(input){
+  try{
+  const {ledger,inventory,ticket,witnesses,request,returnedRequest,primaryDomain,floor,interrupted}=cloneExceptWitnesses(input);
+  if(interrupted)return fail('HOLD','確定中断');
+  if(!label(request)||request!==returnedRequest)return fail('HOLD','照合要求不一致・遅着');
+  if(!ledgerShape(ledger)||!Array.isArray(inventory)||!ticket)return fail('UNKNOWN','台帳・棚卸し・確定票不足');
+  const rebuilt=await ticketFor(ledger,inventory,{
+   createdBy:ticket.createdBy,confirmedBy:ticket.confirmedBy,confirmedAt:ticket.confirmedAt,
+   independentReview:ticket.independentReview,witnessLocation:ticket.witnessLocation,branch:ticket.branch
+  });
+  if(!equal(ticket,rebuilt)||ticket.branch!=='LINEAR')return fail('HOLD','確定票と台帳／保存先の不一致、または分岐');
+  if(!Array.isArray(witnesses)||!witnesses.length||!seq(floor)||!seq(trust.floor))return fail('UNKNOWN','最新基準または独立下限が未取得');
+  if(floor!==trust.floor||!equal(primaryDomain,trust.primaryDomain))return fail('HOLD','独立照合に使用する方針の同一性を確認できない');
+  const observations=witnesses.map(w=>receipts.get(w));
+  if(observations.some(x=>!x))return fail('HOLD','未認証の証票入力');
+  const sources=new Set(observations.map(x=>x.source));
+  if(sources.size!==observations.length)return fail('HOLD','同じ取得元の二重計上');
+  if(observations.some(x=>x.request!==request))return fail('HOLD','独立基準の照合要求不一致');
+  if(observations.some(x=>!compareDomains(trust.primaryDomain,registry[x.source])))return fail('UNKNOWN','独立した障害領域の検証不足');
+  for(const d of domains)if(new Set(observations.map(x=>registry[x.source][d])).size!==sources.size)return fail('UNKNOWN','独立基準同士の障害領域重複');
+  const present=observations.filter(x=>x.channel==='ONLINE');
+  if(!present.length)return fail('UNKNOWN','独立基準のオフライン・権限不足');
+  if(present.some(x=>x.ticket&&(!seq(x.ticket.sequence)||!hex(x.ticket.ledgerSha)||!hex(x.ticket.inventorySha))))return fail('HOLD','独立基準の形式不正');
+  if(new Set(present.map(x=>canon(x.ticket))).size>1)return fail('HOLD','独立基準が競合');
+  if(!equal(present[0].ticket,ticket)||ticket.sequence<floor)return fail('HOLD','独立基準に対する世代・内容の不一致または巻き戻り');
+  if(present.length!==observations.length)return fail('UNKNOWN','一部の独立基準は未観測');
+  return fail('CONDITIONAL_MATCH','観測できた独立基準に一致。すべてが同時に戻る場合は検出不能');
+  }catch{return fail('UNKNOWN','入力形式または暗号APIを検証できない');}
+ }
+ async function prepare(input){
+  let capture;
+  try{capture=cloneExceptWitnesses(input);}catch{return fail('UNKNOWN','入力形式を検証できない');}
+  const verdict=await assess(capture);
+  if(verdict.status!=='CONDITIONAL_MATCH')return verdict;
+  const gate=Object.freeze({});
+  candidates.set(gate,{binding:canon({request:capture.request,floor:capture.floor,primaryDomain:capture.primaryDomain,ticket:capture.ticket}),sources:capture.witnesses.map(w=>receipts.get(w).source).sort()});
+  return {status:'REVIEW_ONLY',gate,writes:0,operational:false};
+ }
+ async function evaluate(gate,input){
+  const saved=candidates.get(gate);
+  if(!saved)return fail('HOLD','未発行または使用済み候補');
+  candidates.delete(gate);
+  let capture;
+  try{capture=cloneExceptWitnesses(input);}catch{return fail('UNKNOWN','入力形式を検証できない');}
+  const verdict=await assess(capture);
+  if(verdict.status!=='CONDITIONAL_MATCH')return verdict;
+  const sources=capture.witnesses.map(w=>receipts.get(w).source).sort();
+  if(!equal(saved.sources,sources)||saved.binding!==canon({request:capture.request,floor:capture.floor,primaryDomain:capture.primaryDomain,ticket:capture.ticket}))return fail('HOLD','確認対象の世代・内容・条件が変更');
+  return fail('ELIGIBLE_FOR_REVIEW','固定入力が再照合に一致。実台帳への確定は行わない');
+ }
+ return {observe,assess,prepare,evaluate};
+}
+function cloneExceptWitnesses(input){
+ const {witnesses,...rest}=input;
+ return {...clone(rest),witnesses:Array.isArray(witnesses)?[...witnesses]:witnesses};
+}
+const scenarios=Object.freeze({
+ normal:'正常対照',ledger:'台帳のみ旧世代',inventory:'保存先のみ旧世代',pair:'台帳と保存先が同時に旧世代',
+ ticket:'台帳・保存先・確定票も旧世代',offline:'一部基準オフライン',denied:'基準の取得権限失効',
+ sync:'同期で旧世代が伝播',change:'照合後・確定直前に変更',compete:'同時更新で分岐',
+ all:'全基準と独立下限も巻き戻り',sameDomain:'観測基準が同じ障害領域',duplicate:'同じ取得元を二重計上',
+ unissued:'未発行の証票',late:'遅着した照合要求',interrupted:'確定中断'
+});
+async function fixture(name){
+ if(!Object.hasOwn(scenarios,name))throw new RangeError('Unknown synthetic scenario');
+ const domain=id=>Object.fromEntries(domains.map(d=>[d,id+'/'+d]));
+ const primaryDomain=domain('primary');
+ const source=makeSyntheticSource({w1:domain('witness-one'),w2:domain('witness-two'),shared:primaryDomain},{primaryDomain,floor:name==='all'?1:2});
+ const mk=n=>({evidenceId:'SYNTH-01',sha:String(n).repeat(64),size:25});
+ const l1={ledgerId:'SYNTH-LEDGER',generation:'G1',sequence:1,parent:null,schemaVersion:'demo-v1',head:'a'.repeat(40),tree:'b'.repeat(40),records:[mk(1)]};
+ const l2={...l1,generation:'G2',sequence:2,parent:{generation:'G1',sha:await hash(l1)},records:[mk(2)]};
+ const l3={...l2,generation:'G2b',tree:'d'.repeat(40),records:[mk(3)]};
+ const i1=[mk(1)],i2=[mk(2)],i3=[mk(3)];
+ const forTicket=(ledger,inventory)=>ticketFor(ledger,inventory,{createdBy:'model-writer',confirmedBy:'model-reviewer',confirmedAt:'2026-12-14T00:00:00.000Z',independentReview:'VERIFIED_SYNTHETIC',witnessLocation:'SYNTHETIC-ONLY',branch:'LINEAR'});
+ const t1=await forTicket(l1,i1),t2=await forTicket(l2,i2),t3=await forTicket(l3,i3);
+ const request='demo-001';
+ const first=await source.observe('w1',t2,request);
+ const second=await source.observe('w2',t2,request);
+ const input={ledger:l2,inventory:i2,ticket:t2,witnesses:[first,second],request,returnedRequest:request,primaryDomain,floor:2,interrupted:false};
+ const older={ledger:l1,inventory:i1,ticket:t1};
+ if(name==='ledger')input.ledger=l1;
+ if(name==='inventory')input.inventory=i1;
+ if(name==='pair')Object.assign(input,{ledger:l1,inventory:i1});
+ if(['ticket','sync','all'].includes(name))Object.assign(input,older);
+ if(name==='offline')input.witnesses=[first,await source.observe('w2',t2,request,'OFFLINE')];
+ if(name==='denied')input.witnesses=[await source.observe('w1',t2,request,'DENIED')];
+ if(name==='compete')input.witnesses=[first,await source.observe('w2',t3,request)];
+ if(name==='all'){
+  input.witnesses=[await source.observe('w1',t1,request),await source.observe('w2',t1,request)];
+  input.floor=1;
+ }
+ if(name==='sameDomain')input.witnesses=[await source.observe('shared',t2,request)];
+ if(name==='duplicate')input.witnesses=[first,first];
+ if(name==='unissued')input.witnesses=[{verified:true,ticket:t2}];
+ if(name==='late')input.returnedRequest='demo-000';
+ if(name==='interrupted')input.interrupted=true;
+ return {source,input,changed:{...input,ledger:l3,inventory:i3,ticket:t3,witnesses:[await source.observe('w1',t3,request),await source.observe('w2',t3,request)]}};
+}
+async function run(name){
+ const {source,input,changed}=await fixture(name);
+ const prepared=await source.prepare(input);
+ const result=prepared.gate?await source.evaluate(prepared.gate,name==='change'?changed:input):prepared;
+ return {scenario:name,prepared:prepared.status,result,ticket:input.ticket};
+}
+const api=Object.freeze({hash,ticketFor,makeSyntheticSource,fixture,run,scenarios,fieldNames});
+if(typeof module==='object'&&module.exports)module.exports=api;
+else scope.EAM19=api;
+})(typeof globalThis==='object'?globalThis:this);
+</script>
+<script id="baseline" type="application/json">{
+  "schema": "eam-stage19-completion/v1",
+  "researchStage": 19,
+  "priorBase": "ab77e7b6d46e013e26ab8d1eb0a60388fe586b44",
+  "stages": [
+    {
+      "n": 1,
+      "name": "基本保全",
+      "tech": "PARTIAL",
+      "operate": "既認定の案件範囲のみ",
+      "done": "既存の認定案件の運用条件および失効後復元の実証を再利用。",
+      "gate": "#147はLibrary一時退避実証であって正式長期保全ではない。"
+    },
+    {
+      "n": 2,
+      "name": "台帳復元・再構築",
+      "tech": "PARTIAL",
+      "operate": "候補比較のみ",
+      "done": "隔離候補と双方向監査を参照可能。",
+      "gate": "本人用現用台帳の正本識別と確定直前の競合・世代照合が不足。"
+    },
+    {
+      "n": 3,
+      "name": "最新性・独立性",
+      "tech": "PARTIAL",
+      "operate": "確定保留",
+      "done": "世代確定票と合成の巻き戻り対照。",
+      "gate": "実保存先から独立した現行基準の確定と回復が未実証。"
+    },
+    {
+      "n": 4,
+      "name": "クラウド限定完成",
+      "tech": "HOLD",
+      "operate": "未許可",
+      "done": "認定済み案件のDrive経路を再利用。",
+      "gate": "適用できる原ログ経路、正本同一性、独立基準と正式受入。"
+    },
+    {
+      "n": 5,
+      "name": "物理保全基盤を含む正式運用",
+      "tech": "HOLD",
+      "operate": "未許可",
+      "done": "Windowsで保存領域の読み取り。Archive/Vaultは同一ボリューム。",
+      "gate": "実効権限、試験用保存、再起動・SSD再接続、実機、認定と正式運用承認。"
+    }
+  ],
+  "limitedCompletion": "HOLD",
+  "productionAuthorization": false
+}
+</script>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+function node(tag,value,parent){const n=document.createElement(tag);n.textContent=value;parent.append(n);return n;}
+function fill(select,choices){for(const [id,name] of Object.entries(choices)){const o=node('option',name,select);o.value=id;}}
+const audit=by('audit-select'), auditResult=by('audit-result');
+fill(audit,EAM18Audit.scenarios);
+function doAudit(){
+ auditResult.replaceChildren();
+ const r=EAM18Audit.audit(EAM18Audit.scenario(audit.value));
+ for(const row of r.rows){
+  node('dt',row.statuses.map(x=>EAM18Audit.statusLabels[x]).join(' ／ '),auditResult);
+  node('dd','台帳→保存先：主一覧 '+row.primary+'、原物観測 '+row.inventory+'。保存先→台帳：旧コピー欄 '+row.legacy+'、受領票 '+row.receipts+'。',auditResult);
+ }
+ for(const c of r.candidates)node('dd','隔離候補：'+c.reason,auditResult);
+}
+audit.addEventListener('change',doAudit);doAudit();
+const witness=by('witness-select');fill(witness,EAM19.scenarios);
+let epoch=0;
+const labels={ELIGIBLE_FOR_REVIEW:'隔離候補は再照合に一致',CONDITIONAL_MATCH:'条件付き一致',UNKNOWN:'UNKNOWN',HOLD:'HOLD'};
+async function doWitness(){
+ const requested=++epoch,out=by('witness-result');out.textContent='照合中';by('ticket').textContent='照合中';
+ try{
+  const r=await EAM19.run(witness.value);if(requested!==epoch)return;
+  out.replaceChildren();node('p',labels[r.result.status]||r.result.status,out).className='pill';
+  node('p',r.result.reason,out);
+  if(witness.value==='all')node('p','この例は試験側で巻き戻りを知っています。照合側は観測できず、正常な過去状態と区別できません。',out).className='no';
+  node('p','実書込み：'+r.result.writes+'。段階：'+r.prepared,out);
+  by('ticket').textContent=JSON.stringify(r.ticket,null,2);
+ }catch{if(requested!==epoch)return;out.textContent='照合不能。ローカルHTMLでの暗号API非対応などの可能性があります。判定はUNKNOWNです。';by('ticket').textContent='未生成';}
+}
+witness.addEventListener('change',doWitness);doWitness();
+for(const s of JSON.parse(by('baseline').textContent).stages)node('li',s.name+'：'+s.tech+'。'+s.gate,by('stages'));
+</script></html>

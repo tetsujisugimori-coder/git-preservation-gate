@@ -1,0 +1,194 @@
+{
+  "passed": 47,
+  "failed": 0,
+  "results": [
+    {
+      "name": "normal, specific byte match",
+      "ok": true
+    },
+    {
+      "name": "reverse scan from inventory alone",
+      "ok": true
+    },
+    {
+      "name": "legacy only and verified candidate",
+      "ok": true
+    },
+    {
+      "name": "confirmed complete accessible absence",
+      "ok": true
+    },
+    {
+      "name": "limited inventory never missing",
+      "ok": true
+    },
+    {
+      "name": "offline never missing",
+      "ok": true
+    },
+    {
+      "name": "denied never missing",
+      "ok": true
+    },
+    {
+      "name": "unknown receipt coverage not receipt loss",
+      "ok": true
+    },
+    {
+      "name": "confirmed receipt missing",
+      "ok": true
+    },
+    {
+      "name": "conflict both content and generation",
+      "ok": true
+    },
+    {
+      "name": "conflict evidence observations are separate and content is not reconciled",
+      "ok": true
+    },
+    {
+      "name": "duplicate records not normal",
+      "ok": true
+    },
+    {
+      "name": "distinct provenance survives hash equality",
+      "ok": true
+    },
+    {
+      "name": "identical locations, distinct provenance refused",
+      "ok": true
+    },
+    {
+      "name": "identity attempts are distinct",
+      "ok": true
+    },
+    {
+      "name": "classification outside recognition and unknown retention",
+      "ok": true
+    },
+    {
+      "name": "expired retention distinct from missing",
+      "ok": true
+    },
+    {
+      "name": "unverified reported bytes cannot be match",
+      "ok": true
+    },
+    {
+      "name": "malformed inventory cannot be treated as complete",
+      "ok": true
+    },
+    {
+      "name": "ambiguous store observation never missing",
+      "ok": true
+    },
+    {
+      "name": "conflicting remote copy blocks candidate",
+      "ok": true
+    },
+    {
+      "name": "same identity listed elsewhere is only a copy-location listing candidate",
+      "ok": true
+    },
+    {
+      "name": "matching independently observed remote copies",
+      "ok": true
+    },
+    {
+      "name": "no mutation / adding counterpart is hypothetical only",
+      "ok": true
+    },
+    {
+      "name": "candidate identical readback remains review-only",
+      "ok": true
+    },
+    {
+      "name": "changed current content holds",
+      "ok": true
+    },
+    {
+      "name": "old collection was already applied holds",
+      "ok": true
+    },
+    {
+      "name": "mutated observation ticket cannot be repaired by changing asserted current",
+      "ok": true
+    },
+    {
+      "name": "cloned/fabricated serialized ticket must be reissued",
+      "ok": true
+    },
+    {
+      "name": "freshness not asserted holds despite same candidate",
+      "ok": true
+    },
+    {
+      "name": "shared account across services is shared risk",
+      "ok": true
+    },
+    {
+      "name": "different services plus other claimed distinctions not proof",
+      "ok": true
+    },
+    {
+      "name": "unknown and inferred axis do not count verified",
+      "ok": true
+    },
+    {
+      "name": "fresh baseline is conditional and never authorizes finalizing",
+      "ok": true
+    },
+    {
+      "name": "rollback: ledger only",
+      "ok": true
+    },
+    {
+      "name": "rollback: ledger+receipt",
+      "ok": true
+    },
+    {
+      "name": "rollback: ledger+verification",
+      "ok": true
+    },
+    {
+      "name": "rollback: ledger and both side records",
+      "ok": true
+    },
+    {
+      "name": "missing anchor is unknown, not fault-free",
+      "ok": true
+    },
+    {
+      "name": "conflicting independent anchor rejects",
+      "ok": true
+    },
+    {
+      "name": "modified invalid anchor rejects",
+      "ok": true
+    },
+    {
+      "name": "wrong authority rejects",
+      "ok": true
+    },
+    {
+      "name": "changed readback digest rejects",
+      "ok": true
+    },
+    {
+      "name": "stale asynchronous request rejects",
+      "ok": true
+    },
+    {
+      "name": "interruption stops",
+      "ok": true
+    },
+    {
+      "name": "same rollback including latest anchor with external floor left intact",
+      "ok": true
+    },
+    {
+      "name": "expected impossibility: all witnesses AND external floor rollback",
+      "ok": true
+    }
+  ]
+}

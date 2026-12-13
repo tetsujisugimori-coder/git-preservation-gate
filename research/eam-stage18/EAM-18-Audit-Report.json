@@ -1,0 +1,12 @@
+{
+ "schema":"eam18-audit-report/v1",
+ "observedJst":"2026-12-13 18:31–18:33",
+ "mode":"historical, isolated, read-only",
+ "coverage":{"formalCasesReused":6,"freshDriveOriginalRetrieval":0,"canonicalOwnerWrites":0,"globalInventoryComplete":false},
+ "loading":{"stage13":{"canonical":3,"receipts":3,"verificationLinks":6,"legacy":3},"stage14":{"canonical":0,"receipts":0},"stages15and16":{"canonical":0,"legacy":3},"discrimination":"canonical source missing by stage14; not solely view filtering; exact change operation UNKNOWN","priorEvidence":["2 artifact ZIPs","1 original run log ZIP whose comparator is the existing Library copy; direct upstream reported 403"],"candidate":"isolated legacy-to-main using a distinct historical case and normalized certified store link; old case and store IDs cannot be pasted into later schema","retentionDate":"2027-12-31","assurance":"operational contract only"},
+ "mathArt":{"canonicalMatch":3,"candidateChanges":0,"sameHashMirrorNotNewOriginal":true},
+ "candidateReaudit":{"beforeMatches":3,"beforeLegacyOnly":3,"afterMatches":6,"candidateWritesToOwner":0,"productionApply":"HOLD"},
+ "currentLedger":"UNKNOWN",
+ "memo473":{"temporaryCopies":5,"priorIndependentByteMatches":5,"classification":{"C1":4,"CU":1},"newFormalPreservation":0,"status":"HOLD"},
+ "benchmark":{"fixtures":6,"fieldsEach":14,"batchProjections":30000,"batches":7,"sequentialMedianMs":429,"indexedMedianMs":106,"doesNotMeasure":["index setup","network","human","owner","end-to-end operation time"],"previousRepeatTranscription":"19→0, not repeated in this stage"}
+}

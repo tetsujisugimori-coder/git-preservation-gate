@@ -20,6 +20,8 @@ jobs:
           persist-credentials: false
       - name: Record checkout commit and tree
         run: git log -1 --format='%H %T'
+      - name: Validate acquisition standard and public casebook
+        run: python3 tests/v0.5.0/test_acquisition_standard.py
       - name: Validate readback and existing contracts
         run: |
           set -euo pipefail

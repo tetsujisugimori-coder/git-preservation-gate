@@ -4,9 +4,9 @@
 | --- | --- |
 | 識別子・版 | `GPG-CI-LOG-ACQUISITION` v1.0.0 |
 | 制定審査 | 2026-12-14 JST。第25次 KO |
-| 制定日・発効日 | 管理PRの固定版で発効条件を充足した時の main 統合日時（JST）。未確定 |
+| 制定日・発効日 | 発効条件を充足した管理PRの `merged_at`（JST）。中央 #31 の発効記録にも記載する |
 | 管理責任 | git-preservation-gate 所有者。運用管理担当は八兵衛 |
-| 状態 | 制定審査済み候補。正式制定・発効はHOLD |
+| 状態 | 管理PRの統合前は制定候補。所定条件を満たして main に統合された時点から発効 |
 | 正本 | 管理PRが main へ統合した文書。各プロジェクトは中央の発効版を参照 |
 
 [所有者承認 #31](https://github.com/tetsujisugimori-coder/git-preservation-gate/issues/31#issuecomment-7693622335)に基づく。[中央保全規約 v0.5.0](https://github.com/tetsujisugimori-coder/git-preservation-gate/blob/main/docs/v0.5.0/policy.md)、継承する[v0.4.0 §1〜6](https://github.com/tetsujisugimori-coder/git-preservation-gate/blob/main/docs/v0.4.0/policy.md)、案件契約、用途別認定、[一般CI原証拠の標準保全手順](https://github.com/tetsujisugimori-coder/git-preservation-gate/blob/main/docs/operations/general-ci-preservation.md)、[標準許可条件](https://github.com/tetsujisugimori-coder/git-preservation-gate/blob/main/docs/operations/standard-preservation-permissions.md)を適用する。既存の条文や認定範囲に変更を加えず、ログZIP取得から独立照合までの確認項目を具体化する。

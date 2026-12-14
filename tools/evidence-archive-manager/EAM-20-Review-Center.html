@@ -1,0 +1,78 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>EAM 20 · 保全管理確認室</title>
+<style>
+:root{color-scheme:dark light;--b:#101722;--s:#182435;--t:#e7eef8;--m:#a6b8d0;--a:#83dfd2;--l:#415772;--w:#ffe092}
+@media(prefers-color-scheme:light){:root{--b:#f1f6fa;--s:#fff;--t:#132435;--m:#405974;--a:#126653;--l:#8295ab;--w:#895b00}}
+*{box-sizing:border-box}body{margin:0;background:var(--b);color:var(--t);font:1rem/1.6 system-ui,sans-serif}main,header>div,footer{width:min(100% - 2rem,72rem);margin:auto}header{background:var(--s);border-bottom:1px solid var(--l);padding:1.4rem 0}h1,h2,h3,p{margin:.3rem 0 .7rem}h1{font-size:clamp(1.5rem,5vw,2.8rem)}h2{font-size:1.35rem}h3{font-size:1.04rem}a{color:var(--a)}button,input,select{font:inherit;color:var(--t);background:var(--s);min-height:44px;padding:.4rem .6rem;border:1px solid var(--l);border-radius:.35rem;max-width:100%}button{cursor:pointer}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--a);outline-offset:3px}nav{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));margin:1rem 0}nav a{min-height:44px;background:var(--s);padding:.5rem .8rem;border-radius:.4rem}section{background:var(--s);padding:1rem;margin:1rem 0;border:1px solid var(--l);border-radius:.65rem}article{padding:.6rem;border-inline-start:3px solid var(--l);margin:.55rem 0;background:var(--b);border-radius:.3rem;overflow-wrap:anywhere}.grid{display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr))}.muted,small{color:var(--m)}.badge{color:var(--w);font-weight:700}.controls{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));margin-bottom:.8rem}.controls label{display:flex;min-width:0;flex-direction:column}.controls button{align-self:end}.scroll{overflow-wrap:anywhere}code{font-family:ui-monospace,monospace}ul{padding-inline-start:1.35rem}footer{padding-block:1rem}.tag{display:inline-block;color:var(--a);border:1px solid var(--l);border-radius:4px;padding:.1rem .4rem}.key{color:var(--a)}@media print{header,section{background:white;color:black;border:1px solid #888}nav,.controls{display:none}}
+</style><header><div><p class="tag">第20次 / 合成データ / 読取専用</p><h1>EAM 保全管理確認室</h1><p>まず「期限接近・失効一覧」で、保管中の原物と取得期限を別に見てください。次に「容量・予約容量管理」で予約を切り替え、実績を変えずに予測だけが変わることを確認できます。</p><p class="muted">今回のEAMの正式受入結果ではありません。実Drive・Windows・Linux・現用台帳には接続せず、実保存・確定・公開はできません。</p></div></header>
+<main><noscript><p>操作にはJavaScriptが必要です。画面説明と固定判定はそのまま読めます。合成データに基づく確認用で、現用台帳には書き込みません。</p></noscript>
+<nav aria-label="確認室内メニュー">
+<a href="#overview">01 総合ダッシュボード</a><a href="#project">02 プロジェクト別</a><a href="#evidence">03 原証拠所在台帳</a><a href="#expiry">04 期限接近・失効</a><a href="#targets">05 保存先認定台帳</a><a href="#capacity">06 容量・予約容量</a><a href="#domains">07 障害領域</a><a href="#gen">08 世代・確定票</a><a href="#audit">09 台帳相互監査</a><a href="#restore">10 復元・再構築</a><a href="#holds">11 保全HOLD</a><a href="#roadmap">12 EAM完成状況</a><a href="#links">13 共同研究・PR</a><a href="#history">14 操作履歴・根拠</a>
+</nav>
+<section id="overview"><h2>01 総合ダッシュボード</h2><div class="controls">
+<label>検索<input id="q" type="search" placeholder="名前、証拠ID、理由"></label><label>プロジェクト<select id="p" aria-label="プロジェクト"><option value="">すべて</option></select></label><label>保存先<select id="s" aria-label="保存先"><option value="">すべて</option></select></label><label>判定<select id="r" aria-label="判定"><option value="">すべて</option><option>PASS</option><option>HOLD</option></select></label><button id="reset">絞り込みを解除</button></div>
+<p id="summary" aria-live="polite">フィルター結果はここに表示されます。</p><p class="muted">合成時計：2026-12-14。取得期限と保存先での保持予定日は異なります。画面のPASSは合成教材上の判定のみです。</p></section>
+<section id="project"><h2>02 プロジェクト別保全状況</h2><div class="grid" id="projects"></div></section>
+<section id="evidence"><h2>03 原証拠所在台帳</h2><div id="ev"></div></section>
+<section id="expiry"><h2>04 期限接近・失効一覧</h2><p>取得期限が明示された項目を早い順、日時不明を末尾に表示します。失効は、保全先の原物が削除されたという意味ではありません。</p><div id="deadlines"></div></section>
+<section id="targets"><h2>05 保存先認定台帳</h2><div class="grid"><article><h3>教材クラウドA</h3><p>合成認定：一般CI限定。機密・重要診断の例外認定ではありません。</p></article><article><h3>教材一時退避</h3><p>引渡し用。取得が成功しても正式保全先とは異なります。</p></article><article><h3>教材ローカルB</h3><p>適格性未確認。異なるフォルダー名だけでは独立性は成立しません。</p></article></div></section>
+<section id="capacity"><h2>06 容量・予約容量管理</h2><p>合成帳票：100 GiB中76 GiB使用、6 GiB予約を仮定。80%以上で警告、90%以上は個別確認。この画面の例は中央運用の目安で、各認定保存先の厳しい条件は別に適用します。</p>
+<div class="controls"><label>追加保存の仮定<select id="extra" aria-label="追加保存の仮定"><option value="0">0 GiB</option><option value="8">8 GiB</option><option value="20">20 GiB</option></select></label><label>容量票<select id="fresh" aria-label="容量票"><option value="yes">有効期限内</option><option value="no">期限切れ</option></select></label></div><p id="cap" aria-live="polite">合成計算を表示します。</p><p class="muted">上は端末上の例示計算のみ。予約・見積書・実績は作成しません。</p><p id="native-cap">統合エンジン出力：未同梱。</p></section>
+<section id="domains"><h2>07 障害領域構成図</h2><ul><li>クラウドA → アカウントA → 同じ認証・管理権限</li><li>ローカルB → ボリュームB → Archive / Vault（例示：同一障害領域）</li><li>候補C → 取外し媒体 → オフライン回復（独立性と復元は別に実測）</li></ul><p>媒体を別にしても、削除権限・世代基準・同一接続機器などを共有する場合があります。</p></section>
+<section id="gen"><h2>08 世代・確定票</h2><div class="controls"><label>台帳と基準の変化<select id="case" aria-label="台帳と基準の変化"><option value="ok">台帳28・独立下限28</option><option value="rollback">台帳27・独立下限28</option><option value="missing">独立基準を読めない</option><option value="all">全基準が27へ同時に戻る</option><option value="swap">照合後に確定対象が変わる</option><option value="race">先に別の確定が成立</option></select></label></div><p id="generation" aria-live="polite"></p><p>この画面の状況設定は合成。台帳・ハッシュ・確定票・外部基準が全て古い値を返すと、残った値の一致から最新性は証明できません。実運用では到達性、由来、障害領域を個別に査定します。</p></section>
+<section id="audit"><h2>09 台帳相互監査</h2><div class="grid"><article><h3>台帳 → 保存先</h3><p>台帳にある記録を、認定済み保存先の取得と照合で確認します。オフライン・権限不足は欠損ではありません。</p></article><article><h3>保存先 → 台帳</h3><p>受領票・来歴が一致する原物が保存先にあっても、主一覧に未掲載の場合があります。掲載候補と正式反映を分けます。</p></article></div><div id="native-audit">統合エンジン出力：未同梱。</div></section>
+<section id="restore"><h2>10 復元・再構築確認室</h2><div class="controls"><label>復元候補<select id="cand" aria-label="復元候補"><option value="same">同一性を確認した候補</option><option value="mismatch">確定対象の差し替え</option><option value="dup">同じハッシュ・別来歴</option></select></label></div><div id="candidate" aria-live="polite"></div><p>比較専用。現用台帳への書き込みボタンはありません。</p></section>
+<section id="holds"><h2>11 保全HOLD管理</h2><div id="blocked"></div></section>
+<section id="roadmap"><h2>12 EAM完成状況</h2><ol><li>基本保全管理：限定完成審査対象</li><li>物理保全統合：今回は先行設計</li><li>保全自動化：後続</li><li>横断連携：後続</li><li>高度な保全・復旧：後続</li></ol><p>技術、正式CI、独立審査、正式保全、運用、マージ、公開は独立した判定です。</p><p id="native-stage">統合エンジン出力：未同梱。</p></section>
+<section id="links"><h2>13 共同研究・関連PR</h2><p>中央契約・判定は保全ゲート、計測・保存安全性は各研究先。次のリンクだけネットワークを使います。確認室そのものに外部依存はありません。</p><ul><li><a href="https://github.com/tetsujisugimori-coder/git-preservation-gate/issues/31">中央管理 #31</a> / <a href="https://github.com/tetsujisugimori-coder/git-preservation-gate/pull/70">第19次 Draft #70</a></li><li><a href="https://github.com/tetsujisugimori-coder/storage-reliability-lab">Storage Reliability Lab</a> / <a href="https://github.com/tetsujisugimori-coder/execution-trust-lab">Execution Trust Lab</a></li></ul></section>
+<section id="history"><h2>14 操作履歴・判定根拠</h2><p>以下はこの画面の一時表示のみ。リロードで消えます。</p><ol id="log"></ol><ul id="criteria"><li>復元成功と最新性は別判定。</li><li>来歴はRun・attempt等を別途照合。同じハッシュは別Runを同じ案件にする根拠にならない。</li><li>保存先認定と証拠の正式保全は別判定。再生成ログは原物の代用ではない。</li></ul></section>
+</main><footer>合成教材｜提出候補の閲覧専用画面｜データ送信・保存操作なし</footer>
+<script id="engine-view" type="application/json">{"audit":{"FIXTURE_MATCH":1,"MISSING_LISTING":1},"candidateCount":1,"capacity":{"actualPct":85.0,"projectedLevel":"WARN_80","projectedPct":85.0},"kind":"EAM20_SYNTHETIC_PROJECTION","recovery":"UNKNOWN","stageOne":"HOLD"}</script>
+<script>
+'use strict';
+const data=[
+ ['D-01','教材・地図','原ログZIP','教材クラウドA','PASS','2026-12-16','2027-12-31','原物の同一性を確認した想定。'],
+ ['D-02','教材・図鑑','原ログZIP','教材一時退避','HOLD',null,null,'一括原ログの来歴と期限がUNKNOWN。Job本文は原ZIPの代用にしない。'],
+ ['D-03','教材・地図','診断ZIP','教材一時退避','HOLD','2026-12-20',null,'重要診断原票。一般CIの保存先認定範囲外。'],
+ ['D-04','教材・計算','Artifact ZIP','教材一時退避','HOLD','2026-12-13',null,'元の取得期限は失効。退避から復元できても正式保全とは異なる。'],
+ ['D-05','教材・図鑑','Artifact ZIP','教材クラウドA','PASS','2026-12-25','2027-12-31','独立照合済みを仮定。原ログとは別の原物。']
+];
+const el=id=>document.getElementById(id);
+function node(tag,t,klass){const n=document.createElement(tag);n.textContent=t;if(klass)n.className=klass;return n}
+function link(to,t){const a=node('a',t);a.href=to;return a}
+function box(id,rows,render){const host=el(id);host.replaceChildren();if(!rows.length)host.append(node('p','該当なし'));for(const x of rows){const a=document.createElement('article');render(a,x);host.append(a)}}
+function event(s){const log=el('log');log.prepend(node('li',s));while(log.children.length>8)log.lastElementChild.remove()}
+const date=x=>x||'UNKNOWN';
+function update(){
+ const q=el('q').value.trim().toLowerCase(),p=el('p').value,s=el('s').value,r=el('r').value;
+ const rows=data.filter(x=>(!q||x.map(date).join(' ').toLowerCase().includes(q))&&(!p||x[1]===p)&&(!s||x[3]===s)&&(!r||x[4]===r));
+ el('summary').textContent=rows.length+' / '+data.length+' 件｜合成PASS '+rows.filter(x=>x[4]==='PASS').length+' 件｜HOLD '+rows.filter(x=>x[4]==='HOLD').length+' 件';
+ box('projects',[...new Set(rows.map(x=>x[1]))],(a,k)=>{const rr=rows.filter(x=>x[1]===k);a.append(node('h3',k),node('p',rr.length+' 件／HOLD '+rr.filter(x=>x[4]==='HOLD').length+' 件'))});
+ box('ev',rows,(a,x)=>{a.id='entry-'+x[0];a.tabIndex=-1;a.append(node('h3',x[0]+' · '+x[2]),node('p',x[1]+' / '+x[3]),node('p',x[4],'badge'),node('p',x[7]),link('#criteria','判定軸を見る'))});
+ box('deadlines',[...rows].sort((a,b)=>a[5]===b[5]?0:!a[5]?1:!b[5]?-1:a[5]<b[5]?-1:1),(a,x)=>a.append(node('h3','取得期限 '+date(x[5])+(!x[5]?'':x[5]<'2026-12-14'?'｜失効':x[5]<='2026-12-21'?'｜期限接近':'')),node('p','保持予定 '+date(x[6])),link('#entry-'+x[0],x[0]+' の根拠を見る')));
+ box('blocked',rows.filter(x=>x[4]==='HOLD'),(a,x)=>a.append(node('h3',x[0]+' · '+x[1]),node('p',x[7]),link('#entry-'+x[0],'証拠の所在を見る')));
+}
+for(const [id,index] of [['p',1],['s',3]])for(const v of new Set(data.map(x=>x[index]))){const n=node('option',v);n.value=v;el(id).append(n)}
+for(const id of ['q','p','s','r'])el(id).addEventListener(id==='q'?'input':'change',()=>{update();event('台帳の絞り込みを更新')});
+el('reset').addEventListener('click',()=>{for(const id of ['q','p','s','r'])el(id).value='';update();event('絞り込みを解除')});
+function capacity(){const n=82+Number(el('extra').value);el('cap').textContent='実使用 76% ｜ 有効な既存予約 6 GiB ｜ 予測 '+(el('fresh').value==='no'?'UNKNOWN · 再確認まで判断停止':n+'% · '+(n>100?'容量超過・停止':n>=90?'個別確認':n>=80?'警告':'範囲内'))}
+const generations={ok:'合成で一致｜下限28、候補28。復元候補として比較可能。確定ではない。',rollback:'HOLD｜台帳27は独立下限28未満。巻き戻りを検出。',missing:'UNKNOWN｜独立基準なし。最新性の確定を停止。',all:'UNKNOWN｜全基準が27へ巻き戻ると内部の一致だけでは検出できない。',swap:'HOLD｜照合時と確定直前の内容が不一致。',race:'HOLD｜確定済み世代が前提と異なる。候補は救済用として別管理。'};
+function generation(){el('generation').textContent=generations[el('case').value]}
+const candidates={same:['世代28 / 受領票A','世代29候補 / 受領票A + 補完候補','比較可。最新性と承認までは正式反映不可。'],mismatch:['審査時：受領票A','確定直前：受領票B','HOLD。表示上の世代が同じでも同じ対象ではない。'],dup:['Run試行A / 内容ハッシュX','Run試行B / 内容ハッシュX','別来歴。候補を統合・上書きしない。']};
+function candidate(){const c=candidates[el('cand').value];el('candidate').replaceChildren(node('p','基準：'+c[0]),node('p','比較：'+c[1]),node('p',c[2],'badge'))}
+for(const [ids,fn,label] of [[['extra','fresh'],capacity,'予測容量の前提を変更'],[['case'],generation,'世代の故障対照を変更'],[['cand'],candidate,'復元候補の比較を変更']])for(const id of ids)el(id).addEventListener('change',()=>{fn();event(label)});
+function engineSnapshot(){
+ try{
+   const d=JSON.parse(el('engine-view').textContent||'{}');
+   if(d.kind!=='EAM20_SYNTHETIC_PROJECTION')return;
+   const nums=v=>typeof v==='number'&&Number.isFinite(v)?String(v):'UNKNOWN';
+   el('native-cap').textContent='統合エンジンの固定合成対照：実使用率 '+nums(d.capacity.actualPct)+'% / 予約反映後 '+nums(d.capacity.projectedPct)+'% / 判定 '+d.capacity.projectedLevel;
+   const audit=el('native-audit');
+   audit.replaceChildren(node('h3','統合エンジンの合成監査'),node('p','本体の判定集計。原物の正式保全・現用台帳の最新性は含みません。'));
+   const list=document.createElement('ul');
+   for(const [code,total] of Object.entries(d.audit))list.append(node('li',code+'：'+nums(total)+' 件'));
+   list.append(node('li','読み取り専用の復元候補：'+nums(d.candidateCount)+' 件'));audit.append(list);
+   el('native-stage').textContent='統合エンジン：第1段階 '+d.stageOne+' / 最新性 '+d.recovery+'。';
+ }catch{el('native-audit').textContent='UNKNOWN｜出力を読み取れないため表示しません。'}
+}
+update();capacity();generation();candidate();engineSnapshot();event('合成データを読み込み（保存なし）');
+</script></html>

@@ -1,0 +1,12 @@
+{
+ "schema":"eam/common-capacity-receipt@1",
+ "sample":true,
+ "service":"DEMO",
+ "account_scope":"SYNTHETIC-POOL",
+ "measurement":{"state":"UNVERIFIED","basis":"NONE","observed_at":null,"valid_until":null,"total_bytes":null,"used_bytes":null,"free_bytes":null},
+ "committed_storage_bytes":null,
+ "pending_reservations":[],
+ "policy":{"inspection_days":31,"warning_percent":80,"prior_case_approval_percent":90,"strictest_applicable_rule_wins":true},
+ "admission_state":"HOLD_UNVERIFIED",
+ "note":"対象アカウントで共有し、保存先別の認定票が定める、より厳しい制限も守る。使用量、予約反映予測、追加予定を別表示。"
+}

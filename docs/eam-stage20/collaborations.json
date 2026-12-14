@@ -1,0 +1,115 @@
+{
+  "verified_at_utc": "2026-12-14T00:51:58.200Z",
+  "source": "GitHub connector direct issue read / public records only",
+  "posted": false,
+  "destinations": [
+    {
+      "label": "Storage Reliability Lab",
+      "repository_full_name": "tetsujisugimori-coder/storage-reliability-lab",
+      "number": 29,
+      "url": "https://github.com/tetsujisugimori-coder/storage-reliability-lab/issues/29",
+      "title": "共同研究共有：EAM第16次 保全・復元構造",
+      "state": "open",
+      "theme": "独立世代下限、照合・確定の原子性、隔離復元"
+    },
+    {
+      "label": "Execution Trust Lab",
+      "repository_full_name": "tetsujisugimori-coder/execution-trust-lab",
+      "number": 21,
+      "url": "https://github.com/tetsujisugimori-coder/execution-trust-lab/issues/21",
+      "title": "共同研究共有：EAM第16次 保全・復元構造",
+      "state": "open",
+      "theme": "照合時と確定時の同一性、古い判定を使用しない停止規則"
+    },
+    {
+      "label": "Actions Reliability Lab",
+      "repository_full_name": "tetsujisugimori-coder/github-actions-reliability-lab",
+      "number": 19,
+      "url": "https://github.com/tetsujisugimori-coder/github-actions-reliability-lab/issues/19",
+      "title": "共同研究：EAM第18次 正式CI原ログ取得経路",
+      "state": "open",
+      "theme": "権限別の既存Run原ログ経路、生成し直したログと原物の区別"
+    },
+    {
+      "label": "Codex Cloud Lab",
+      "repository_full_name": "tetsujisugimori-coder/Codex-Cloud-Lab",
+      "number": 89,
+      "url": "https://github.com/tetsujisugimori-coder/Codex-Cloud-Lab/issues/89",
+      "title": "共同研究：EAM第18次 正式CI原ログ取得経路",
+      "state": "open",
+      "theme": "Cloud CLIの認証可否と原ログ取得経路、制約の記録"
+    },
+    {
+      "label": "Codex Orchestration Lab",
+      "repository_full_name": "tetsujisugimori-coder/Codex-Orchestration-Lab",
+      "number": 31,
+      "url": "https://github.com/tetsujisugimori-coder/Codex-Orchestration-Lab/issues/31",
+      "title": "共同研究共有：EAM第16次 保全・復元構造",
+      "state": "open",
+      "theme": "#26の保全状態・別担当直接再取得。C1認定は中央の別審査"
+    },
+    {
+      "label": "Codex Sandbox研究",
+      "repository_full_name": "tetsujisugimori-coder/Codex-Sandbox-Research",
+      "number": 33,
+      "url": "https://github.com/tetsujisugimori-coder/Codex-Sandbox-Research/issues/33",
+      "title": "Stage 7-B1 P2-B 第2期: 独立authorityモデルとrollback拒否",
+      "state": "open",
+      "theme": "独立authorityを失った場合の同期巻き戻り検出限界"
+    },
+    {
+      "label": "Memo-Nexus",
+      "repository_full_name": "tetsujisugimori-coder/memo",
+      "number": 487,
+      "url": "https://github.com/tetsujisugimori-coder/memo/issues/487",
+      "title": "共同研究共有：EAM第16次 保全・復元構造",
+      "state": "open",
+      "theme": "回復証拠の保全と台帳復元。現用原稿・復旧工程とは非干渉"
+    },
+    {
+      "label": "Calculator Memo",
+      "repository_full_name": "tetsujisugimori-coder/calculator-memo",
+      "number": 157,
+      "url": "https://github.com/tetsujisugimori-coder/calculator-memo/issues/157",
+      "title": "共同研究共有：EAM第16次 保全・復元構造",
+      "state": "open",
+      "theme": "旧#147の期限失効後復元と#152の正式保全、二重計上防止"
+    },
+    {
+      "label": "Loading Museum",
+      "repository_full_name": "tetsujisugimori-coder/Loading-museum",
+      "number": 107,
+      "url": "https://github.com/tetsujisugimori-coder/Loading-museum/issues/107",
+      "title": "所有者方針：品質重視のWeb制作リファレンスと部品収集・開発",
+      "state": "open",
+      "theme": "掲載漏れと原物欠損の区別、最新性未証明で正本反映停止"
+    },
+    {
+      "label": "Intelligent UI Museum",
+      "repository_full_name": "tetsujisugimori-coder/intelligence-ui-museum",
+      "number": 135,
+      "url": "https://github.com/tetsujisugimori-coder/intelligence-ui-museum/issues/135",
+      "title": "共同研究共有：EAM第16次 保全・復元構造",
+      "state": "open",
+      "theme": "保全・復元・UNKNOWN・HOLDの状態表示を分離"
+    },
+    {
+      "label": "WebKit Compatibility Lab",
+      "repository_full_name": "tetsujisugimori-coder/webkit-compatibility-lab",
+      "number": 35,
+      "url": "https://github.com/tetsujisugimori-coder/webkit-compatibility-lab/issues/35",
+      "title": "Storage Reliability Lab 第5次研究成果の共有・共同研究",
+      "state": "open",
+      "theme": "読取専用表示のエンジン差、物理Safari未試験の明示"
+    },
+    {
+      "label": "Linux Power Lab",
+      "repository_full_name": "tetsujisugimori-coder/linux-power-lab",
+      "number": 1,
+      "url": "https://github.com/tetsujisugimori-coder/linux-power-lab/issues/1",
+      "title": "Memo-Nexus Learning Studio：教育教材・学習ノート共通基盤の構想記録",
+      "state": "open",
+      "theme": "外付けSSDはOmarchy導入、その後に内蔵単独起動と復元確認。EAMの物理認定とは別"
+    }
+  ]
+}

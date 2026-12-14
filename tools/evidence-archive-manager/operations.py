@@ -491,7 +491,11 @@ def main():
         data = import_n3(catalog.import_n2(data) if data.get("schema") == 2 else data)
     if args.workbench:
         data["cases"] = data.get("cases", []) + import_workbench(json.loads(args.workbench.read_text(encoding="utf-8")))
-    view = make_view(data, args.as_of)
+    if "integration" in data:
+        from integrated import build_view
+        view = build_view(data, args.as_of)
+    else:
+        view = make_view(data, args.as_of)
     if "legacyCopies" in data:
         view["legacyCopies"] = data["legacyCopies"]
     if args.public:

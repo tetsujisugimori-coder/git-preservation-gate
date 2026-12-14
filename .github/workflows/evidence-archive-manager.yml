@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
-      - run: python -m unittest -v test_eam test_snapshots test_catalog test_journal test_transfer test_operations test_intake test_media_probe test_ledger
+      - run: python -m unittest -v test_eam test_snapshots test_catalog test_journal test_transfer test_operations test_intake test_media_probe test_ledger test_integrated test_eam20_independent
         working-directory: tools/evidence-archive-manager
 
   browser:
@@ -58,3 +58,12 @@ jobs:
           python operations.py ops-example.json "$RUNNER_TEMP/eam-preview/operations-ledger.html" --as-of 2026-12-12 --public --ledger
           node ops-ledger-browser.cjs "$RUNNER_TEMP/eam-preview/operations-ledger.html" chromium
           node ops-ledger-browser.cjs "$RUNNER_TEMP/eam-preview/operations-ledger.html" webkit
+      - name: Stage 20 integrated review regression
+        working-directory: tools/evidence-archive-manager
+        run: |
+          python build_review_snapshot.py
+          git diff --exit-code -- EAM-20-Review-Center.html
+          node test_review_logic.cjs
+          export NODE_PATH="$RUNNER_TEMP/eam-browser/node_modules"
+          node reaudit-browser.cjs chromium
+          node reaudit-browser.cjs webkit

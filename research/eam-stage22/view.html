@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>{title}</title>
+<style>
+:root {{color-scheme:dark light;--bg:#101722;--surface:#182435;--text:#e7eef8;--line:#50627c;--accent:#83dfd2;--warn:#ffe092}}
+@media(prefers-color-scheme:light) {{:root {{--bg:#f1f6fa;--surface:#fff;--text:#132435;--line:#8295ab;--accent:#126653;--warn:#775300}}}}
+* {{box-sizing:border-box}}
+body {{margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 system-ui,sans-serif}}
+main,header>div {{width:min(100% - 1.25rem,72rem);margin:auto}}
+header {{border-bottom:1px solid var(--line);background:var(--surface);padding-block:1rem}}
+main {{padding-block:.6rem 1.5rem}}
+h1,h2,h3,p {{margin:.25rem 0 .65rem}}
+h1 {{font-size:clamp(1.55rem,5vw,2.5rem);line-height:1.25}}
+h2 {{font-size:1.35rem}}
+h3 {{font-size:1.05rem}}
+a {{color:var(--accent);overflow-wrap:anywhere}}
+:focus-visible {{outline:3px solid var(--accent);outline-offset:2px}}
+nav {{display:flex;flex-wrap:wrap;gap:.35rem .85rem;margin:.5rem 0 .8rem}}
+nav a {{display:inline-flex;min-height:44px;align-items:center}}
+section {{margin-block:.7rem;padding:clamp(.7rem,3vw,1.2rem);background:var(--surface);border:1px solid var(--line);border-radius:.55rem}}
+ol,ul {{padding-inline-start:1.35rem}}
+.controls {{display:grid;gap:.55rem;grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr));align-items:end}}
+label {{display:flex;flex-direction:column;min-width:0}}
+input,select,button {{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:.35rem;padding:.35rem .5rem;min-height:44px;width:100%}}
+button,summary {{cursor:pointer}}
+details {{border-top:1px solid var(--line);padding:.25rem 0}}
+details>summary {{min-height:44px;padding:.45rem .1rem;overflow-wrap:anywhere}}
+.record details {{background:var(--bg);padding:.1rem .55rem;border:1px solid var(--line);border-radius:.3rem;margin:.22rem 0}}
+dl {{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:.35rem .65rem;margin:.55rem 0}}
+dt {{font-weight:650}}
+dd {{margin:0;overflow-wrap:anywhere}}
+.badge {{font-weight:750;color:var(--warn)}}
+.project {{margin:.8rem 0}}
+#counts {{margin-top:.6rem}}
+[hidden] {{display:none!important}}
+@media(max-width:34rem) {{dl {{grid-template-columns:1fr;gap:.1rem}}dd {{margin:0 0 .5rem}}}}
+</style>
+</head>
+<body>
+<header><div><p>{audience} · 読取専用</p><h1>{title}</h1><p class="badge">{status}</p><p>{opening}</p></div></header>
+<main>
+<nav aria-label="ページ内"><a href="#catalogue">証拠を探す</a><a href="#latest">台帳の最新性</a><a href="#progress">工程・確認結果</a></nav>
+<section id="latest"><h2>台帳の最新性</h2><p class="badge">{latest}</p><p>参照世代 {generation} ｜ 参照日時 {timestamp}</p></section>
+<section id="catalogue"><h2>{catalogue}</h2>
+<noscript><p>絞り込みにはJavaScriptが必要です。各証拠の詳細はそのまま開けます。</p></noscript>
+<div class="controls" id="filters" hidden>
+<label>検索<input id="search" type="search" autocomplete="off"></label>
+<label>プロジェクト<select id="project">{project_options}</select></label>
+<label>証拠種別<select id="kind">{kind_options}</select></label>
+<label>保全判定<select id="state">{state_options}</select></label>
+<label>元の取得期限<select id="deadline"><option value="">すべて</option><option>期限接近</option><option>失効</option><option>期限不明</option><option>期限内</option></select></label>
+<label>監査所見<select id="audit"><option value="">すべて</option><option value="MISSING_LISTING">未掲載</option><option value="DUPLICATE">重複</option><option value="CONFLICT">不整合</option><option value="UNKNOWN">確認不能</option></select></label>
+<button type="button" id="clear">絞り込みを解除</button>
+</div>
+<p id="counts" aria-live="polite">{count} 件</p>
+<div id="entries">{projects}</div>
+</section>
+<section id="progress"><h2>工程・確認結果</h2>{details}</section>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const groups = [...document.querySelectorAll(".project")].map(group => ({{
+  group,
+  rows: [...group.querySelectorAll(".record")].map(record => ({{
+    record,
+    searchText: (group.dataset.project + " " + record.textContent).toLowerCase()
+  }}))
+}}));
+const total = groups.reduce((sum, current) => sum + current.rows.length, 0);
+const keys = ["project", "kind", "state", "deadline", "audit"];
+const controls = ["search", ...keys].map(byId);
+function filter() {{
+  const query = byId("search").value.trim().toLowerCase();
+  const criteria = Object.fromEntries(keys.map(key => [key, byId(key).value]));
+  let visible = 0;
+  for (const {{group, rows}} of groups) {{
+    let perProject = 0;
+    for (const {{record, searchText}} of rows) {{
+      const values = record.dataset;
+      record.hidden = !(searchText.includes(query) &&
+        (!criteria.project || group.dataset.project === criteria.project) &&
+        (!criteria.kind || values.kind === criteria.kind) &&
+        (!criteria.state || values.state === criteria.state) &&
+        (!criteria.deadline || values.deadline === criteria.deadline) &&
+        (!criteria.audit || values.audit.split(" ").includes(criteria.audit)));
+      if (!record.hidden) perProject++;
+    }}
+    group.hidden = perProject === 0;
+    visible += perProject;
+  }}
+  byId("counts").textContent = visible + " / " + total + " 件" + (visible ? "" : " · 該当なし");
+}}
+for (const control of controls) control.addEventListener(control.type === "search" ? "input" : "change", filter);
+byId("clear").addEventListener("click", () => {{
+  for (const control of controls) control.value = "";
+  filter();
+}});
+byId("filters").hidden = false;
+filter();
+</script>
+</body>
+</html>

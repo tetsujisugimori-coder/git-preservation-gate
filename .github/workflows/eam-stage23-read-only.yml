@@ -1,0 +1,67 @@
+name: EAM Stage 23 read-only validation
+on:
+  pull_request:
+    branches: [research/eam-stage20-unified-candidate]
+    paths:
+      - 'research/eam-stage22/**'
+      - '.github/workflows/eam-stage23-read-only.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Record actual checkout
+        run: git log -1 --format="%H %T"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Unit, contract and platform tests
+        working-directory: tools/evidence-archive-manager
+        run: python -m unittest -v test_eam test_snapshots test_catalog test_journal test_transfer test_operations test_intake test_media_probe test_ledger test_integrated test_eam20_independent
+      - name: Isolated fault and rollback tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/tools/evidence-archive-manager
+        run: python research/eam-stage22/test_reservation_trial.py
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Record actual checkout
+        run: git log -1 --format="%H %T"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install test browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/eam-browser" --no-audit --no-fund playwright@1.62.0
+          "$RUNNER_TEMP/eam-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Offline public and synthetic owner views
+        run: |
+          python research/eam-stage22/ci-fixtures.py "$RUNNER_TEMP/eam-fixtures"
+          export NODE_PATH="$RUNNER_TEMP/eam-browser/node_modules"
+          node research/eam-stage22/ci-browser.cjs "$RUNNER_TEMP/eam-fixtures" chromium
+          node research/eam-stage22/ci-browser.cjs "$RUNNER_TEMP/eam-fixtures" webkit

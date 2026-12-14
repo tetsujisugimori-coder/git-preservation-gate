@@ -1,0 +1,24 @@
+2026-12-14 13:56:17 JST
+fa7b5186c0ddf4a7b712813f26ff0593cdd43cc4
+00c87b8efb2705d6fc447e1553b2e43de8fd9fb7
+Linux-6.18.64-x86_64-with-glibc2.41
+3.12.16 3.53.1
+test_baseline_reproduces_duplicate_after_reservation_database_rollback (__main__.ReservationCases.test_baseline_reproduces_duplicate_after_reservation_database_rollback) ... ok
+test_capacity_80_and_90_thresholds_with_same_account (__main__.ReservationCases.test_capacity_80_and_90_thresholds_with_same_account) ... ok
+test_duplicate_distinct_identifier_vs_idempotent_retry (__main__.ReservationCases.test_duplicate_distinct_identifier_vs_idempotent_retry) ... ok
+test_ledger_only_rollback (__main__.ReservationCases.test_ledger_only_rollback) ... ok
+test_old_pending_state_after_confirmed_release_is_rejected (__main__.ReservationCases.test_old_pending_state_after_confirmed_release_is_rejected) ... ok
+test_process_interruption_after_local_commit_still_requires_recovery (__main__.ReservationCases.test_process_interruption_after_local_commit_still_requires_recovery) ... ok
+test_process_interruption_between_witness_prepare_and_local_commit (__main__.ReservationCases.test_process_interruption_between_witness_prepare_and_local_commit) ... ok
+test_reservation_database_rollback (__main__.ReservationCases.test_reservation_database_rollback) ... ok
+test_same_domain_joint_rollback_demonstrates_remaining_limitation (__main__.ReservationCases.test_same_domain_joint_rollback_demonstrates_remaining_limitation) ... ok
+test_simultaneous_reservations_share_one_account_capacity (__main__.ReservationCases.test_simultaneous_reservations_share_one_account_capacity) ... ok
+test_stale_capacity_stops_even_with_current_witness (__main__.ReservationCases.test_stale_capacity_stops_even_with_current_witness) ... ok
+test_unavailable_witness_stops_without_creating_a_fallback (__main__.ReservationCases.test_unavailable_witness_stops_without_creating_a_fallback) ... ok
+test_unsettled_completed_save_is_counted_until_verified_settlement (__main__.ReservationCases.test_unsettled_completed_save_is_counted_until_verified_settlement) ... ok
+test_unstarted_expiry_releases_capacity_pending_expiry_does_not (__main__.ReservationCases.test_unstarted_expiry_releases_capacity_pending_expiry_does_not) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.076s
+
+OK

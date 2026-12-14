@@ -1,0 +1,77 @@
+{
+  "schema": "eam-acquisition-capability@1",
+  "checkedAt": "2026-12-14T13:54:00+09:00",
+  "case": {
+    "repository": "tetsujisugimori-coder/git-preservation-gate",
+    "runId": 49033867612,
+    "attempt": 1,
+    "jobId": 150823970316,
+    "head": "3553667397bdb655ffa81b3d81f4c1c7080cdb3a",
+    "checkoutTree": "7b986bb4340737ce9ab15baa49ae152e50667fca",
+    "artifactCount": 0,
+    "sourceRetention": "UNKNOWN"
+  },
+  "routes": [
+    {
+      "environment": "Work Cloud/Linux", "basis": "MEASURED",
+      "authentication": "gh 2.46.0未認証・匿名API対照", "permissions": "既存認可セッション。fine-grained Actions: read、リポジトリ読み取り",
+      "run": "HTTP 200", "runZip": "403 Locationなし", "jobLog": "403 Locationなし", "artifactZip": "対象なし (0)",
+      "destination": "ワークスペース。配布原ZIPは0", "drive": "既存原物の直接読取り実測。新規原ZIP保存なし",
+      "library": "合成試料・成果物保存", "independentReadback": "既存Drive原物で成立、新規原ZIPは未実施",
+      "maxBytes": null, "fallback": "認可済みREST、既存認証のActions UI"
+    },
+    {
+      "environment": "GitHub連携", "basis": "MEASURED",
+      "authentication": "既存接続", "permissions": "接続の実効権限内。ZIPバイナリの実効権限は未確認",
+      "run": "Run・Job・Artifact一覧取得", "runZip": "汎用GETは本文空、ヘッダー及びZIPバイト引渡しなし",
+      "jobLog": "専用ツールで復号済み本文取得", "artifactZip": "専用ツールあり、対象Artifact 0で未検証",
+      "destination": "本文は連携応答", "drive": "バイナリ転送未試験", "library": "バイナリ転送未試験",
+      "independentReadback": "配布原ZIP未試験", "maxBytes": null, "fallback": "認可済みREST、Actions UI"
+    },
+    {
+      "environment": "クラウドブラウザー", "basis": "MEASURED",
+      "authentication": "GitHub既存ログイン", "permissions": "対象を閲覧し公式リンクを選択できる",
+      "run": "表示を確認", "runZip": "公式リンクあり。受領・転送未検証。完了確認操作はブラウザー制限",
+      "jobLog": "実checkoutのログ行を閲覧", "artifactZip": "対象なし (0)",
+      "destination": "Agentと共有できる完成ファイルは未確認", "drive": "今回の原ZIPは未試験",
+      "library": "今回の原ZIPは未試験", "independentReadback": "未試験", "maxBytes": null,
+      "fallback": "利用可能な認可済みREST/CLIの独立経路"
+    },
+    {
+      "environment": "GitHub Actions", "basis": "MEASURED_EXISTING_METADATA",
+      "authentication": "既存Run。新規ジョブ未起動", "permissions": "将来の検証は対象Actionsの読み取り権限を個別確認",
+      "run": "既存対象の成功確認", "runZip": "runner経由未試験", "jobLog": "runner経由未試験", "artifactZip": "runner経由未試験",
+      "destination": "未測定", "drive": "未試験", "library": "未試験", "independentReadback": "未試験",
+      "maxBytes": null, "fallback": "認可済みREST手順。照会目的での再Runは不要"
+    },
+    {
+      "environment": "Codex Cloud", "basis": "NOT_TESTED", "authentication": "別実行環境として未確認", "permissions": "未確認",
+      "run": null, "runZip": null, "jobLog": null, "artifactZip": null, "destination": null, "drive": null, "library": null,
+      "independentReadback": null, "maxBytes": null, "fallback": "既存の正規認証があるWork Cloud経路"
+    },
+    {
+      "environment": "Work Local", "basis": "NOT_TESTED", "authentication": "未確認", "permissions": "未確認",
+      "run": null, "runZip": null, "jobLog": null, "artifactZip": null, "destination": null, "drive": null, "library": null,
+      "independentReadback": null, "maxBytes": null, "fallback": "クラウド経路"
+    },
+    {
+      "environment": "Codex Local", "basis": "NOT_TESTED", "authentication": "未確認", "permissions": "未確認",
+      "run": null, "runZip": null, "jobLog": null, "artifactZip": null, "destination": null, "drive": null, "library": null,
+      "independentReadback": null, "maxBytes": null, "fallback": "クラウド経路"
+    },
+    {
+      "environment": "Windows（物理）", "basis": "NOT_TESTED", "authentication": "未確認", "permissions": "未確認",
+      "run": null, "runZip": null, "jobLog": null, "artifactZip": null, "destination": null, "drive": null, "library": null,
+      "independentReadback": null, "maxBytes": null, "fallback": "クラウド経路"
+    },
+    {
+      "environment": "Linux（物理）", "basis": "NOT_TESTED", "authentication": "未確認", "permissions": "未確認",
+      "run": null, "runZip": null, "jobLog": null, "artifactZip": null, "destination": null, "drive": null, "library": null,
+      "independentReadback": null, "maxBytes": null, "fallback": "Work Cloud/Linux（先頭行）"
+    }
+  ],
+  "notes": [
+    "null は未確認または未試験。配布ZIPの製品上限を推定していない。",
+    "既存Runの時刻・来歴、DL段階、ZIP検査、認定、保存、受領、独立照合は個別記録。"
+  ]
+}

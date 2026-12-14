@@ -1,0 +1,275 @@
+{
+  "record_purpose": "read-only LE research record, not a production ledger or receipt",
+  "observed_jst": "2026-12-14T20:18:25+09:00",
+  "repository": "tetsujisugimori-coder/Loading-museum",
+  "run_id": 48236119348,
+  "run_attempt": 1,
+  "run_conclusion": "failure",
+  "production_ledger_latestness": "UNKNOWN",
+  "production_write_count": 0,
+  "parent": {
+    "evidence_id": "LM-48236119348-attempt1-logs",
+    "source_qualification": "existing retained ZIP; fresh GitHub aggregate acquisition not established",
+    "original_acquired_at": null,
+    "retention_until": "2027-12-31",
+    "approved_destination_id": "GPG-DRIVE-LONG-RETENTION-001",
+    "restoration_status": "HOLD",
+    "unmapped_member_count": 0,
+    "job_ranges": [
+      {
+        "evidence_id": "LM-48236119348-attempt1-logs",
+        "repository": "tetsujisugimori-coder/Loading-museum",
+        "run_id": 48236119348,
+        "run_attempt": 1,
+        "job_id": 148071524638,
+        "job_conclusion": "success",
+        "provenance_status": "job_association_verified",
+        "member_count": 16,
+        "members": [
+          {
+            "zip_index": 15,
+            "path": "1_fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537).txt",
+            "crc32": "848c39bb"
+          },
+          {
+            "zip_index": 16,
+            "path": "fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537)/system.txt",
+            "crc32": "1f6243b7"
+          },
+          {
+            "zip_index": 17,
+            "path": "fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537)/1_Set up job.txt",
+            "crc32": "8d946a15"
+          },
+          {
+            "zip_index": 18,
+            "path": "fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537)/2_Initialize containers.txt",
+            "crc32": "ebedf39a"
+          },
+          {
+            "zip_index": 19,
+            "path": "fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537)/3_Run actions_checkout@v4.txt",
+            "crc32": "05693998"
+          },
+          {
+            "zip_index": 20,
+            "path": "fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537)/4_Run actions_checkout@v4.txt",
+            "crc32": "538e5127"
+          },
+          {
+            "zip_index": 21,
+            "path": "fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537)/5_Run actions_setup-node@v4.txt",
+            "crc32": "20edd1b4"
+          },
+          {
+            "zip_index": 22,
+            "path": "fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537)/6_Check actual HEAD, tree and clean checkout.txt",
+            "crc32": "96a57e17"
+          },
+          {
+            "zip_index": 23,
+            "path": "fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537)/7_Required full contract.txt",
+            "crc32": "3193f3d5"
+          },
+          {
+            "zip_index": 24,
+            "path": "fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537)/8_Chromium and WebKit real guide interaction.txt",
+            "crc32": "0c58330d"
+          },
+          {
+            "zip_index": 25,
+            "path": "fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537)/9_Run actions_upload-artifact@v4.txt",
+            "crc32": "3299879f"
+          },
+          {
+            "zip_index": 26,
+            "path": "fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537)/15_Post Run actions_setup-node@v4.txt",
+            "crc32": "46061f10"
+          },
+          {
+            "zip_index": 27,
+            "path": "fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537)/16_Post Run actions_checkout@v4.txt",
+            "crc32": "47e3fc28"
+          },
+          {
+            "zip_index": 28,
+            "path": "fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537)/17_Post Run actions_checkout@v4.txt",
+            "crc32": "375c9cd0"
+          },
+          {
+            "zip_index": 29,
+            "path": "fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537)/18_Stop containers.txt",
+            "crc32": "67730d11"
+          },
+          {
+            "zip_index": 30,
+            "path": "fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537)/19_Complete job.txt",
+            "crc32": "0effae87"
+          }
+        ],
+        "checkout_observations": [
+          {
+            "role": "candidate",
+            "head": "d4c991da206aba05436f9fa42560c408da1e7dd8",
+            "tree": "a30cafe8b23a8d3950dfde30e616d2f331d8e537",
+            "zip_member": "fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537)/6_Check actual HEAD, tree and clean checkout.txt",
+            "line_number_one_based": 14
+          },
+          {
+            "role": "harness",
+            "head": "ebd221f39861006dfa447a1c12bf6affa0fcd35e",
+            "tree": "5a5f137c9a9b7eb2d68002c01761f42e1142dce0",
+            "zip_member": "fixed (apple, d4c991da206aba05436f9fa42560c408da1e7dd8, a30cafe8b23a8d3950dfde30e616d2f331d8e537)/6_Check actual HEAD, tree and clean checkout.txt",
+            "line_number_one_based": 15
+          }
+        ],
+        "related_artifact_evidence_id": "LM-48236119348-16253040410"
+      },
+      {
+        "evidence_id": "LM-48236119348-attempt1-logs",
+        "repository": "tetsujisugimori-coder/Loading-museum",
+        "run_id": 48236119348,
+        "run_attempt": 1,
+        "job_id": 148071525096,
+        "job_conclusion": "failure",
+        "provenance_status": "job_association_verified",
+        "member_count": 15,
+        "members": [
+          {
+            "zip_index": 0,
+            "path": "0_fixed (mac, 9716db190532b0cf437d5ee2bfa54c3ca6ce972c, abc5183e3b9b7aa20677fbff51904bdb574f7e70).txt",
+            "crc32": "4f7f7bf4"
+          },
+          {
+            "zip_index": 1,
+            "path": "fixed (mac, 9716db190532b0cf437d5ee2bfa54c3ca6ce972c, abc5183e3b9b7aa20677fbff51904bdb574f7e70)/system.txt",
+            "crc32": "07fb67c5"
+          },
+          {
+            "zip_index": 2,
+            "path": "fixed (mac, 9716db190532b0cf437d5ee2bfa54c3ca6ce972c, abc5183e3b9b7aa20677fbff51904bdb574f7e70)/1_Set up job.txt",
+            "crc32": "c8639f02"
+          },
+          {
+            "zip_index": 3,
+            "path": "fixed (mac, 9716db190532b0cf437d5ee2bfa54c3ca6ce972c, abc5183e3b9b7aa20677fbff51904bdb574f7e70)/2_Initialize containers.txt",
+            "crc32": "b51e793e"
+          },
+          {
+            "zip_index": 4,
+            "path": "fixed (mac, 9716db190532b0cf437d5ee2bfa54c3ca6ce972c, abc5183e3b9b7aa20677fbff51904bdb574f7e70)/3_Run actions_checkout@v4.txt",
+            "crc32": "dd473c65"
+          },
+          {
+            "zip_index": 5,
+            "path": "fixed (mac, 9716db190532b0cf437d5ee2bfa54c3ca6ce972c, abc5183e3b9b7aa20677fbff51904bdb574f7e70)/4_Run actions_checkout@v4.txt",
+            "crc32": "d7bf8609"
+          },
+          {
+            "zip_index": 6,
+            "path": "fixed (mac, 9716db190532b0cf437d5ee2bfa54c3ca6ce972c, abc5183e3b9b7aa20677fbff51904bdb574f7e70)/5_Run actions_setup-node@v4.txt",
+            "crc32": "71fa9281"
+          },
+          {
+            "zip_index": 7,
+            "path": "fixed (mac, 9716db190532b0cf437d5ee2bfa54c3ca6ce972c, abc5183e3b9b7aa20677fbff51904bdb574f7e70)/6_Check actual HEAD, tree and clean checkout.txt",
+            "crc32": "4eb0db97"
+          },
+          {
+            "zip_index": 8,
+            "path": "fixed (mac, 9716db190532b0cf437d5ee2bfa54c3ca6ce972c, abc5183e3b9b7aa20677fbff51904bdb574f7e70)/7_Required full contract.txt",
+            "crc32": "6a3bcf93"
+          },
+          {
+            "zip_index": 9,
+            "path": "fixed (mac, 9716db190532b0cf437d5ee2bfa54c3ca6ce972c, abc5183e3b9b7aa20677fbff51904bdb574f7e70)/8_Chromium and WebKit real guide interaction.txt",
+            "crc32": "ea80d61b"
+          },
+          {
+            "zip_index": 10,
+            "path": "fixed (mac, 9716db190532b0cf437d5ee2bfa54c3ca6ce972c, abc5183e3b9b7aa20677fbff51904bdb574f7e70)/9_Run actions_upload-artifact@v4.txt",
+            "crc32": "7ba9bb62"
+          },
+          {
+            "zip_index": 11,
+            "path": "fixed (mac, 9716db190532b0cf437d5ee2bfa54c3ca6ce972c, abc5183e3b9b7aa20677fbff51904bdb574f7e70)/16_Post Run actions_checkout@v4.txt",
+            "crc32": "5dc66391"
+          },
+          {
+            "zip_index": 12,
+            "path": "fixed (mac, 9716db190532b0cf437d5ee2bfa54c3ca6ce972c, abc5183e3b9b7aa20677fbff51904bdb574f7e70)/17_Post Run actions_checkout@v4.txt",
+            "crc32": "36e61625"
+          },
+          {
+            "zip_index": 13,
+            "path": "fixed (mac, 9716db190532b0cf437d5ee2bfa54c3ca6ce972c, abc5183e3b9b7aa20677fbff51904bdb574f7e70)/18_Stop containers.txt",
+            "crc32": "d05d1efa"
+          },
+          {
+            "zip_index": 14,
+            "path": "fixed (mac, 9716db190532b0cf437d5ee2bfa54c3ca6ce972c, abc5183e3b9b7aa20677fbff51904bdb574f7e70)/19_Complete job.txt",
+            "crc32": "ffd9b71d"
+          }
+        ],
+        "checkout_observations": [
+          {
+            "role": "candidate",
+            "head": "9716db190532b0cf437d5ee2bfa54c3ca6ce972c",
+            "tree": "abc5183e3b9b7aa20677fbff51904bdb574f7e70",
+            "zip_member": "fixed (mac, 9716db190532b0cf437d5ee2bfa54c3ca6ce972c, abc5183e3b9b7aa20677fbff51904bdb574f7e70)/6_Check actual HEAD, tree and clean checkout.txt",
+            "line_number_one_based": 14
+          },
+          {
+            "role": "harness",
+            "head": "ebd221f39861006dfa447a1c12bf6affa0fcd35e",
+            "tree": "5a5f137c9a9b7eb2d68002c01761f42e1142dce0",
+            "zip_member": "fixed (mac, 9716db190532b0cf437d5ee2bfa54c3ca6ce972c, abc5183e3b9b7aa20677fbff51904bdb574f7e70)/6_Check actual HEAD, tree and clean checkout.txt",
+            "line_number_one_based": 15
+          }
+        ],
+        "related_artifact_evidence_id": "LM-48236119348-16252995024"
+      }
+    ],
+    "size_bytes": 111152,
+    "sha256": "94ad8be5ad340398dedf32f8d511ca593f5b62a1324a70301b4f803b827b4d88",
+    "zip_crc_valid_entries": 31,
+    "direct_compare_origin": "initial Library retained ZIP",
+    "drive_readback_all_bytes_equal": true
+  },
+  "related_original_artifacts": [
+    {
+      "evidence_id": "LM-48236119348-16253040410",
+      "artifact_id": 16253040410,
+      "job_id": 148071524638,
+      "job_conclusion": "success",
+      "checkout": {
+        "head": "d4c991da206aba05436f9fa42560c408da1e7dd8",
+        "tree": "a30cafe8b23a8d3950dfde30e616d2f331d8e537"
+      },
+      "original_acquired_at": null,
+      "restoration_status": "HOLD",
+      "size_bytes": 1147201,
+      "sha256": "5cf48bad263b7bfb6af59852103aeec67b6a2b5d5b90a4fc729993944ac518fe",
+      "zip_crc_valid_entries": 15,
+      "direct_compare_origin": "GitHub Actions official Artifact ZIP",
+      "drive_readback_all_bytes_equal": true
+    },
+    {
+      "evidence_id": "LM-48236119348-16252995024",
+      "artifact_id": 16252995024,
+      "job_id": 148071525096,
+      "job_conclusion": "failure",
+      "checkout": {
+        "head": "9716db190532b0cf437d5ee2bfa54c3ca6ce972c",
+        "tree": "abc5183e3b9b7aa20677fbff51904bdb574f7e70"
+      },
+      "original_acquired_at": null,
+      "restoration_status": "HOLD",
+      "size_bytes": 769248,
+      "sha256": "799676bec1a5f8a33f50cc7f46e3a5baf038942aedafff626f719e6cc50d14e9",
+      "zip_crc_valid_entries": 14,
+      "direct_compare_origin": "GitHub Actions official Artifact ZIP",
+      "drive_readback_all_bytes_equal": true
+    }
+  ]
+}

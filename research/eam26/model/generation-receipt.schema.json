@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EAM proposed independent generation witness",
+  "description": "Design candidate for LM. Satisfying this schema does not establish authenticity, freshness, current authority or independence.",
+  "type": "object",
+  "required": [
+    "schemaVersion", "ledgerId", "generation", "ledgerSha256",
+    "certificateSha256", "witnessId", "witnessedAt", "faultDomainId", "witnessReference"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "ledgerId": { "type": "string", "minLength": 1 },
+    "generation": { "type": "integer", "minimum": 0 },
+    "ledgerSha256": { "$ref": "#/$defs/sha256" },
+    "certificateSha256": { "$ref": "#/$defs/sha256" },
+    "witnessId": { "type": "string", "minLength": 1 },
+    "witnessedAt": { "type": "string", "format": "date-time" },
+    "faultDomainId": { "type": "string", "minLength": 1 },
+    "witnessReference": { "type": "string", "minLength": 1 }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

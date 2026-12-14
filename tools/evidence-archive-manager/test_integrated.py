@@ -7,6 +7,7 @@ import shutil
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -166,7 +167,7 @@ class Contract(unittest.TestCase):
         shutil.copyfile(self.local.path, old_db)
         self.witness_ticket = self.commit(self.prepared())["ticket"]
         self.floor = 2
-        with sqlite3.connect(self.local.path) as db:
+        with closing(sqlite3.connect(self.local.path)) as db, db:
             db.execute("UPDATE generations SET raw=? WHERE seq=2", (self.base,))
         with self.assertRaisesRegex(x.Stopped, "HASH_MISMATCH"):
             self.local.head()

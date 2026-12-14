@@ -1,4 +1,5 @@
 import hashlib, hmac, tempfile, unittest, shutil, sqlite3
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import integrated as I, journal
@@ -102,7 +103,7 @@ class Review(unittest.TestCase):
         self.assertEqual(self.trial.account('drive','account')['outstandingBytes'],8)
     def test_tampered_head_bytes_rejected_even_if_external_source_agrees(self):
         self.install(snapshot('新しい'))
-        with sqlite3.connect(self.trial.path) as db:
+        with closing(sqlite3.connect(self.trial.path)) as db, db:
             db.execute('UPDATE generations SET raw=? WHERE seq=2',(self.raw,))
         with self.assertRaises(I.Stopped):
             self.trial.prepare(snapshot('次の候補'),self.sources,self.w,lambda:self.sources)

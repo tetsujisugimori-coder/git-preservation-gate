@@ -19,6 +19,24 @@ def approved(*_):
     return True
 
 
+def interrupt_reservation(local, external, now, request, stage):
+    witness = ReservationWitness(external)
+    trial = WitnessedTrial(local, witness, clock=lambda: now)
+    prepare = witness.prepare
+
+    def end_after_prepare(token, pin):
+        prepare(token, pin)
+        os._exit(73)
+
+    if stage == "prepare":
+        hook = end_after_prepare
+    else:
+        def hook(*_):
+            os._exit(74)
+    with patch.object(witness, stage, hook):
+        trial.reserve(request, admit=approved, confirm=approved)
+
+
 class ReservationCases(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
@@ -150,18 +168,11 @@ class ReservationCases(unittest.TestCase):
         with self.assertRaisesRegex(integrated.Stopped, "RESERVATION_ROLLBACK_OR_CONFLICT"):
             self.account()
 
-    def test_process_interruption_between_witness_prepare_and_local_commit(self):
-        prepare = self.witness.prepare
-
-        def end_process_after_prepare(token, pin):
-            prepare(token, pin)
-            os._exit(73)
-
-        def worker():
-            with patch.object(self.witness, "prepare", end_process_after_prepare):
-                self.reserve()
-
-        process = get_context("fork").Process(target=worker)
+    def run_interrupted_reservation(self, stage, expected_exit):
+        process = get_context("spawn").Process(
+            target=interrupt_reservation,
+            args=(self.local, self.external, self.now, self.request(), stage),
+        )
         process.start()
         self.addCleanup(process.close)
         process.join(timeout=8)
@@ -169,25 +180,16 @@ class ReservationCases(unittest.TestCase):
             process.kill()
             process.join()
             self.fail("worker timed out")
-        self.assertEqual(process.exitcode, 73)
+        self.assertEqual(process.exitcode, expected_exit)
+
+    def test_process_interruption_between_witness_prepare_and_local_commit(self):
+        self.run_interrupted_reservation("prepare", 73)
         self.assertEqual(self.unguarded().account("drive", "synthetic-account")["outstandingBytes"], 0)
         with self.assertRaisesRegex(integrated.Stopped, "RESERVATION_RECOVERY_REQUIRED"):
             self.reserve("second")
 
     def test_process_interruption_after_local_commit_still_requires_recovery(self):
-        def worker():
-            with patch.object(self.witness, "publish", lambda *_: os._exit(74)):
-                self.reserve()
-
-        process = get_context("fork").Process(target=worker)
-        process.start()
-        self.addCleanup(process.close)
-        process.join(timeout=8)
-        if process.is_alive():
-            process.kill()
-            process.join()
-            self.fail("worker timed out")
-        self.assertEqual(process.exitcode, 74)
+        self.run_interrupted_reservation("publish", 74)
         self.assertEqual(self.unguarded().account("drive", "synthetic-account")["outstandingBytes"], 8)
         with self.assertRaisesRegex(integrated.Stopped, "RESERVATION_RECOVERY_REQUIRED"):
             self.reserve("second")

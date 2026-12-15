@@ -163,7 +163,10 @@ class PersistenceTests(unittest.TestCase):
             yield Anchor(self.initial, "outside", True)
             raise OSError("source vanished before complete result")
 
-        for provider in (lambda: None, lambda: [None], lazy_disconnection):
+        def malformed_version():
+            return [Anchor(Version("0", self.initial.sha256), "outside", True)]
+
+        for provider in (lambda: None, lambda: [None], lazy_disconnection, malformed_version):
             with self.subTest(provider=provider):
                 self.assertEqual(commit(self.db, receipt, data, QUALIFICATION, provider),
                                  "NO_TRUSTED_INDEPENDENT_ANCHOR")

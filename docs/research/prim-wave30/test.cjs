@@ -1,0 +1,17 @@
+const assert=require("node:assert/strict"), {clean,graph,key,pinned}=require("./prim.js");
+const d=require("./synthetic.json");
+const test=(name,f)=>{try{f();console.log("PASS", name)}catch(e){console.log("FAIL",name,e);process.exitCode=1}};
+test("cycle versus downstream",()=>{const g=graph(clean(d));assert.deepEqual(g.cycle,["synthetic/research#3","synthetic/research#4"]);assert.deepEqual(g.remaining,["synthetic/research#3","synthetic/research#4","synthetic/research#5"])});
+test("unaffected order",()=>assert.deepEqual(graph(clean(d)).order,["synthetic/research#1","synthetic/research#2"]));
+test("impact no duplicate",()=>assert.deepEqual(graph(clean(d)).impact("synthetic/research#1"),["synthetic/research#3","synthetic/research#4","synthetic/research#5"]));
+test("same text distinct PR",()=>assert.notEqual(key(d.rows[0]),key(d.rows[1])));
+for(const property of ["head","base","tree"])test(property+" change invalidates old selection",()=>assert.notEqual(key(d.rows[0]),key({...d.rows[0],[property]:"f".repeat(40)})));
+test("unknown SHA cannot select",()=>assert.equal(pinned(clean({...d,rows:d.rows.map(r=>({...r,head:null}))}).rows[0]),false));
+test("duplicate IDs rejected",()=>assert.throws(()=>clean({...d,rows:[...d.rows,d.rows[0]]})));
+test("duplicate edges rejected",()=>assert.throws(()=>clean({...d,edges:[...d.edges,d.edges[0]]})));
+test("dangling edge rejected",()=>assert.throws(()=>clean({...d,edges:[{...d.edges[0],to:"bad"}]})));
+test("unsupported input rejected",()=>assert.throws(()=>clean({...d,kind:"liveVerified"})));
+test("fake approvals discarded",()=>assert.equal(clean({...d,rows:d.rows.map(r=>({...r,eligible:true}))}).rows[0].eligible,undefined));
+test("no evidence means unknown",()=>assert.equal(clean({...d,edges:[{...d.edges[0],evidence:""}]}).edges[0].kind,"unknown"));
+test("dot-segment repo refused",()=>assert.throws(()=>clean({...d,rows:[{...d.rows[0],repo:"../.."}],edges:[]})));
+test("nonstring repo refused",()=>assert.throws(()=>clean({...d,rows:[{...d.rows[0],repo:["owner/repo"]}],edges:[]})));

@@ -1,0 +1,138 @@
+{
+  "kind": "synthetic",
+  "observedAt": "2026-12-16T21:20:00Z",
+  "rows": [
+    {
+      "repo": "synthetic/research",
+      "number": 1,
+      "head": "1111111111111111111111111111111111111111",
+      "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "title": "比較候補",
+      "classification": "B",
+      "risk": "R1",
+      "draft": true,
+      "ci": "UNKNOWN",
+      "review": "UNKNOWN",
+      "protection": "UNKNOWN",
+      "createdAt": "2026-12-06T00:00:00Z",
+      "blockers": [
+        "Draft",
+        "独立審査未確認"
+      ],
+      "next": "固定版を確認"
+    },
+    {
+      "repo": "synthetic/research",
+      "number": 2,
+      "head": "2222222222222222222222222222222222222222",
+      "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "title": "比較候補",
+      "classification": "B",
+      "risk": "R1",
+      "draft": true,
+      "ci": "UNKNOWN",
+      "review": "UNKNOWN",
+      "protection": "UNKNOWN",
+      "createdAt": "2026-12-06T00:00:00Z",
+      "blockers": [
+        "Draft",
+        "独立審査未確認"
+      ],
+      "next": "固定版を確認"
+    },
+    {
+      "repo": "synthetic/research",
+      "number": 3,
+      "head": "3333333333333333333333333333333333333333",
+      "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "title": "先行案",
+      "classification": "C",
+      "risk": "R2",
+      "draft": true,
+      "ci": "UNKNOWN",
+      "review": "UNKNOWN",
+      "protection": "UNKNOWN",
+      "createdAt": "2026-12-06T00:00:00Z",
+      "blockers": [
+        "Draft",
+        "独立審査未確認"
+      ],
+      "next": "固定版を確認"
+    },
+    {
+      "repo": "synthetic/research",
+      "number": 4,
+      "head": "4444444444444444444444444444444444444444",
+      "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "title": "先行案",
+      "classification": "C",
+      "risk": "R2",
+      "draft": true,
+      "ci": "UNKNOWN",
+      "review": "UNKNOWN",
+      "protection": "UNKNOWN",
+      "createdAt": "2026-12-06T00:00:00Z",
+      "blockers": [
+        "Draft",
+        "独立審査未確認"
+      ],
+      "next": "固定版を確認"
+    },
+    {
+      "repo": "synthetic/research",
+      "number": 5,
+      "head": "5555555555555555555555555555555555555555",
+      "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "title": "先行案",
+      "classification": "C",
+      "risk": "R2",
+      "draft": true,
+      "ci": "UNKNOWN",
+      "review": "UNKNOWN",
+      "protection": "UNKNOWN",
+      "createdAt": "2026-12-06T00:00:00Z",
+      "blockers": [
+        "Draft",
+        "独立審査未確認"
+      ],
+      "next": "固定版を確認"
+    }
+  ],
+  "edges": [
+    {
+      "from": "synthetic/research#1",
+      "to": "synthetic/research#3",
+      "kind": "dependency",
+      "evidence": "説明用に作った関係"
+    },
+    {
+      "from": "synthetic/research#3",
+      "to": "synthetic/research#4",
+      "kind": "dependency",
+      "evidence": "説明用に作った関係"
+    },
+    {
+      "from": "synthetic/research#4",
+      "to": "synthetic/research#3",
+      "kind": "dependency",
+      "evidence": "説明用に作った関係"
+    },
+    {
+      "from": "synthetic/research#4",
+      "to": "synthetic/research#5",
+      "kind": "dependency",
+      "evidence": "説明用に作った関係"
+    },
+    {
+      "from": "synthetic/research#1",
+      "to": "synthetic/research#2",
+      "kind": "conflict",
+      "evidence": "説明用に作った関係"
+    }
+  ]
+}

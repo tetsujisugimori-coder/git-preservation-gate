@@ -1,0 +1,16 @@
+PASS cycle versus downstream
+PASS unaffected order
+PASS impact no duplicate
+PASS same text distinct PR
+PASS head change invalidates old selection
+PASS base change invalidates old selection
+PASS tree change invalidates old selection
+PASS unknown SHA cannot select
+PASS duplicate IDs rejected
+PASS duplicate edges rejected
+PASS dangling edge rejected
+PASS unsupported input rejected
+PASS fake approvals discarded
+PASS no evidence means unknown
+PASS dot-segment repo refused
+PASS nonstring repo refused

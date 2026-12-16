@@ -104,6 +104,10 @@ def create_ledger(path):
         )""")
 
 
+class CheckpointConflict(ValueError):
+    """An audited local history conflicts with a separately retained checkpoint."""
+
+
 def audit(connection):
     """Recompute every retained generation and validate each materialized index."""
     parent = GENESIS
@@ -133,10 +137,21 @@ def audit(connection):
     return parent, previous, last
 
 
-def readback(path):
+def check_checkpoint(db, current, minimum):
+    if minimum is None or current.generation < minimum.generation:
+        return
+    entry = db.execute("SELECT digest FROM events WHERE generation=?", (minimum.generation,)).fetchone()
+    local_digest = GENESIS.sha256 if minimum.generation == 0 else entry[0] if entry else None
+    if local_digest != minimum.sha256:
+        raise CheckpointConflict("CHECKPOINT_NOT_IN_LEDGER_HISTORY")
+
+
+def readback(path, minimum=None):
     with closing(open_ledger(path, "ro")) as db:
         db.execute("BEGIN")
-        return audit(db)
+        snapshot = audit(db)
+        check_checkpoint(db, snapshot[0], minimum)
+        return snapshot
 
 
 def append(path, expected, receipt, content, provider, key, minimum, now):
@@ -149,6 +164,7 @@ def append(path, expected, receipt, content, provider, key, minimum, now):
             result, floor = observe(provider, key, minimum, now)
             if result != "OK":
                 return result
+            check_checkpoint(db, current, minimum)
             body = asdict(receipt)
             old = db.execute("SELECT generation, receipt FROM events WHERE operation_id=?",
                              (receipt.operation_id,)).fetchone()
@@ -184,6 +200,19 @@ def append(path, expected, receipt, content, provider, key, minimum, now):
             return "LOCAL_COMMIT_PENDING_ANCHOR"
     except sqlite3.Error:
         return "STORE_UNAVAILABLE"
+    except CheckpointConflict:
+        return "CHECKPOINT_NOT_IN_LEDGER_HISTORY"
+    except ValueError:
+        return "LEDGER_INVALID"
+
+
+def compare_live(path, minimum, snapshot):
+    try:
+        return "OK" if readback(path, minimum) == snapshot else "LEDGER_CHANGED_DURING_RECONCILE"
+    except sqlite3.Error:
+        return "STORE_UNAVAILABLE"
+    except CheckpointConflict:
+        return "CHECKPOINT_NOT_IN_LEDGER_HISTORY"
     except ValueError:
         return "LEDGER_INVALID"
 
@@ -191,7 +220,8 @@ def append(path, expected, receipt, content, provider, key, minimum, now):
 def reconcile(path, approved, provider, publish, key, minimum, now):
     """Complete an already committed tail through an external compare-and-swap."""
     try:
-        current, prior, tail = readback(path)
+        snapshot = readback(path)
+        current, prior, tail = snapshot
     except sqlite3.Error:
         return "STORE_UNAVAILABLE"
     except ValueError:
@@ -201,6 +231,9 @@ def reconcile(path, approved, provider, publish, key, minimum, now):
     if tail != approved:
         return "APPROVED_RECEIPT_MISMATCH"
     result, floor = observe(provider, key, minimum, now)
+    if result != "OK":
+        return result
+    result = compare_live(path, minimum, snapshot)
     if result != "OK":
         return result
     if floor == current:
@@ -214,6 +247,8 @@ def reconcile(path, approved, provider, publish, key, minimum, now):
     result, floor = observe(provider, key, minimum, now)
     if result != "OK":
         return result
+    if compare_live(path, minimum, snapshot) != "OK":
+        return "POST_PUBLISH_LEDGER_UNCONFIRMED"
     return "ANCHORED" if floor == current else "ANCHOR_WRITE_CONFLICT"
 
 

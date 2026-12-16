@@ -183,6 +183,54 @@ class DurableTests(unittest.TestCase):
         self.assertEqual(self.witness.fetch("check").version, GENESIS)
 
 
+    def test_13_authentic_competing_history_extends_past_retained_checkpoint(self):
+        branch_a_1 = self.append_and_finish(1)
+        self.db = self.root / "branch-b.db"
+        self.witness = SyntheticWitness(self.root / "branch-b-witness.db", KEY, clock)
+        create_ledger(self.db)
+        self.witness.create()
+        branch_b_1 = self.append_and_finish(2)
+        branch_b_2 = self.append_and_finish(3, branch_b_1)
+        next_receipt, content = make_record(4)
+        last_receipt, _ = make_record(3)
+        self.assertEqual(self.add(next_receipt, content, branch_b_2, branch_a_1),
+                         "CHECKPOINT_NOT_IN_LEDGER_HISTORY")
+        self.assertEqual(self.finish(last_receipt, branch_a_1),
+                         "CHECKPOINT_NOT_IN_LEDGER_HISTORY")
+        self.assertEqual(readback(self.db)[0], branch_b_2)
+
+    def test_14_restore_between_initial_readback_and_publish_stops(self):
+        backup = self.root / "initial.db"
+        shutil.copyfile(self.db, backup)
+        receipt, content = make_record(1)
+        self.assertEqual(self.add(receipt, content), "LOCAL_COMMIT_PENDING_ANCHOR")
+
+        def fetch_after_restore(challenge):
+            shutil.copyfile(backup, self.db)
+            return self.witness.fetch(challenge)
+
+        def must_not_publish(*_):
+            self.fail("Stale local ledger was published")
+
+        result = reconcile(self.db, receipt, fetch_after_restore, must_not_publish, KEY, GENESIS, clock)
+        self.assertEqual(result, "LEDGER_CHANGED_DURING_RECONCILE")
+        self.assertEqual(self.witness.fetch("check").version, GENESIS)
+
+    def test_15_restore_after_publish_reports_unconfirmed_local_state(self):
+        backup = self.root / "initial.db"
+        shutil.copyfile(self.db, backup)
+        receipt, content = make_record(1)
+        self.assertEqual(self.add(receipt, content), "LOCAL_COMMIT_PENDING_ANCHOR")
+
+        def publish_then_restore(old, new):
+            self.assertTrue(self.witness.update(old, new))
+            shutil.copyfile(backup, self.db)
+
+        self.assertEqual(self.finish(receipt, publish=publish_then_restore), "POST_PUBLISH_LEDGER_UNCONFIRMED")
+        self.assertEqual(self.witness.fetch("check").version.generation, 1)
+        self.assertEqual(readback(self.db)[0], GENESIS)
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--child":
         child(Path(sys.argv[2]))

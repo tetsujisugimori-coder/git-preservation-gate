@@ -1,0 +1,68 @@
+v24.24.0
+PASS R4 effects mislabeled R1 => RISK
+PASS required CI skipped => REQUIRED_CI
+PASS known failure relabeled NA => FAIL_MUST_REMAIN
+PASS prior checkout results => REQUIRED_CI
+PASS successor missing a prior item => INCOMPLETE_SUCCESSOR
+PASS unresolved issue => ISSUE_OPEN
+PASS unreviewed auto-deploy => SIDE_EFFECT
+PASS inherited HOLD => HOLD_OR_UNKNOWN
+PASS register expires at boundary => STALE_REGISTER
+PASS approval for different action => APPROVAL_SCOPE
+PASS linked issue closure unknown => SIDE_EFFECT
+PASS base changed => APPROVAL_SCOPE
+PASS unobserved failure state => FAIL_STATUS_UNKNOWN
+PASS same CI receipt different scope => REQUIRED_CI
+PASS blanket side-effect permission => SIDE_EFFECT
+PASS separately scoped Pages approval => no modeled blockers
+PASS activation unsupported => UNKNOWN_OPERATION
+PASS whitespace-only nonapplicability evidence => INVALID_CI_WAIVER
+PASS CI applicability UNKNOWN => CI_APPLICABILITY
+PASS unresolved known failure => KNOWN_FAIL
+PASS duplicate issue requires successor ref => ISSUE_OPEN
+PASS valid duplicate issue control => no modeled blockers
+PASS valid scoped hypothetical control => no modeled blockers
+PASS nonrequired with basis => no modeled blockers
+PASS review does not require operation approval => no modeled blockers
+25/25 synthetic controls only
+PASS normal => NO_MODELED_BLOCKERS  residuals=0
+PASS nonblocking document => NO_MODELED_BLOCKERS  residuals=1
+PASS nonblocking existing unrelated fail retained => NO_MODELED_BLOCKERS  residuals=1
+PASS nonblocking EAM unknown retained => NO_MODELED_BLOCKERS  residuals=1
+PASS nonblocking research incomplete => NO_MODELED_BLOCKERS  residuals=1
+PASS unresolved purpose => HOLD PURPOSE_UNCONFIRMED residuals=0
+PASS no purpose evidence => HOLD PURPOSE_UNCONFIRMED residuals=0
+PASS purpose other pin => HOLD PURPOSE_UNCONFIRMED residuals=0
+PASS technical UNKNOWN => HOLD TECHNICAL_UNCONFIRMED residuals=0
+PASS inventory absent => HOLD CONDITION_INVENTORY_UNKNOWN residuals=0
+PASS missing conditions array => HOLD CONDITION_INVENTORY_UNKNOWN residuals=0
+PASS mandatory preservation => HOLD CONDITION_BLOCKS:doc residuals=0
+PASS unknown mandatory => HOLD CONDITION_BLOCKS:doc residuals=0
+PASS unknown dependency => HOLD CONDITION_BLOCKS:doc residuals=0
+PASS direct dependency => HOLD CONDITION_BLOCKS:doc residuals=0
+PASS blank dependency basis => HOLD CONDITION_BLOCKS:doc residuals=0
+PASS missing followup => NO_MODELED_BLOCKERS  residuals=1
+PASS missing deadline => NO_MODELED_BLOCKERS  residuals=1
+PASS missing owner => NO_MODELED_BLOCKERS  residuals=1
+PASS wrong residual pin => HOLD INVALID_CONDITION residuals=0
+PASS duplicate condition => HOLD INVALID_CONDITION residuals=1
+PASS unknown status => HOLD INVALID_CONDITION residuals=0
+PASS old HOLD retained => HOLD HOLD_OR_UNKNOWN residuals=1
+PASS old FAIL retained => HOLD KNOWN_FAIL residuals=1
+PASS required CI fail => HOLD REQUIRED_CI residuals=0
+PASS automatic deploy unknown => HOLD SIDE_EFFECT residuals=0
+PASS issue closure unknown => HOLD SIDE_EFFECT residuals=0
+PASS changed scope => HOLD FIXED_SCOPE residuals=0
+PASS approval pending => APPROVAL_PENDING  residuals=0
+PASS approval wrong operation => APPROVAL_PENDING  residuals=0
+PASS stale register => HOLD STALE_REGISTER residuals=0
+PASS unknown risk => HOLD RISK residuals=0
+PASS old failure state unknown => HOLD FAIL_STATUS_UNKNOWN residuals=0
+PASS unknown reuse => HOLD REGISTER_REUSE_UNKNOWN residuals=0
+PASS actions unknown => HOLD ACTIONS_SIDE_EFFECT residuals=0
+PASS actions approval missing => HOLD ACTIONS_SIDE_EFFECT residuals=0
+PASS actions approval wrong scope => HOLD ACTIONS_SIDE_EFFECT residuals=0
+PASS actions approval valid => NO_MODELED_BLOCKERS  residuals=0
+PASS invalid CI pin => HOLD REQUIRED_CI residuals=0
+PASS nonmerge remains legacy => OUTSIDE_MERGE_PROTOTYPE UNKNOWN_OPERATION residuals=0
+40/40 synthetic controls plus 3 warning/retention assertions; no operational permit.

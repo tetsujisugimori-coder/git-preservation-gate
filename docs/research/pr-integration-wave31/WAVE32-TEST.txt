@@ -1,0 +1,26 @@
+PASS R4 effects mislabeled R1 => RISK
+PASS required CI skipped => REQUIRED_CI
+PASS known failure relabeled NA => FAIL_MUST_REMAIN
+PASS prior checkout results => REQUIRED_CI
+PASS successor missing a prior item => INCOMPLETE_SUCCESSOR
+PASS unresolved issue => ISSUE_OPEN
+PASS unreviewed auto-deploy => SIDE_EFFECT
+PASS inherited HOLD => HOLD_OR_UNKNOWN
+PASS register expires at boundary => STALE_REGISTER
+PASS approval for different action => APPROVAL_SCOPE
+PASS linked issue closure unknown => SIDE_EFFECT
+PASS base changed => APPROVAL_SCOPE
+PASS unobserved failure state => FAIL_STATUS_UNKNOWN
+PASS same CI receipt different scope => REQUIRED_CI
+PASS blanket side-effect permission => SIDE_EFFECT
+PASS separately scoped Pages approval => no modeled blockers
+PASS activation unsupported => UNKNOWN_OPERATION
+PASS whitespace-only nonapplicability evidence => INVALID_CI_WAIVER
+PASS CI applicability UNKNOWN => CI_APPLICABILITY
+PASS unresolved known failure => KNOWN_FAIL
+PASS duplicate issue requires successor ref => ISSUE_OPEN
+PASS valid duplicate issue control => no modeled blockers
+PASS valid scoped hypothetical control => no modeled blockers
+PASS nonrequired with basis => no modeled blockers
+PASS review does not require operation approval => no modeled blockers
+25/25 synthetic controls only

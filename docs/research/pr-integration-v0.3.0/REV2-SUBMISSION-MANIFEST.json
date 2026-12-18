@@ -1,0 +1,79 @@
+[
+  {
+    "source": "31-本文-改訂候補.md",
+    "path": "docs/research/pr-integration-v0.3.0/PR-Integration-Standard-v0.3.0.md",
+    "source_sha256": "03bcf08a291e25c5084a8476a8d3a3aa46e77122ac398faef5547da3276a236f",
+    "submitted_sha256": "03bcf08a291e25c5084a8476a8d3a3aa46e77122ac398faef5547da3276a236f",
+    "byte_equal": true
+  },
+  {
+    "source": "32-追補-改訂候補.md",
+    "path": "docs/research/pr-integration-v0.3.0/FINAL-ADOPTION-CANDIDATE.md",
+    "source_sha256": "535a514ef055d1425e9038799741382aa060ad3971f679fb11fd5337f2f581df",
+    "submitted_sha256": "535a514ef055d1425e9038799741382aa060ad3971f679fb11fd5337f2f581df",
+    "byte_equal": true
+  },
+  {
+    "source": "decision-model.cjs",
+    "path": "docs/research/pr-integration-v0.3.0/decision-model.cjs",
+    "source_sha256": "a7c9c5eb33a03b6e9b791d841f5f286b028fb081687aef16473e6e453517fba7",
+    "submitted_sha256": "a7c9c5eb33a03b6e9b791d841f5f286b028fb081687aef16473e6e453517fba7",
+    "byte_equal": true
+  },
+  {
+    "source": "decision-model.test.cjs",
+    "path": "docs/research/pr-integration-v0.3.0/decision-model.test.cjs",
+    "source_sha256": "b69074f81dd82064db206a629adf8a57797326cb90d091b6492a7de8a00969fd",
+    "submitted_sha256": "b69074f81dd82064db206a629adf8a57797326cb90d091b6492a7de8a00969fd",
+    "byte_equal": true
+  },
+  {
+    "source": "decision-model-v030-prototype.cjs",
+    "path": "docs/research/pr-integration-v0.3.0/decision-model-v030-prototype.cjs",
+    "source_sha256": "26b98642aad6bcbde0503ef1cf78af08d6d78c1b1bda42d5d11b4a6e6497a849",
+    "submitted_sha256": "26b98642aad6bcbde0503ef1cf78af08d6d78c1b1bda42d5d11b4a6e6497a849",
+    "byte_equal": true
+  },
+  {
+    "source": "decision-model-v030-prototype.test.cjs",
+    "path": "docs/research/pr-integration-v0.3.0/decision-model-v030-prototype.test.cjs",
+    "source_sha256": "f327cd615abbe3514bf0a77ea50d01058ba8b8f06aa21bd761efb1e131209492",
+    "submitted_sha256": "f327cd615abbe3514bf0a77ea50d01058ba8b8f06aa21bd761efb1e131209492",
+    "byte_equal": true
+  },
+  {
+    "source": "SYNTHETIC-TEST.txt",
+    "path": "docs/research/pr-integration-v0.3.0/SYNTHETIC-TEST.txt",
+    "source_sha256": "c406bac9b193b80da60497a9001255e73ec05da3ec20cbae877bbadb77bae585",
+    "submitted_sha256": "c406bac9b193b80da60497a9001255e73ec05da3ec20cbae877bbadb77bae585",
+    "byte_equal": true
+  },
+  {
+    "source": "independent-model-review/adversarial-review-rev2.cjs",
+    "path": "docs/research/pr-integration-v0.3.0/independent-model-review/adversarial-review-rev2.cjs",
+    "source_sha256": "4e0057a6caa90ea3f35a24a5a47f98f2c478b167a483057a7df093aad7b3a2b2",
+    "submitted_sha256": "4e0057a6caa90ea3f35a24a5a47f98f2c478b167a483057a7df093aad7b3a2b2",
+    "byte_equal": true
+  },
+  {
+    "source": "independent-model-review/INDEPENDENT-REV2-REVIEW.md",
+    "path": "docs/research/pr-integration-v0.3.0/independent-model-review/INDEPENDENT-REV2-REVIEW.md",
+    "source_sha256": "54763ef3dea6732dec81f4700e579b937c85768a91aa43c894f1c36f4d4127a5",
+    "submitted_sha256": "54763ef3dea6732dec81f4700e579b937c85768a91aa43c894f1c36f4d4127a5",
+    "byte_equal": true
+  },
+  {
+    "source": "independent-model-review/INDEPENDENT-MODEL-REVIEW.md",
+    "path": "docs/research/pr-integration-v0.3.0/independent-model-review/INDEPENDENT-MODEL-REVIEW.md",
+    "source_sha256": "159f7a398994f3a6a604a151b32dd5c5337ebf3afbd29d93c5c9abd440f870c5",
+    "submitted_sha256": "159f7a398994f3a6a604a151b32dd5c5337ebf3afbd29d93c5c9abd440f870c5",
+    "byte_equal": true
+  },
+  {
+    "source": "中央保全規約-第5原則-改訂候補.md",
+    "path": "docs/v0.6.0/policy.md",
+    "source_sha256": "9c2c813ca5f22ddd32a7e5e3255c1181c3acfdba16f4483ba6a597e9ef31c1f5",
+    "submitted_sha256": "977f72bb241cbe63bb8c05d2d3ef5fd9cfa74f4831b088350cee609534642ea1",
+    "byte_equal": false
+  }
+]

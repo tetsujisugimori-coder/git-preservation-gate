@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EAM25 独立照合票",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,96}$"
+    },
+    "evidenceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "receiptId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,96}$"
+    },
+    "direct": {
+      "const": true
+    },
+    "fromStoreId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,96}$"
+    },
+    "verifier": {
+      "type": "string",
+      "minLength": 1
+    },
+    "retrievedAt": {
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      ]
+    },
+    "checkedAt": {
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      ]
+    },
+    "result": {
+      "enum": [
+        "PASS",
+        "FAIL"
+      ]
+    },
+    "mismatches": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "size",
+          "sha256",
+          "zip",
+          "bytes",
+          "provenance",
+          "evidence"
+        ]
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "id",
+    "evidenceId",
+    "receiptId",
+    "direct",
+    "fromStoreId",
+    "verifier",
+    "retrievedAt",
+    "checkedAt",
+    "result",
+    "mismatches"
+  ],
+  "additionalProperties": true,
+  "if": {
+    "properties": {
+      "result": {
+        "const": "PASS"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "bytes",
+      "sha256",
+      "zipValid",
+      "crcPassed",
+      "crcTotal",
+      "sizeMatch",
+      "sha256Match",
+      "zipMatch",
+      "fullBytesMatch",
+      "provenanceMatch"
+    ],
+    "properties": {
+      "bytes": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "sha256": {
+        "type": "string",
+        "pattern": "^[0-9A-Fa-f]{64}$"
+      },
+      "zipValid": {
+        "type": "boolean",
+        "const": true
+      },
+      "crcPassed": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "crcTotal": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "sizeMatch": {
+        "type": "boolean",
+        "const": true
+      },
+      "sha256Match": {
+        "type": "boolean",
+        "const": true
+      },
+      "zipMatch": {
+        "type": "boolean",
+        "const": true
+      },
+      "fullBytesMatch": {
+        "type": "boolean",
+        "const": true
+      },
+      "provenanceMatch": {
+        "type": "boolean",
+        "const": true
+      },
+      "mismatches": {
+        "maxItems": 0
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "mismatches": {
+        "minItems": 1
+      }
+    }
+  },
+  "description": "PASSは照合に必要な値と一致判定をすべて要求する。FAILは対象・担当・時刻・不一致の記録を必須とし、失敗時の観測値は欠損や不正な値もそのまま保持する。"
+}

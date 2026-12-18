@@ -1,0 +1,129 @@
+{
+  "version": "1.0.0",
+  "scope": "隔離台帳",
+  "initial": "review",
+  "final": "complete",
+  "states": [
+    {
+      "id": "review",
+      "label": "依頼内容確認待ち",
+      "commands": [
+        "confirm"
+      ]
+    },
+    {
+      "id": "acquisition",
+      "label": "原証拠取得待ち",
+      "commands": [
+        "acquire"
+      ]
+    },
+    {
+      "id": "classification",
+      "label": "証拠分類待ち",
+      "commands": [
+        "classify"
+      ]
+    },
+    {
+      "id": "destination",
+      "label": "保存先適格性確認待ち",
+      "commands": [
+        "qualify"
+      ]
+    },
+    {
+      "id": "capacity",
+      "label": "容量確認待ち",
+      "commands": [
+        "capacity"
+      ]
+    },
+    {
+      "id": "save",
+      "label": "保存待ち",
+      "commands": [
+        "save"
+      ]
+    },
+    {
+      "id": "independent",
+      "label": "独立再取得待ち",
+      "commands": [
+        "readback"
+      ]
+    },
+    {
+      "id": "bytes",
+      "label": "全バイト照合待ち",
+      "commands": [
+        "verify"
+      ]
+    },
+    {
+      "id": "ledger",
+      "label": "台帳登録審査待ち",
+      "commands": [
+        "compare"
+      ]
+    },
+    {
+      "id": "conflict",
+      "label": "世代競合解消待ち",
+      "commands": [
+        "reconcile"
+      ]
+    },
+    {
+      "id": "approval",
+      "label": "所有者承認待ち",
+      "commands": [
+        "approve",
+        "commit"
+      ]
+    },
+    {
+      "id": "complete",
+      "label": "完了",
+      "commands": []
+    }
+  ],
+  "verdicts": [
+    "PENDING",
+    "PASS",
+    "PARTIAL",
+    "FAIL",
+    "HOLD",
+    "UNKNOWN",
+    "NOT_TESTED"
+  ],
+  "independentChecks": [
+    "direct",
+    "fromStoreId",
+    "verifier",
+    "sizeMatch",
+    "sha256Match",
+    "fullBytesMatch",
+    "zipMatch",
+    "provenanceMatch"
+  ],
+  "reviewChecks": [
+    "atomicTransaction",
+    "ledgerGeneration",
+    "independentFloor",
+    "rowsSnapshot",
+    "candidateSnapshot",
+    "approvalSnapshot",
+    "canWrite"
+  ],
+  "stateAndVerdictAreIndependent": true,
+  "productionReservationEnabled": false,
+  "retry": {
+    "generationConflict": "reconcile",
+    "candidateChanged": "reconcile",
+    "capacityChanged": "capacity",
+    "failedVerification": "independent"
+  },
+  "terminalWrite": "one isolated row, after approval and verification",
+  "supportedInput": "EAM-25-Request-Schema.json"
+}

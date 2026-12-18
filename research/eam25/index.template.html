@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>EAM 第25次 手動保全管理</title>
+<style>
+<!-- EAM25:CSS -->
+</style>
+</head>
+<body>
+<a class="skip" href="#main">本文へ移動</a>
+<header class="masthead">
+  <div class="frame masthead-inner">
+    <a class="brand" href="#dashboard" aria-label="Evidence Archive Manager ダッシュボード"><span class="brand-icon" aria-hidden="true">E</span><span>Evidence Archive Manager</span></a>
+    <span class="environment">第25次 · 隔離版</span>
+  </div>
+</header>
+<div class="frame shell">
+  <aside class="rail" aria-label="画面メニュー">
+    <nav aria-label="画面">
+      <a href="#dashboard">概要</a>
+      <a href="#requests">保全依頼</a>
+      <a href="#work">作業待ち</a>
+      <a href="#receipts">受領票・照合票</a>
+      <a href="#ledger">台帳審査</a>
+      <a href="#lab">故障実験</a>
+      <a href="#casebook">事例集</a>
+    </nav>
+    <div class="rail-status">
+      <strong>試験用データ</strong>
+      <p>外部保存先と現用台帳への接続はありません。</p>
+      <p id="storage-status" role="status">隔離ストレージを確認中</p>
+    </div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <section id="dashboard" class="hero" aria-labelledby="main-heading">
+      <div>
+        <p class="eyebrow">第3段階 · 手動保全管理</p>
+        <h1 id="main-heading">保全作業ダッシュボード</h1>
+        <p class="lead">依頼から独立照合、台帳登録審査までの進捗を確認できます。</p>
+      </div>
+      <a class="action primary" href="#requests">保全依頼を追加</a>
+    </section>
+    <dl id="metrics" class="metrics" aria-label="保全状況"></dl>
+    <div class="notice" id="operation-result" role="status" aria-live="polite" hidden></div>
+
+    <section class="card" aria-labelledby="project-title">
+      <div class="section-head"><h2 id="project-title">プロジェクト別保全状況</h2></div>
+      <div id="project-summary"></div>
+    </section>
+
+    <section class="card" id="requests" aria-labelledby="requests-title">
+      <div class="section-head"><div><h2 id="requests-title">保全依頼の受付</h2><p class="muted">隔離試験用の参照だけを入力してください。</p></div><button id="request-reset" type="button" hidden>新規入力へ戻る</button></div>
+      <form id="request-form">
+        <div id="request-fields" class="field-grid"></div>
+        <div class="form-actions"><button type="submit" class="primary" id="request-submit">依頼を受付</button><button type="button" id="demo-fill">合成例を入力</button><span id="request-mode" class="muted"></span></div>
+      </form>
+    </section>
+
+    <section class="card" id="work" aria-labelledby="work-title">
+      <div class="section-head"><div><h2 id="work-title">作業待ち</h2><p class="muted">各依頼の作業状態、判定、次の作業を確認できます。</p></div></div>
+      <div class="filter-bar">
+        <label>検索<input id="queue-search" type="search" placeholder="依頼ID、Run IDなど"></label>
+        <label>プロジェクト<select id="queue-project"><option value="">すべて</option></select></label>
+        <label>担当者<select id="queue-assignee"><option value="">すべて</option></select></label>
+        <label>優先度<select id="queue-priority"><option value="">すべて</option></select></label>
+        <label>表示<select id="queue-mode"><option value="">すべて</option><option value="due">期限接近</option><option value="unknown">取得期限不明</option><option value="hold">停止中</option><option value="next">次の作業あり</option><option value="done">完了済み</option></select></label>
+        <label>停止理由<select id="queue-reason"><option value="">すべて</option></select></label>
+      </div>
+      <div id="queue-rows"></div>
+      <div id="work-detail" class="inset" hidden></div>
+    </section>
+
+    <section class="card" id="receipts" aria-labelledby="receipts-title">
+      <div class="section-head"><h2 id="receipts-title">保存受領票・独立照合票</h2></div>
+      <div id="receipt-detail"></div>
+    </section>
+
+    <section class="card" id="ledger" aria-labelledby="ledger-title">
+      <div class="section-head"><div><h2 id="ledger-title">台帳登録審査</h2><p class="muted">隔離台帳の世代と、選択中の候補を表示します。</p></div></div>
+      <div id="ledger-detail"></div>
+    </section>
+
+    <section class="card" id="lab" aria-labelledby="lab-title">
+      <div class="section-head"><div><h2 id="lab-title">故障実験室</h2><p class="muted">作業中のデータから独立した対照を実行します。</p></div></div>
+      <form id="lab-form" class="form-actions">
+        <label>検証する対照<select id="lab-fault"></select></label>
+        <button id="lab-run" class="primary" type="submit">対照を実行</button>
+      </form>
+      <div id="lab-result" class="inset" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="card" id="casebook" aria-labelledby="casebook-title">
+      <div class="section-head"><div><h2 id="casebook-title">保全事例集</h2><p class="muted">履歴を参照し、許可された事例を隔離試験に読み込めます。</p></div></div>
+      <div id="casebook-list"></div>
+    </section>
+  </main>
+</div>
+<noscript><p class="frame notice">保全依頼と試験の操作にはJavaScriptが必要です。</p></noscript>
+<script>
+<!-- EAM25:ENGINE -->
+</script>
+<script>
+<!-- EAM25:CASES -->
+</script>
+<script>
+<!-- EAM25:UI -->
+</script>
+</body>
+</html>

@@ -36,6 +36,12 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(self.data)
 
+    def test_duplicate_purpose_is_rejected(self):
+        original = self.data["recognitions"][0]
+        self.data["recognitions"].append(dict(original, recognition_id="duplicate", status="HOLD"))
+        with self.assertRaisesRegex(ValueError, "複数の現行判定"):
+            validate(self.data)
+
     def test_conflicting_evidence_identity_is_rejected(self):
         self.data["copies"][1]["sha256"] = "c" * 64
         with self.assertRaises(ValueError):

@@ -7,18 +7,23 @@ import re
 import tempfile
 import webbrowser
 from collections import Counter, defaultdict
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import journal
 import snapshots
 
 PROVIDERS = {
     "DRIVE": "Google Drive", "SPACE": "ChatGPT Space", "LIBRARY": "ChatGPT Library",
     "VAULT": "Evidence Vault", "ARCHIVE": "Artifact Archive", "ONEDRIVE": "OneDrive",
-    "ACTIONS": "GitHub Actions", "LOCAL": "ローカル", "NAS": "NAS",
+    "ACTIONS": "GitHub Actions", "GITHUB": "GitHub", "LOCAL": "ローカル", "NAS": "NAS",
 }
-AVAILABILITY = {"CONNECTED", "OFFLINE", "UNREACHABLE", "UNKNOWN"}
+AVAILABILITY = {
+    "CONNECTED": "接続済み", "OFFLINE": "オフライン", "NOT_CONNECTED": "未接続",
+    "UNREACHABLE": "接続不能", "AUTH_FAILURE": "認証不能", "ACCESS_DENIED": "アクセス拒否",
+    "UNKNOWN": "接続未確認",
+}
 RETRIEVAL = {"UNKNOWN", "NOT_TESTED", "RETRIEVED", "MISSING", "MISMATCH"}
 ORIGINS = {"MANUAL", "DIRECT"}
 HEX = re.compile(r"[0-9a-f]{64}\Z")
@@ -75,15 +80,18 @@ def validate(data):
         certification = store.get("certification", "UNKNOWN")
         if certification not in {"UNKNOWN", "HOLD", "CANDIDATE", "RECOGNIZED", "LIMITED"} or (certification in {"RECOGNIZED", "LIMITED"} and not has_reference(store, "registry_ref")):
             raise ValueError("用途別認定には中央台帳の参照を指定してください")
-        if store.get("lifecycle", "ACTIVE") not in {"ACTIVE", "RETIRED"}:
-            raise ValueError("保存先の状態は ACTIVE または RETIRED を指定してください")
+        if store.get("lifecycle", "ACTIVE") not in {"ACTIVE", "RETIRED", "CANDIDATE"}:
+            raise ValueError("保存先の状態は ACTIVE・RETIRED・CANDIDATE のいずれかを指定してください")
         if store.get("media_id") is not None and store["media_id"] not in media:
             raise ValueError("保存先の記憶媒体IDが未登録です")
         if store.get("origin") not in ORIGINS or (store["origin"] == "DIRECT" and not has_reference(store, "observation_ref")):
             raise ValueError("直接観測には外部の観測記録を指定してください")
         for key in ("used_bytes", "limit_bytes"):
             check_bytes(store.get(key))
-        validate_dates(store, time_keys=("observed_at", "last_connected_at", "last_verified_at"))
+        validate_dates(store, date_keys=("next_check_on",),
+                       time_keys=("observed_at", "last_connected_at", "last_verified_at"))
+        if store.get("lifecycle") == "CANDIDATE" and store["state"] == "CONNECTED":
+            raise ValueError("登録候補を接続済みとして登録できません")
     object_ids = set()
     evidence_values = {}
     for copy in copies.values():
@@ -97,14 +105,23 @@ def validate(data):
             raise ValueError("同一保存先のファイルIDが重複しています")
         object_ids.add(pair)
         check_bytes(copy.get("size"))
-        if copy.get("sha256") and not HEX.fullmatch(copy["sha256"]):
+        if copy.get("sha256") and (not isinstance(copy["sha256"], str) or not HEX.fullmatch(copy["sha256"])):
             raise ValueError("SHA-256 は小文字の16進64桁を指定してください")
         if copy.get("retrieval", "UNKNOWN") not in RETRIEVAL:
             raise ValueError("取得状態が不明です")
-        validate_dates(copy, date_keys=("retain_until",), time_keys=("last_verified_at",))
-        if copy.get("sha256") and copy.get("size") is not None:
-            identity = (copy["project"], copy["size"], copy["sha256"])
-            if evidence_values.setdefault(copy["evidence_id"], identity) != identity:
+        validate_dates(copy, date_keys=("retain_until", "next_check_on"),
+                       time_keys=("last_verified_at", "retrieve_by", "source_expires_at", "last_restored_at"))
+        for key in ("repository", "contract"):
+            if copy.get(key) is not None and not has_reference(copy, key):
+                raise ValueError(f"{key}: 空欄を指定できません")
+        for key in ("head", "tree"):
+            value = copy.get(key)
+            if value is not None and (not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{40}", value)):
+                raise ValueError(f"{key}: Gitの40桁のハッシュを指定してください")
+        identity = evidence_values.setdefault(copy["evidence_id"], {})
+        for key in ("project", "size", "sha256"):
+            value = copy.get(key)
+            if value not in (None, "") and identity.setdefault(key, value) != value:
                 raise ValueError("同じ証拠IDの案件・サイズ・SHA-256に矛盾があります")
         if copy.get("backup_of"):
             original = copies.get(copy["backup_of"])
@@ -116,6 +133,22 @@ def validate(data):
         if not old or not new or old["store_id"] == new["store_id"] or old["evidence_id"] != new["evidence_id"]:
             raise ValueError("移行履歴は同じ証拠IDの異なる保存先を参照してください")
         validate_dates(move, time_keys=("recorded_at",))
+    for route in objects(data, "routes", "route_id").values():
+        check_bytes(route.get("tested_bytes"))
+        if route.get("status") not in {"PASS", "FAIL", "PARTIAL", "BLOCKED", "NOT_TESTED", "UNKNOWN"}:
+            raise ValueError("経路の試験状態が不明です")
+    purposes = set()
+    for row in objects(data, "recognitions", "recognition_id").values():
+        if row.get("store_id") not in stores or not has_reference(row, "purpose"):
+            raise ValueError("認定には保存先と用途を指定してください")
+        identity = (row["store_id"], row["purpose"].strip().casefold())
+        if identity in purposes:
+            raise ValueError("同じ保存先と用途に複数の現行判定があります")
+        purposes.add(identity)
+        if row.get("status") not in {"UNKNOWN", "HOLD", "CANDIDATE", "RECOGNIZED", "LIMITED"}:
+            raise ValueError("用途別の認定状態が不明です")
+        if row["status"] in {"RECOGNIZED", "LIMITED"} and not has_reference(row, "reference"):
+            raise ValueError("正式認定には中央台帳の参照を指定してください")
     return stores, copies, holds, migrations
 
 
@@ -144,7 +177,7 @@ def known_bytes(value):
 
 def retrieval(copy, store):
     if store["state"] != "CONNECTED":
-        return {"OFFLINE": "オフライン", "UNREACHABLE": "接続不能", "UNKNOWN": "接続未確認"}[store["state"]]
+        return AVAILABILITY[store["state"]]
     if copy.get("retrieval") == "MISMATCH" and has_reference(copy, "readback_ref"):
         return "不一致の報告あり"
     if copy.get("retrieval") == "MISSING" and has_reference(copy, "readback_ref"):
@@ -176,9 +209,11 @@ def table(head, rows):
     return '<div class="table" tabindex="0" role="region" aria-label="台帳"><table><thead><tr>' + header + "</tr></thead><tbody>" + "".join(body) + "</tbody></table></div>"
 
 
-def render(data, today=None):
+def render(data, today=None, journal_path=None):
     stores, copies, holds, migrations = validate(data)
-    today = today or date.today()
+    local_clock = datetime.now().astimezone()
+    as_of = datetime.combine(today, time.min, tzinfo=local_clock.tzinfo) if today else local_clock
+    today = as_of.date()
     def escape(value):
         return html.escape(str(value if value is not None and str(value).strip() else "—"))
     by_project, by_store = Counter(), Counter()
@@ -189,10 +224,16 @@ def render(data, today=None):
         if copy.get("sha256") and copy.get("size") is not None:
             digest_sizes[copy["sha256"]].add(copy["size"])
     due, candidates, records = [], [], []
+    retrieval_due, location_details, alerts = [], [], []
+    logical = defaultdict(dict)
+    medium_backups = []
     for copy_id, c in copies.items():
         project, store = c["project"], stores[c["store_id"]]
         size, digest = c.get("size"), c.get("sha256")
         by_project[project] += size or 0
+        sizes = logical[project]
+        if c["evidence_id"] not in sizes or sizes[c["evidence_id"]] is None:
+            sizes[c["evidence_id"]] = size
         by_store[c["store_id"]] += size or 0
         unknown_project[project] += size is None
         unknown_store[c["store_id"]] += size is None
@@ -206,6 +247,25 @@ def render(data, today=None):
             due.append((project, [escape(project), item, escape(end), escape(c["evidence_id"])]))
         if c.get("migration_candidate") and len(digest_sizes[digest]) == 1 and c["role"] == "ORIGINAL" and state == "取得・照合記録あり" and has_reference(c, "independent_ref") and end and date.fromisoformat(end) > today:
             candidates.append((project, [escape(project), item, known_bytes(size), escape(end), "元ファイルの個別判断後の見込"]))
+        for key, label in (("retrieve_by", "取得期限"), ("source_expires_at", "原本失効")):
+            timestamp = c.get(key)
+            if timestamp:
+                deadline = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+                warning = ("期限超過" if deadline <= as_of else
+                           "30日以内" if deadline <= as_of + timedelta(days=30) else "予定")
+                retrieval_due.append((project, [escape(project), item, label, escape(timestamp), warning]))
+        details = ("repository", "contract", "issue_pr", "head", "tree", "run", "attempt", "job", "route", "policy_version",
+                   "classification", "zip_crc_ref", "last_restored_at", "next_check_on")
+        if any(c.get(key) is not None for key in details):
+            location_details.append((project, [escape(project), item, *[escape(c.get(key)) for key in details]]))
+        if c.get("backup_of"):
+            other_medium = stores[copies[c["backup_of"]]["store_id"]].get("media_id")
+            current_medium = store.get("media_id")
+            independence = ("同一媒体" if current_medium == other_medium and current_medium else
+                            "別媒体ID・独立性未確認" if current_medium and other_medium else "媒体不明")
+            medium_backups.append((project, [escape(project), escape(copy_id), escape(c["backup_of"]), independence]))
+        if store["state"] != "CONNECTED" or c.get("retrieval") in {"MISMATCH", "MISSING"}:
+            alerts.append((project, [escape(project), item, state]))
         records.append((project, c, item, state))
     evidence = []
     for project, c, item, state in records:
@@ -225,22 +285,69 @@ def render(data, today=None):
         has_quota = used is not None and limit is not None
         left = max(limit - used, 0) if has_quota else None
         percent = f"{used / limit:.1%}" if has_quota and limit else "不明"
-        capacities.append(("", [link(store.get("url"), store.get("label") or PROVIDERS[store["provider"]]), escape(key), escape(store.get("certification", "UNKNOWN")), store["state"], escape(store.get("lifecycle", "ACTIVE")), escape(store.get("media_id")), escape(store.get("last_connected_at")), escape(store.get("last_verified_at")), escape(store.get("coverage")), known_bytes(used), known_bytes(limit), known_bytes(left), percent, known_bytes(by_store[key]), str(unknown_store[key]), "直接観測の取込" if store["origin"] == "DIRECT" else "手動取込", escape(store.get("observed_at"))]))
-    projects = [(k, [escape(k), known_bytes(v), str(unknown_project[k])]) for k, v in sorted(by_project.items())]
+        capacities.append(("", [link(store.get("url"), store.get("label") or PROVIDERS[store["provider"]]), escape(key), escape(store.get("certification", "UNKNOWN")), store["state"], escape(store.get("lifecycle", "ACTIVE")), escape(store.get("media_id")), escape(store.get("last_connected_at")), escape(store.get("last_verified_at")), escape(store.get("coverage")), known_bytes(used), known_bytes(limit), known_bytes(left), percent, known_bytes(by_store[key]), str(unknown_store[key]), "直接観測の取込" if store["origin"] == "DIRECT" else "手動取込", escape(store.get("observed_at")), escape(store.get("capacity_scope")),
+                               escape(store.get("capacity_method")), escape(store.get("next_check_on")),
+                               escape(store.get("registry_ref"))]))
+        if has_quota and limit and used * 10 >= limit * 9:
+            alerts.append(("", [escape(key), "容量", "使用率90%以上"]))
+    projects = [(k, [escape(k), known_bytes(v), str(unknown_project[k]),
+                     known_bytes(sum(size for size in logical[k].values() if size is not None)),
+                     str(sum(size is None for size in logical[k].values()))])
+                for k, v in sorted(by_project.items())]
     hold_rows = [(h.get("project", ""), [escape(h.get("project")), link(h.get("url"), key), escape(h.get("reason"))]) for key, h in holds.items()]
     moves = [("", [escape(key), escape(m["from_copy"]), escape(m["to_copy"]), escape(m.get("recorded_at")), escape(m.get("restore_ref")), escape(m.get("independent_ref"))]) for key, m in migrations.items()]
     options = "".join(f"<option>{escape(p)}</option>" for p in sorted(set(by_project) | {h["project"] for h in holds.values() if h.get("project")}))
+    verification_rows = []
+    if journal_path is not None:
+        for copy_id, copy in copies.items():
+            try:
+                tracked = journal.inspect(journal_path, copy_id)
+            except KeyError:
+                continue
+            except ValueError:
+                alerts.append((copy["project"], [escape(copy["project"]), escape(copy_id), "照合台帳の整合性を確認できません"]))
+                continue
+            receipt = tracked["receipt"]
+            required = ("repository", "contract", "evidence_id", "store_id", "object_id",
+                        "size", "sha256", "head", "tree")
+            if any(copy.get(key) != receipt[key] for key in required):
+                alerts.append((copy["project"], [escape(copy["project"]), escape(copy_id), "台帳と受領票が不一致"]))
+                continue
+            for event in tracked["events"]:
+                verification_rows.append((copy["project"], [
+                    escape(copy["project"]), escape(copy_id), escape(event["status"]),
+                    escape(event["generation"]), escape(event["actor"]), escape(event["session"]),
+                    escape(event["route"]), escape(event["recorded_at"]),
+                ]))
+    route_rows = [("", [escape(row.get(key)) for key in ("route", "operation", "status", "tested_bytes", "note")])
+                  for row in objects(data, "routes", "route_id").values()]
+    recognition_rows = [("", [escape(row.get(key)) for key in ("store_id", "purpose", "status", "reference")])
+                         for row in objects(data, "recognitions", "recognition_id").values()]
     sections = [
+        ("全体概要", ("保存先数", "証拠コピー数", "HOLD件数", "要確認件数"),
+         [("", [str(len(stores)), str(len(copies)), str(len(holds)), str(len(alerts))])]),
+        ("異常と要確認", ("案件または保存先", "対象", "状態"), alerts),
         ("HOLD案件", ("案件", "参照", "残条件"), hold_rows),
         ("保持期限が近い証拠", ("案件", "ファイル", "保持期限", "証拠ID"), sorted(due, key=lambda row: row[1][2])),
-        ("容量と保存先", ("保存先", "保存先ID", "認定", "接続", "登録状態", "媒体ID", "最終接続", "最終照合", "一覧範囲", "使用", "上限", "残り", "使用率", "一覧既知", "サイズ不明件数", "出所", "観測日時"), capacities),
-        ("プロジェクト別容量", ("案件", "既知サイズ計", "サイズ不明件数"), projects),
+        ("取得期限と原本失効", ("案件", "ファイル", "区分", "期限", "注意"), retrieval_due),
+        ("保存・取得経路", ("経路", "操作", "状態", "実証バイト", "条件"), route_rows),
+        ("用途別認定", ("保存先ID", "用途", "状態", "根拠"), recognition_rows),
+        ("容量と保存先", ("保存先", "保存先ID", "認定", "接続", "登録状態", "媒体ID", "最終接続", "最終照合", "一覧範囲", "使用", "上限", "残り", "使用率", "一覧既知", "サイズ不明件数", "出所", "観測日時", "計測範囲", "計測方法", "次回照合日", "認定根拠"), capacities),
+        ("プロジェクト別容量", ("案件", "コピー記載量", "コピーサイズ不明", "証拠ID別論理量", "証拠ID別サイズ不明"), projects),
+        ("バックアップの媒体", ("案件", "コピー", "原本", "観測"), medium_backups),
+        ("原票の識別と経路", ("案件", "ファイル", "リポジトリ", "案件契約", "Issue・PR", "HEAD", "tree", "Run", "Attempt", "Job",
+                      "保存経路", "規約版", "分類", "ZIP CRC根拠", "最終復元", "次回照合日"), location_details),
         ("移行候補", ("案件", "証拠", "削減見込", "保持期限", "条件"), candidates),
         ("原証拠と保存履歴", ("案件", "ファイル", "証拠ID", "ファイルID", "保存先ID", "役割", "サイズ", "SHA-256", "保持期限", "取得記録", "受領票", "独立照合", "復元", "識別"), sorted(evidence, key=lambda row: -int(row[1][6].replace(",", "").split()[0]) if row[1][6] != "不明" else 1)),
+        ("照合の追記履歴", ("案件", "コピーID", "結果", "世代", "担当", "セッション", "経路", "日時 UTC"), verification_rows),
         ("移行履歴", ("記録ID", "元コピー", "先コピー", "日時", "復元", "独立照合"), moves),
     ]
-    content = "".join(f"<section><h2>{title}</h2>{table(head, rows)}</section>" for title, head, rows in sections)
-    return DOCUMENT.replace("{{CONTENT}}", content).replace("{{OPTIONS}}", options).replace("{{DATE}}", today.isoformat())
+    content = "".join(f'<section id="section-{index}"><h2>{title}</h2>{table(head, rows)}</section>'
+                      for index, (title, head, rows) in enumerate(sections))
+    navigation = "".join(f'<a href="#section-{index}">{title}</a>'
+                         for index, (title, _, _) in enumerate(sections))
+    slots = {"CONTENT": content, "OPTIONS": options, "DATE": today.isoformat(), "NAV": navigation}
+    return re.sub(r"\{\{([A-Z]+)\}\}", lambda match: slots[match[1]], DOCUMENT)
 
 
 DOCUMENT = """<!doctype html><html lang="ja"><meta charset="utf-8">
@@ -251,6 +358,7 @@ DOCUMENT = """<!doctype html><html lang="ja"><meta charset="utf-8">
 *{box-sizing:border-box} body{margin:0;background:#edf2f4;color:#182f36;font:15px/1.6 system-ui,sans-serif}
 header{background:#143c43;color:white;padding:1.5rem max(1rem,calc((100% - 74rem)/2))}
 header h1{margin:0;font-size:clamp(1.4rem,4vw,2rem)}header p{margin:.3rem 0}
+nav{display:flex;flex-wrap:wrap;gap:.35rem .85rem;margin:1rem 0} nav a{padding:.2rem 0}
 main{max-width:76rem;margin:auto;padding:1rem} section{background:white;padding:1rem;margin:1rem 0;border:1px solid #cddbdd;border-radius:.6rem;min-width:0}
 h2{font-size:1.18rem;margin:0 0 .65rem} select{max-width:100%;padding:.45rem;font:inherit}
 .table{overflow:auto} table{border-collapse:collapse;min-width:100%;font-size:.87rem}
@@ -259,7 +367,7 @@ th{background:#e6f1ee}a{color:#14605d}a:focus,select:focus,.table:focus{outline:
 @media(max-width:480px){main,section{padding:.75rem}section{margin:.65rem 0}td,th{padding:.4rem}}
 </style>
 <header><h1>Evidence Archive Manager N3</h1><p>本人管理用の保全台帳 · {{DATE}}</p></header>
-<main><label for="project">プロジェクト</label> <select id="project"><option value="">すべて</option>{{OPTIONS}}</select>
+<main><nav aria-label="台帳の項目">{{NAV}}</nav><label for="project">プロジェクト</label> <select id="project"><option value="">すべて</option>{{OPTIONS}}</select>
 {{CONTENT}}
 <section><h2>保存と照合</h2><ol><li>保存先と対象を確認し、原物を新規ファイルとして保存する。</li><li>保存先ID、ファイルID、サイズ、SHA-256、保持期限を受領票に記録する。</li><li>別担当がファイルIDから直接取得し、サイズ、SHA-256、必要な全バイトとZIP CRCを照合する。</li><li>照合記録を追記し、原物取得・保全・案件受入の判定を記録する。</li></ol></section>
 </main><script>
@@ -287,9 +395,9 @@ def csv_cell(value):
     return "'" + value if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@", "\t", "\r")) else value
 
 
-def write_catalog(data, out):
+def write_catalog(data, out, journal_path=None):
     stores, copies, _, _ = validate(data)
-    page = render(data)
+    page = render(data, journal_path=journal_path)
     out.mkdir(mode=0o700, parents=False)
     with (out / "catalog.html").open("x", encoding="utf-8") as stream:
         stream.write(page)
@@ -311,13 +419,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", type=Path, default=Path(__file__).with_name("example.catalog.json"))
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--journal", type=Path, help="本人用 SQLite 照合履歴を読み取る")
     parser.add_argument("--no-open", action="store_true")
     args = parser.parse_args()
     data = json.loads(args.input.read_text(encoding="utf-8-sig"))
     if isinstance(data, dict) and "schema" not in data and "snapshots" in data:
         data = import_n2(data)
     out = args.out or Path(tempfile.mkdtemp(prefix="eam-n3-")) / "output"
-    page = write_catalog(data, out).resolve()
+    page = write_catalog(data, out, journal_path=args.journal).resolve()
     print(page)
     if not args.no_open:
         webbrowser.open(page.as_uri())

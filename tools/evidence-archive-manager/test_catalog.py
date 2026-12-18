@@ -36,6 +36,12 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(self.data)
 
+    def test_duplicate_purpose_is_rejected(self):
+        original = self.data["recognitions"][0]
+        self.data["recognitions"].append(dict(original, recognition_id="duplicate", status="HOLD"))
+        with self.assertRaisesRegex(ValueError, "複数の現行判定"):
+            validate(self.data)
+
     def test_conflicting_evidence_identity_is_rejected(self):
         self.data["copies"][1]["sha256"] = "c" * 64
         with self.assertRaises(ValueError):
@@ -61,6 +67,45 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(link("javascript:alert(1)", "<script>"), "&lt;script&gt;")
         self.assertEqual(link("https://hidden@example.com", "a"), "a")
         self.assertEqual(csv_cell(" =1+1"), "' =1+1")
+
+    def test_mobile_cards_include_filter_values_and_escape(self):
+        self.data["copies"][0].update(retain_until="2026-12-01",
+                                      next_action="<script>private</script>",
+                                      receipt_url="javascript:alert(1)")
+        page = render(self.data, date(2026, 12, 11))
+        self.assertIn('data-store="space" data-deadline="expired"', page)
+        self.assertIn("&lt;script&gt;private&lt;/script&gt;", page)
+        self.assertNotIn("javascript:alert(1)", page)
+        for copy in self.data["copies"]:
+            copy["project"] = "A  B"
+        self.assertIn('value="A  B"', render(self.data))
+
+    def test_future_verification_and_offline_volume_do_not_count(self):
+        copy = self.data["copies"][0]
+        copy["last_verified_at"] = "2099-01-01T00:00:00Z"
+        page = render(self.data, date(2026, 12, 11))
+        self.assertIn("未来の照合日時・要確認", page)
+        self.assertNotIn('data-verified="yes"', page)
+        store = next(row for row in self.data["stores"] if row["store_id"] == copy["store_id"])
+        store["volume_id"] = self.data["volumes"][0]["volume_id"]
+        copy["last_verified_at"] = "2026-12-09T00:00:00Z"
+        self.assertNotIn('data-verified="yes"', render(self.data, date(2026, 12, 11)))
+
+    def test_volume_requires_valid_media_and_restore_evidence(self):
+        volume = self.data["volumes"][0]
+        volume.update(effective_bytes=100, used_bytes=22, free_bytes=97)
+        with self.assertRaisesRegex(ValueError, "実効容量"):
+            validate(self.data)
+        volume["free_bytes"] = 60
+        volume["restore_status"] = "PASS"
+        with self.assertRaisesRegex(ValueError, "復元日時"):
+            validate(self.data)
+        volume.update(restore_ref="fixture", last_restored_at="2026-12-11T00:00:00Z")
+        validate(self.data)
+        volume["media_id"] = "ssd-01"
+        self.data["stores"][-2]["media_id"] = "pc-disk"
+        with self.assertRaisesRegex(ValueError, "媒体が不一致"):
+            validate(self.data)
 
     def test_n2_import_is_metadata_only(self):
         source = json.loads(Path(__file__).with_name("example.snapshots.json").read_text(encoding="utf-8"))

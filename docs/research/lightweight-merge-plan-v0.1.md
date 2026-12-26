@@ -44,6 +44,7 @@
 進捗・変更：
   実施済み／残り：
   計画を変えた理由・根拠：
+  ［任意］計画のために追加した確認・負担：
 ```
 
 ## 計画作成の依頼文
@@ -88,6 +89,19 @@
 EAMは基準時点では登録必須性が未確定で、その後[所有者が既存受領票を使う暫定受付を決定](https://github.com/tetsujisugimori-coder/git-preservation-gate/issues/31#issuecomment-7973749184)。[条件付き一括承認](https://github.com/tetsujisugimori-coder/memo/pull/462#issuecomment-7985863924)後、正式CI・保全・公開前条件を成立させ、[マージ・公開後確認を記録](https://github.com/tetsujisugimori-coder/memo/pull/462#issuecomment-7991763359)。マージ後の原ログ等はローカル取得報告と正式長期保全受領を区別し、後者は[中央追補時点で未確認](https://github.com/tetsujisugimori-coder/git-preservation-gate/issues/31#issuecomment-8002541575)。
 
 この例は後知識を含む机上再構成であり、計画票による時間削減・自動生成精度の実証ではない。実案件で、計画作成時間、計画のための追加確認件数、条件追加の有無、必要工程の見落とし、安全上必要な停止を確認する。
+
+## #88 適用例（2026-12-26 JST時点）
+
+[PR #88](https://github.com/tetsujisugimori-coder/git-preservation-gate/pull/88)の固定HEAD `807c4a24c26aa56c7d1bf7fddb7aec2ee352efc5`、base `97b67bc5d6638701168fb7302b1a1b7342284e0f` を対象に、PR本文、[対象文書](https://github.com/tetsujisugimori-coder/git-preservation-gate/blob/807c4a24c26aa56c7d1bf7fddb7aec2ee352efc5/docs/research/permission-catalog-v0.1-20261223.md)、[中央の記録](https://github.com/tetsujisugimori-coder/git-preservation-gate/issues/84#issuecomment-7978418048)、[Command-Pocket共有](https://github.com/tetsujisugimori-coder/Command-Pocket/issues/6#issuecomment-7978422624)、レビュー・CI状態を読取確認した。以下はその時点の暫定計画で、現在の状態は再確認する。
+
+- **目的・範囲**：共通権限46 ID、業務134 IDの対応と権限制御試験案を研究資料として整理。権限付与や実機試験の成功を意味しない。
+- **再利用**：所有者のカタログ整備・PR作成指示、固定文書の読戻し、134件の構造照合の既報、Command-Pocket共有を、それぞれの対象・用途に限って参照。今回、構造照合の再実行はしていない。
+- **今後の作業**：文書の内容と既存カタログとの関係を確認し、必要な箇所のみ修正。統合を進める際に適用される受入・CI・保全条件と承認を確認し、不足分を判断。マージ直前の版とmainを確認し逐次マージ運用に従う。並行できる読取審査と条件調査は先に進められる。
+- **対象外**：権限設定、実機試験、スキル実装、規定発効、EAM更新。研究成果の統合と後続の実装・検証を区別する。
+- **未確認・次の行動**：受入審査の範囲、CI・保全条件、統合・公開の扱いは、適用記録を必要な範囲で調べる。レビュー投稿0件を追加審査の必須・不要のどちらの根拠にも自動変換しない。HEADのpush／PR Runは確認時0件でありCI成功ではない。文書のみを理由にCI省略や公開影響なしを確定しない。
+- **任意の負担記録**：今回、計画のために上記の読取確認を行った。追加試験・再試験、再保存、所有者への再承認依頼は行っていない。各読取が従来の必要確認と比べて余計だったか、追加件数や作業時間の比較は未測定。任意欄の記入・件数測定は義務としない。
+
+本例は計画作成の試行で、正式受入、マージや公開の承認、実行、必要条件の充足を意味しない。
 
 ## 関連
 

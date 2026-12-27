@@ -169,6 +169,24 @@ class MediaIdentityTests(unittest.TestCase):
         b = media.ticket(a["fields"], {**a["environment"], "host": "different-synthetic-host"}, reason="WINDOWS_LEGACY_ONLY")
         self.assertEqual(media.compare(a, b)["assessment"]["connection"], "REPORTED_HOST_CHANGED")
 
+    def test_rejects_out_of_bounds_or_overlapping_partitions(self):
+        specimen = linux_fixture()
+        fields = specimen["fields"]
+        start = fields["logical.part.1.offset_bytes"]
+        beyond_disk = {**fields, "logical.part.1.offset_bytes": {**start, "value": fields["physical.capacity_bytes"]["value"] + 1}}
+        overlapping = {**fields, "logical.partition_count": {**fields["logical.partition_count"], "value": 2}}
+        overlapping.update({key.replace(".part.1.", ".part.2."): row for key, row in fields.items() if ".part.1." in key})
+        for invalid in (beyond_disk, overlapping):
+            with self.assertRaises(media.InvalidTicket):
+                media.ticket(invalid, specimen["environment"], reason="WINDOWS_LEGACY_ONLY")
+
+    def test_failed_os_capture_does_not_mean_connection_changed(self):
+        env = linux_fixture()["environment"]
+        failed = media.ticket({}, env, reason="ACQUISITION_UNAVAILABLE", capture_status="TOOL_NOT_FOUND")
+        result = media.compare(windows_fixture(), failed)
+        self.assertEqual(result["fields"]["environment.runtime.os"]["status"], "MISMATCH")
+        self.assertEqual(result["assessment"]["connection"], "UNKNOWN")
+
 
 if __name__ == "__main__":
     unittest.main()

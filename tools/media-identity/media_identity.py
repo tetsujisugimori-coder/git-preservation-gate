@@ -166,6 +166,8 @@ def validate(item):
         style = fields["logical.table"]["value"]
         table_id = fields["logical.table_id"]
         require(table_id["value"] is None or table_id["namespace"] == f"disk.{style}")
+        capacity = fields["physical.capacity_bytes"]["value"]
+        previous_end = 0
         for index in range(1, count + 1):
             base = f"logical.part.{index}"
             require({f"{base}.{suffix}" for suffix in
@@ -175,6 +177,13 @@ def validate(item):
             filesystem_id = fields[f"{base}.filesystem_id"]
             require(part_id["value"] is None or part_id["namespace"] == f"partition.{style}")
             require(filesystem_id["value"] is None or filesystem_id["namespace"] in {f"filesystem.{fs}", "win.logicaldisk-serial"})
+            offset = fields[f"{base}.offset_bytes"]["value"]
+            size = fields[f"{base}.size_bytes"]["value"]
+            require(size is None or size > 0)
+            if offset is not None:
+                require(offset >= previous_end and (capacity is None or offset < capacity))
+                previous_end = offset if size is None else offset + size
+                require(capacity is None or previous_end <= capacity)
     else:
         require(not fields and legacy["sha256"] is None)
     require(item["layer_sha256"] == layer_digests(fields))
@@ -249,7 +258,7 @@ def compare(left, right):
     routes = comparable.get("environment.usb_path", "UNKNOWN")
     host = comparable["environment.runtime.host"]
     connection = "UNKNOWN"
-    if left["ticket_id"] == right["ticket_id"]:
+    if left["ticket_id"] == right["ticket_id"] or not a or not b:
         connection = "UNKNOWN"
     elif os_a and os_b and os_a != os_b:
         connection = "OS_CHANGED"
@@ -344,16 +353,17 @@ def main(argv=None):
             return 0
         try:
             fields, adapter, hash_value, reason = capture(args.target)
+            env.update(adapter)
+            result = ticket(fields, env, hash_value, reason)
         except AcquisitionError as err:
             save(args.output, ticket({}, env, reason="ACQUISITION_UNAVAILABLE", capture_status=str(err)))
             print(f"Capture unavailable: {err}", file=sys.stderr)
             return 3
-        except (KeyError, TypeError, ValueError, IndexError, OSError):
+        except (KeyError, TypeError, ValueError, IndexError, OSError, InvalidTicket):
             save(args.output, ticket({}, env, reason="ACQUISITION_UNAVAILABLE", capture_status="TOOL_OUTPUT_INVALID"))
             print("Capture unavailable: TOOL_OUTPUT_INVALID", file=sys.stderr)
             return 3
-        env.update(adapter)
-        save(args.output, ticket(fields, env, hash_value, reason))
+        save(args.output, result)
         print("Owner-only observation written. Physical identity remains UNKNOWN.")
         return 0
     except (InvalidTicket, UnicodeError, OSError) as err:

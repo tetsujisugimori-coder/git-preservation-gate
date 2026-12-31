@@ -1,0 +1,17 @@
+{
+  "STAGE49_RESEARCH": {
+    "stage43-research-20261230/research/stage42-eam/eam42.py": "0c90f94d230fa9d634939f43c77b523e7ac95c16950d3501ffd68efdca46fe01",
+    "stage43-research-20261230/research/stage43-eam/eam_bridge.py": "bc143fe96e3357a8396908744459ddaaf3b246ad822d323d796caf806a6b9841",
+    "stage43-research-20261230/research/stage43-eam/prepare_eam.py": "695b404ecbe3406aa6d9020c92f0f9b6be02ff39e19b3f848b395a500f6df55a"
+  },
+  "STAGE49_SRL_LOCAL": {
+    "stage44-followup/eam/transfer44.py": "aca82f6eca85fe421899391365d30462105fd1cbe4290620cc01634c07d13521",
+    "stage44-followup/eam/windows_fixture.py": "2da0ad29e548131e969af5cafc8c55b0a64571c90b4407daacae2c0ed239276a",
+    "stage45/eam/central45.py": "29b4809fa9db19d9c0827f3db6e9baf80592c090e97534bf3ec778e2c26e5d27",
+    "stage46/eam/trace46.py": "b45ceb836350a8ac4e788826278c01c83955708116f2ae6df4101a74f22bd033"
+  },
+  "STAGE49_SRL_FIXED": {
+    "research/eam-transfer-preflight/preflight.py": "efb82488206ec6739dc31fc2fab9ffed2dfa98991d420fb41f441b10e0e0cd6e",
+    "research/eam-transfer-preflight/transfer_contract.py": "d6d02a9ccae738201f010c783bdffaf1d88201c2e290ed331ff7eba4e2d7abb2"
+  }
+}
